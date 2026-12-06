@@ -10,3 +10,7 @@ results/*.npz
 results/cache/
 .DS_Store
 __marimo__/
+
+# Ghi chú cá nhân (đề bài, kế hoạch) – không commit
+/De_bai_Clustering_HCMUS.md
+/Kế hoạch đồ án DPA – Phân cụm.md
