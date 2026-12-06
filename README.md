@@ -31,6 +31,7 @@ Mã nguồn của tác giả ([DADApy](https://github.com/sissa-data-science/DAD
 │   ├── metrics.py             # C: độ đo
 │   └── baselines/             # C: DPC, BayesianGMM, Spectral, HDBSCAN
 ├── notebooks/                 # marimo, mỗi thực nghiệm một notebook
+│   └── colab/                 # bản .ipynb xuất từ marimo để mở trên Colab
 ├── tests/
 ├── data/                      # dữ liệu tải về (không commit)
 ├── results/
@@ -39,7 +40,7 @@ Mã nguồn của tác giả ([DADApy](https://github.com/sissa-data-science/DAD
 
 ## Thực nghiệm
 
-| ID | Nội dung | Notebook | Molab | W&B |
+| ID | Nội dung | Notebook | Colab | W&B |
 | --- | --- | --- | --- | --- |
 | EXP01 | Tái hiện Bảng 1 | `01_table1_reproduction.py` | _(link)_ | _(link)_ |
 | EXP02 | Tái hiện Hình 6 (5 bộ tổng hợp) | `02_figure6_reproduction.py` | _(link)_ | _(link)_ |
@@ -81,3 +82,13 @@ pip install -r requirements.txt
 ```bash
 marimo edit notebooks/01_table1_reproduction.py
 ```
+
+## Notebook trên Colab
+
+Molab đang có waitlist nên notebook được đăng trên Google Colab (giảng viên đã đồng ý). Bản gốc vẫn là marimo trong `notebooks/`; bản Colab là file `.ipynb` xuất ra từ bản gốc:
+
+```bash
+marimo export ipynb notebooks/01_table1_reproduction.py -o notebooks/colab/01_table1_reproduction.ipynb --include-outputs
+```
+
+Link Colab có dạng `https://colab.research.google.com/github/nnkhlh376/GROUP_13/blob/main/notebooks/colab/<tên>.ipynb` (repo phải public). Mỗi notebook cài thư viện ở ô đầu tiên và tự tải dữ liệu khi chạy.
