@@ -1,6 +1,6 @@
 """Ước lượng số chiều nội tại bằng TWO-NN (Facco et al., 2017; trích [12] trong bài).
 
-Phụ trách: A.
+Phụ trách: C (chuyển từ A, họp 07/12).
 
 BẢN NHÁP INTERFACE (issue #3), cần cả nhóm duyệt.
 """

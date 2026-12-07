@@ -10,9 +10,9 @@ Mã nguồn của tác giả ([DADApy](https://github.com/sissa-data-science/DAD
 
 | Thành viên | MSSV | Vai trò | Module |
 | --- | --- | --- | --- |
-| _(điền)_ | _(điền)_ | A – Ước lượng mật độ | `intrinsic_dimension.py`, `density.py` |
+| _(điền)_ | _(điền)_ | A – Ước lượng mật độ | `density.py` |
 | _(điền)_ | _(điền)_ | B – Thuật toán phân cụm | `clustering.py`, `topography.py`, `model.py` |
-| _(điền)_ | _(điền)_ | C – Thực nghiệm và tái lập | `data.py`, `metrics.py`, `baselines/`, `notebooks/` |
+| _(điền)_ | _(điền)_ | C – Thực nghiệm và tái lập | `intrinsic_dimension.py`, `data.py`, `metrics.py`, `baselines/`, `notebooks/` |
 
 ## Cấu trúc thư mục
 
@@ -22,7 +22,7 @@ Mã nguồn của tác giả ([DADApy](https://github.com/sissa-data-science/DAD
 ├── requirements.txt
 ├── paper/paper.pdf
 ├── src/
-│   ├── intrinsic_dimension.py # A: TWO-NN
+│   ├── intrinsic_dimension.py # C: TWO-NN
 │   ├── density.py             # A: PAk, kNN k cố định
 │   ├── clustering.py          # B: Heuristic 1–3, halo
 │   ├── topography.py          # B: dendrogram
