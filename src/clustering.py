@@ -3,4 +3,159 @@ gộp theo Z và halo (Heuristic 3). Mục 2.1.2 đến 2.1.4 của bài.
 
 Phụ trách: B.
 
+BẢN NHÁP INTERFACE (issue #3), cần cả nhóm duyệt. Ký hiệu: xem ``report/notation.md``.
+
+Chia làm hai tầng để quét Z rẻ:
+
+1. Không phụ thuộc Z, tính một lần rồi cache: ``find_centers`` → ``assign_labels`` → ``find_saddles``.
+2. Phụ thuộc Z, chạy lại cho mỗi Z (0,5 đến 4,0 bước 0,1): ``merge_clusters`` → ``find_halo``.
+
+Quy ước nhãn: cụm đánh số 0..C−1; halo là −1 (trùng với nhãn nhiễu của ground truth, tiện cho metrics.py).
 """
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import numpy as np
+
+from .density import DensityResult
+
+
+@dataclass(frozen=True)
+class PreliminaryClustering:
+    """Kết quả trước khi gộp, không phụ thuộc Z.
+
+    Attributes:
+        g: mảng (N,), g_i = log ρ_i − ε_i.
+        centers: mảng (C,) chỉ số các tâm, sắp theo g giảm dần; cụm c có tâm ``centers[c]``.
+        labels: mảng (N,) nhãn sơ bộ 0..C−1.
+        saddle_log_rho: mảng (C, C) đối xứng, log ρ_cc' tại yên ngựa; ``nan`` nếu hai cụm không tiếp xúc.
+        saddle_err: mảng (C, C), ε_cc' tương ứng; ``nan`` nếu không tiếp xúc.
+    """
+
+    g: np.ndarray
+    centers: np.ndarray
+    labels: np.ndarray
+    saddle_log_rho: np.ndarray
+    saddle_err: np.ndarray
+
+
+@dataclass(frozen=True)
+class MergedClustering:
+    """Kết quả sau khi gộp với một giá trị Z.
+
+    Attributes:
+        Z: giá trị Z đã dùng.
+        labels: mảng (N,) nhãn cuối 0..K−1, mọi điểm đều được gán (dùng cho NMI_dpa).
+        labels_halo: như ``labels`` nhưng điểm halo mang nhãn −1 (dùng cho NMI_halo, FNR/FPR_halo).
+        centers: mảng (K,) chỉ số tâm của các cụm còn lại.
+        topography: mảng (K, K) đối xứng; đường chéo là log ρ_c của đỉnh, ngoài chéo là log ρ_cc'
+            của yên ngựa, ``nan`` nếu không tiếp xúc.
+        topography_err: mảng (K, K), sai số tương ứng.
+    """
+
+    Z: float
+    labels: np.ndarray
+    labels_halo: np.ndarray
+    centers: np.ndarray
+    topography: np.ndarray
+    topography_err: np.ndarray
+
+    @property
+    def n_clusters(self) -> int:
+        """Số cụm sau khi gộp."""
+        return len(self.centers)
+
+
+def find_centers(density: DensityResult) -> tuple[np.ndarray, np.ndarray]:
+    """Heuristic 1, Algorithm 1: tìm tâm cụm.
+
+    i là tâm nếu (1) δ_i > r_{i,k̂_i}, tức không có điểm nào trong NN_i có g lớn hơn, và
+    (2) i không thuộc NN_j của bất kỳ j nào có g_j > g_i.
+
+    Args:
+        density: kết quả từ ``density.py``.
+
+    Returns:
+        (centers, g): chỉ số các tâm sắp theo g giảm dần, và mảng g (N,).
+    """
+    raise NotImplementedError
+
+
+def assign_labels(density: DensityResult, centers: np.ndarray, g: np.ndarray) -> np.ndarray:
+    """Gán mỗi điểm không phải tâm vào cụm của điểm gần nhất có g lớn hơn, xét theo g giảm dần.
+
+    Args:
+        density: kết quả từ ``density.py`` (cần ``neighbors``; điểm nào không có điểm g lớn hơn
+            trong k_max láng giềng thì phải tìm thêm ngoài danh sách).
+        centers: chỉ số các tâm từ ``find_centers``.
+        g: mảng g từ ``find_centers``.
+
+    Returns:
+        Mảng (N,) nhãn sơ bộ 0..C−1, cụm c ứng với ``centers[c]``.
+    """
+    raise NotImplementedError
+
+
+def find_saddles(
+    density: DensityResult, labels: np.ndarray, g: np.ndarray
+) -> tuple[np.ndarray, np.ndarray]:
+    """Heuristic 2, Algorithm 2: tìm điểm biên và yên ngựa giữa mọi cặp cụm.
+
+    i ∈ c là điểm biên với c' nếu điểm gần nhất j ∈ c' nằm trong r_{i,k̂_i} và i là điểm gần j
+    nhất trong c. Yên ngựa giữa c và c' là điểm biên có g lớn nhất.
+
+    Args:
+        density: kết quả từ ``density.py``.
+        labels: nhãn sơ bộ từ ``assign_labels``.
+        g: mảng g.
+
+    Returns:
+        (saddle_log_rho, saddle_err): hai mảng (C, C) đối xứng, ``nan`` nếu không tiếp xúc.
+    """
+    raise NotImplementedError
+
+
+def preliminary_clustering(density: DensityResult) -> PreliminaryClustering:
+    """Chạy liên tiếp find_centers → assign_labels → find_saddles. Kết quả này cache được cho mọi Z."""
+    raise NotImplementedError
+
+
+def merge_clusters(
+    density: DensityResult, prelim: PreliminaryClustering, Z: float
+) -> MergedClustering:
+    """Heuristic 3, Algorithm 3: gộp các cụm không có ý nghĩa thống kê, rồi gán halo.
+
+    Gộp c vào c' nếu log ρ_c − log ρ_cc' < Z·(ε_c + ε_cc'), xét các cặp theo log ρ_cc' giảm dần,
+    lặp tới khi không gộp thêm được. Cụm có đỉnh thấp hơn bị gộp vào cụm có đỉnh cao hơn; yên ngựa
+    của cụm mới với các cụm khác là yên ngựa cao nhất trong các cụm thành phần.
+
+    Không đọc lại X và không tính lại mật độ, nên quét Z chỉ tốn thời gian ở hàm này.
+
+    Args:
+        density: kết quả từ ``density.py`` (cần log_rho để xác định halo).
+        prelim: kết quả từ ``preliminary_clustering``.
+        Z: mức tin cậy thống kê.
+
+    Returns:
+        MergedClustering.
+    """
+    raise NotImplementedError
+
+
+def find_halo(log_rho: np.ndarray, labels: np.ndarray, topography: np.ndarray) -> np.ndarray:
+    """Đánh dấu điểm halo: mật độ thấp hơn mật độ biên của cụm chứa nó.
+
+    Chưa chốt: bài viết ở text là so với yên ngựa **cao nhất** của cụm (max), còn Algorithm 3 ghi min.
+    Xem ``report/notation.md`` mục 3, điểm (5).
+
+    Args:
+        log_rho: mảng (N,).
+        labels: nhãn sau khi gộp.
+        topography: ma trận topography sau khi gộp.
+
+    Returns:
+        Mảng bool (N,), True nếu là halo.
+    """
+    raise NotImplementedError
