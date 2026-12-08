@@ -32,13 +32,13 @@ jobs:
           if [ $code -eq 5 ]; then echo "Chưa có test."; exit 0; fi
           exit $code
 
-      - name: Chạy thử các notebook marimo từ trạng thái sạch
+      - name: Chạy thử các notebook Jupyter từ trạng thái sạch
         run: |
           shopt -s nullglob
-          files=(notebooks/*.py)
+          files=(notebooks/*.ipynb)
           if [ ${#files[@]} -eq 0 ]; then echo "Chưa có notebook."; exit 0; fi
           for nb in "${files[@]}"; do
             echo "::group::$nb"
-            python "$nb" || { echo "::error file=$nb::Notebook lỗi khi chạy"; exit 1; }
+            jupyter nbconvert --to notebook --execute --output-dir /tmp/nb-out "$nb"               || { echo "::error file=$nb::Notebook lỗi khi chạy"; exit 1; }
             echo "::endgroup::"
           done
