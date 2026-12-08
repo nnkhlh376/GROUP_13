@@ -122,3 +122,5 @@ X ──► kNN (k_max) ──► TWO-NN: d ──► PAk: log ρ_i, ε_i, k̂_i
 5. **Điều kiện halo.** Text 2.1.4 viết: halo nếu mật độ *thấp hơn mật độ biên **cao nhất*** giữa cụm của nó và các cụm khác, tức $\rho_i<\max_{c'}\rho_{cc'}$. Algorithm 3 lại viết $\rho_i<\min\{\rho_{cc'}\}$. Hai cách cho kết quả khác nhau; nên đối chiếu với DADApy để chọn và ghi vào phần sai lệch.
 6. **Ô "không tiếp xúc" của ma trận topography** được đặt bằng 0, nhưng $\log\rho$ có thể âm. Trong code nên dùng `nan` hoặc `-inf` cho ô này.
 7. **Gán nhãn theo "điểm gần nhất có $g$ lớn hơn"** đòi hỏi tìm ngoài danh sách $k_{\max}$ láng giềng với các điểm ở xa. Cần cách tính hiệu quả trên 20.000–38.358 điểm (liên quan issue #4).
+8. **Algorithm 1, dòng 14** viết $j\in NN_i$, còn Heuristic 1 viết $i\notin NN_j$. Code làm theo Heuristic 1: nếu theo pseudocode thì điều kiện (2) trùng với điều kiện (1).
+9. **$NN_j$ có gồm láng giềng thứ $\hat k_j$ không.** Main text định nghĩa bằng $r<r_{\hat k_j}$ (không gồm), pseudocode lặp $1..\hat k_j$ (gồm). Code theo interface: gồm.

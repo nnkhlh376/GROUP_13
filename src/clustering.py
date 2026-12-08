@@ -18,6 +18,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
+from sklearn.metrics import pairwise_distances
 
 from .density import DensityResult
 
@@ -74,16 +75,40 @@ def find_centers(density: DensityResult) -> tuple[np.ndarray, np.ndarray]:
     i là tâm nếu (1) δ_i > r_{i,k̂_i}, tức không có điểm nào trong NN_i có g lớn hơn, và
     (2) i không thuộc NN_j của bất kỳ j nào có g_j > g_i.
 
+    NN_i = ``neighbors.indices[i, :k_hat[i]]``. Hai điểm bằng g thì điểm có chỉ số nhỏ hơn được coi là
+    cao hơn (``np.argsort(-g, kind="stable")``), để các điểm hoà không cùng thành tâm.
+
     Args:
         density: kết quả từ ``density.py``.
 
     Returns:
         (centers, g): chỉ số các tâm sắp theo g giảm dần, và mảng g (N,).
     """
-    raise NotImplementedError
+    g = density.log_rho - density.log_rho_err
+    order = np.argsort(-g, kind="stable")
+    rank = np.empty(len(g), dtype=int)
+    rank[order] = np.arange(len(g))
+    is_center = np.ones(len(g), dtype=bool)
+
+    for i in range(len(g)):
+        neighbors = density.neighbors.indices[i, : density.k_hat[i]]
+        higher = rank[neighbors] < rank[i]
+        # Điều kiện 1 loại i; điều kiện 2 loại láng giềng thấp hơn i.
+        if np.any(higher):
+            is_center[i] = False
+        is_center[neighbors[rank[neighbors] > rank[i]]] = False
+
+    centers = order[is_center[order]]
+    return centers, g
 
 
-def assign_labels(density: DensityResult, centers: np.ndarray, g: np.ndarray) -> np.ndarray:
+def assign_labels(
+    density: DensityResult,
+    centers: np.ndarray,
+    g: np.ndarray,
+    X: np.ndarray | None = None,
+    metric: str = "euclidean",
+) -> np.ndarray:
     """Gán mỗi điểm không phải tâm vào cụm của điểm gần nhất có g lớn hơn, xét theo g giảm dần.
 
     Args:
@@ -91,11 +116,46 @@ def assign_labels(density: DensityResult, centers: np.ndarray, g: np.ndarray) ->
             trong k_max láng giềng thì phải tìm thêm ngoài danh sách).
         centers: chỉ số các tâm từ ``find_centers``.
         g: mảng g từ ``find_centers``.
+        X: dữ liệu (N, D), chỉ dùng cho những điểm phải tìm ngoài danh sách láng giềng.
+        metric: độ đo khoảng cách, phải trùng với độ đo đã dùng để tạo ``neighbors``.
+
+    Raises:
+        ValueError: có điểm phải tìm ngoài danh sách láng giềng mà ``X`` là None.
 
     Returns:
         Mảng (N,) nhãn sơ bộ 0..C−1, cụm c ứng với ``centers[c]``.
     """
-    raise NotImplementedError
+    order = np.argsort(-g, kind="stable")
+    rank = np.empty(len(g), dtype=int)
+    rank[order] = np.arange(len(g))
+    labels = np.full(len(g), -1, dtype=int)
+    labels[centers] = np.arange(len(centers))
+
+    for i in order:
+        if labels[i] >= 0:
+            continue
+
+        # Xét toàn bộ k_max cột, đã được xếp theo khoảng cách.
+        neighbors = density.neighbors.indices[i]
+        higher = neighbors[rank[neighbors] < rank[i]]
+        if len(higher):
+            parent = higher[0]
+        else:
+            if X is None:
+                raise ValueError(
+                    "X is required to find a higher-ranked point outside the neighbor list."
+                )
+            candidates = order[: rank[i]]
+            if not len(candidates):
+                raise ValueError("centers must include the highest-ranked point.")
+            # Một hàng khoảng cách mỗi lần: không tạo ma trận N × N.
+            distances = pairwise_distances(X[i : i + 1], X[candidates], metric=metric)[0]
+            parent = candidates[np.argmin(distances)]
+
+        # Cha có hạng cao hơn nên đã được gán nhãn trước i.
+        labels[i] = labels[parent]
+
+    return labels
 
 
 def find_saddles(
@@ -117,7 +177,9 @@ def find_saddles(
     raise NotImplementedError
 
 
-def preliminary_clustering(density: DensityResult) -> PreliminaryClustering:
+def preliminary_clustering(
+    density: DensityResult, X: np.ndarray | None = None, metric: str = "euclidean"
+) -> PreliminaryClustering:
     """Chạy liên tiếp find_centers → assign_labels → find_saddles. Kết quả này cache được cho mọi Z."""
     raise NotImplementedError
 
