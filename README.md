@@ -47,7 +47,7 @@ Mã nguồn của tác giả ([DADApy](https://github.com/sissa-data-science/DAD
 | EXP03 | Ablation: PAk so với kNN k cố định | `03_ablation_study.py` | _(link)_ | _(link)_ |
 | EXP04 | Dữ liệu mới: sklearn Digits | `04_new_dataset.py` | _(link)_ | _(link)_ |
 
-Project W&B của nhóm: _(link)_
+Project W&B của nhóm: https://forge.coreweave.com/wandb/nklinh2410-i-h-c-qu-c-gia-tp-hcm/GROUP_13 (public)
 
 ## Dữ liệu
 
