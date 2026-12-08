@@ -158,6 +158,41 @@ def assign_labels(
     return labels
 
 
+def find_border_points(density: DensityResult, labels: np.ndarray) -> np.ndarray:
+    """Heuristic 2: tìm mọi điểm biên.
+
+    i ∈ c là điểm biên với c' ≠ c nếu:
+    (1) trong NN_i = ``neighbors.indices[i, :k_hat[i]]`` có điểm thuộc c'; gọi j là điểm gần i nhất
+    trong số đó; và
+    (2) trong các láng giềng của j (cả k_max cột), điểm thuộc c đầu tiên chính là i.
+
+    Một điểm có thể là biên với nhiều cụm. Xem ``report/notation.md`` mục 3, điểm (10), (11).
+
+    Args:
+        density: kết quả từ ``density.py``.
+        labels: nhãn sơ bộ từ ``assign_labels``.
+
+    Returns:
+        Mảng int (M, 2), mỗi hàng là (i, c'). Không có điểm biên nào thì có dạng (0, 2).
+    """
+    found = []
+    rows = density.neighbors.indices
+    for i in range(len(labels)):
+        own = labels[i]
+        seen = {own}
+        for j in rows[i, : density.k_hat[i]]:
+            other = labels[j]
+            if other in seen:
+                continue
+            # Chỉ xét điểm gần nhất của mỗi cụm khác, kể cả khi kiểm tra ngược thất bại.
+            seen.add(other)
+            back = rows[j][labels[rows[j]] == own]
+            if len(back) and back[0] == i:
+                found.append((i, other))
+
+    return np.asarray(found, dtype=int).reshape(-1, 2)
+
+
 def find_saddles(
     density: DensityResult, labels: np.ndarray, g: np.ndarray
 ) -> tuple[np.ndarray, np.ndarray]:
@@ -174,14 +209,35 @@ def find_saddles(
     Returns:
         (saddle_log_rho, saddle_err): hai mảng (C, C) đối xứng, ``nan`` nếu không tiếp xúc.
     """
-    raise NotImplementedError
+    n_clusters = int(labels.max()) + 1 if len(labels) else 0
+    saddle_log_rho = np.full((n_clusters, n_clusters), np.nan)
+    saddle_err = np.full((n_clusters, n_clusters), np.nan)
+    border = find_border_points(density, labels)
+    # Border được duyệt theo chỉ số i tăng dần; stable giữ điểm nhỏ hơn khi g hoà.
+    order = np.argsort(-g[border[:, 0]], kind="stable")
+    for i, other in border[order]:
+        own = labels[i]
+        if np.isnan(saddle_log_rho[own, other]):
+            saddle_log_rho[own, other] = saddle_log_rho[other, own] = density.log_rho[i]
+            saddle_err[own, other] = saddle_err[other, own] = density.log_rho_err[i]
+
+    return saddle_log_rho, saddle_err
 
 
 def preliminary_clustering(
     density: DensityResult, X: np.ndarray | None = None, metric: str = "euclidean"
 ) -> PreliminaryClustering:
     """Chạy liên tiếp find_centers → assign_labels → find_saddles. Kết quả này cache được cho mọi Z."""
-    raise NotImplementedError
+    centers, g = find_centers(density)
+    labels = assign_labels(density, centers, g, X=X, metric=metric)
+    saddle_log_rho, saddle_err = find_saddles(density, labels, g)
+    return PreliminaryClustering(
+        g=g,
+        centers=centers,
+        labels=labels,
+        saddle_log_rho=saddle_log_rho,
+        saddle_err=saddle_err,
+    )
 
 
 def merge_clusters(

@@ -124,3 +124,6 @@ X ──► kNN (k_max) ──► TWO-NN: d ──► PAk: log ρ_i, ε_i, k̂_i
 7. **Gán nhãn theo "điểm gần nhất có $g$ lớn hơn"** đòi hỏi tìm ngoài danh sách $k_{\max}$ láng giềng với các điểm ở xa. Cần cách tính hiệu quả trên 20.000–38.358 điểm (liên quan issue #4).
 8. **Algorithm 1, dòng 14** viết $j\in NN_i$, còn Heuristic 1 viết $i\notin NN_j$. Code làm theo Heuristic 1: nếu theo pseudocode thì điều kiện (2) trùng với điều kiện (1).
 9. **$NN_j$ có gồm láng giềng thứ $\hat k_j$ không.** Main text định nghĩa bằng $r<r_{\hat k_j}$ (không gồm), pseudocode lặp $1..\hat k_j$ (gồm). Code theo interface: gồm.
+10. **Algorithm 2, dòng 9** thêm `candidate` (điểm $j\in c'$) vào $Border_{cc'}$, còn Heuristic 2 gọi $i\in c$ là điểm biên. Code theo Heuristic 2: thêm $i$.
+11. **Điều kiện (2) của Heuristic 2.** Text lấy $i=\arg\min_{k\in c} r_{jk}$ trên cả cụm $c$; pseudocode chỉ xét $\hat k_j$ láng giềng của $j$. Code xét $k_{\max}$ láng giềng của $j$: đúng với text mỗi khi $i$ nằm trong danh sách đó; nếu không nằm trong thì $i$ không được tính là điểm biên.
+
