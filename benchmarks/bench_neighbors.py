@@ -9,6 +9,7 @@ Chạy từ thư mục gốc của repo::
 2. Ma trận khoảng cách đầy đủ N×N: chỉ ước lượng dung lượng, không tạo thật.
 3. δ của DPC tính theo khối (mỗi khối ``BLOCK`` dòng), không tạo ma trận N×N.
 4. Đồ thị affinity kNN dạng sparse cho Spectral clustering.
+5. Phân phối k̂ trên 5 bộ dữ liệu (ước lượng nhanh, chỉ bước chọn k̂ của PAk) để chọn k_max.
 
 RAM đỉnh đo bằng ``tracemalloc``: bắt được mọi mảng numpy, nhưng không tính bộ nhớ nội bộ
 của cây KD-tree (C/Cython). Cây chỉ cỡ O(N·D) nên không ảnh hưởng kết luận.
@@ -25,12 +26,14 @@ import numpy as np
 from sklearn.metrics import pairwise_distances
 from sklearn.neighbors import NearestNeighbors, kneighbors_graph
 
-from src.data import load_dataset
+from src.data import SYNTHETIC_DATASETS, load_dataset
 
-K_MAX_VALUES = (50, 100, 200, 500)
+K_MAX_VALUES = (50, 100, 200, 500, 1000)
 BLOCK = 1000
 REPEATS = 3
 MB = 1024**2
+D_THR = 23.928
+K_HAT_LIMIT = 1000
 
 
 def measure(fn, repeats=REPEATS):
@@ -69,6 +72,28 @@ def dpc_delta_blockwise(X, rho, block=BLOCK):
     return delta
 
 
+def estimate_k_hat(X, d=2.0, k_limit=K_HAT_LIMIT, d_thr=D_THR):
+    """Ước lượng nhanh k̂_i theo kiểm định likelihood ratio, công thức (2) của bài.
+
+    Với k = 1, 2, ...: so thể tích quả cầu k-NN của i (V_i) và của láng giềng thứ k của i (V_j)
+    bằng D_k = −2k·[log V_i + log V_j − 2·log(V_i + V_j) + log 4]; dừng ở k đầu tiên có
+    D_k > D_thr và lấy k̂_i = k − 1. Điểm không dừng trước ``k_limit`` nhận k̂ = k_limit.
+    Đây chỉ là bản kiểm tra để chọn k_max; cài đặt chính thức là ``pak_density`` của A.
+    """
+    r, idx = knn(X, k_limit)
+    n = X.shape[0]
+    k_hat = np.full(n, k_limit)
+    done = np.zeros(n, dtype=bool)
+    for k in range(1, k_limit + 1):
+        log_vi = d * np.log(r[:, k - 1])
+        log_vj = d * np.log(r[idx[:, k - 1], k - 1])
+        dk = -2 * k * (log_vi + log_vj - 2 * np.logaddexp(log_vi, log_vj) + np.log(4))
+        hit = (dk > d_thr) & ~done
+        k_hat[hit] = k - 1
+        done |= hit
+    return k_hat
+
+
 def main():
     ds = load_dataset("SPIR2")
     X = ds.X
@@ -104,6 +129,17 @@ def main():
     for k in (10, 30):
         t, peak, _ = measure(lambda: kneighbors_graph(X, n_neighbors=k, include_self=False))
         print(f"| {k} | {t:.2f} | {peak:.0f} |")
+
+    print(f"\n## 5. Phân phối k̂ (d = 2, D_thr = {D_THR}, xét tới k = {K_HAT_LIMIT})\n")
+    print("Tỉ lệ điểm có k̂ ≥ k_max, tức bị cắt nếu chỉ lưu k_max láng giềng.\n")
+    print("| Bộ dữ liệu | Trung vị k̂ | ≥ 100 | ≥ 200 | ≥ 500 | = 1000 |")
+    print("| --- | --- | --- | --- | --- | --- |")
+    for name in SYNTHETIC_DATASETS:
+        k_hat = estimate_k_hat(load_dataset(name).X)
+        cut = [np.mean(k_hat >= k) for k in (100, 200, 500)]
+        print(f"| {name} | {np.median(k_hat):.0f} | "
+              + " | ".join(f"{c:.1%}" for c in cut)
+              + f" | {np.mean(k_hat >= K_HAT_LIMIT):.1%} |")
 
 
 if __name__ == "__main__":
