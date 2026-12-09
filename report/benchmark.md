@@ -44,7 +44,7 @@ Tỉ lệ điểm có k̂ ≥ k_max, tức bị cắt nếu chỉ lưu k_max lá
 | HORSE | 146 | 71.5% | 32.8% | 1.5% | 0.0% |
 
 RAM đỉnh đo bằng `tracemalloc` (chỉ tính mảng numpy, không tính bộ nhớ nội bộ của KD-tree, cỡ O(N·D)).
-RAM đỉnh của kNN gấp khoảng 2 lần kết quả vì sklearn trả về k_max + 1 cột rồi mới bỏ cột của chính điểm đó.
+RAM đỉnh của kNN gấp khoảng 2 lần kích thước kết quả, do các mảng tạm bên trong sklearn (kết quả tính theo từng khối rồi ghép lại, nên lúc ghép có hai bản cùng tồn tại). Cột thừa của chính điểm đó chỉ chiếm 1/(k_max + 1) và `dist[:, 1:]` là view, không sao chép.
 
 Mục 5 là bản kiểm tra nhanh chỉ gồm bước chọn k̂ (công thức (2), d = 2, k̂ = k − 1 với k là bước đầu tiên có D_k > D_thr), không phải PAk đầy đủ; A cần xác nhận lại bằng `pak_density`.
 
