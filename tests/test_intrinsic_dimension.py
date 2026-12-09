@@ -71,6 +71,10 @@ def test_discard_zero_is_finite():
         (np.ones((10, 2)) * [1, 2], {"discard_fraction": 1.0}),
         (np.zeros((10, 2)), {}),                       # mọi điểm trùng nhau
         (np.ones((10, 2)), {}),                        # μ = 1 hết
+        (np.array([[1.0, 2.0]] * 9 + [[1.0, np.nan]]), {}),   # NaN
+        (np.array([[1.0, 2.0]] * 9 + [[1.0, np.inf]]), {}),   # vô hạn
+        (np.array([[1.0, 2.0]] * 9 + [[2.0, 1.0]]), {}),      # r2 < r1: cột chưa sắp
+        (np.array([[1.0, 2.0]] * 9 + [[-1.0, 1.0]]), {}),     # khoảng cách âm
     ],
 )
 def test_invalid_input(distances, kwargs):

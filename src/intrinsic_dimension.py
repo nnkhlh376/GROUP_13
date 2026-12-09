@@ -30,7 +30,13 @@ def twonn(distances: np.ndarray, discard_fraction: float = 0.1) -> float:
         Số chiều nội tại d (số thực dương).
 
     Raises:
-        ValueError: đầu vào sai dạng, hoặc còn quá ít điểm hợp lệ để hồi quy.
+        ValueError: đầu vào sai dạng; có NaN/vô hạn/số âm; có hàng r_{i,2} < r_{i,1} (cột chưa
+            sắp tăng dần); hoặc còn quá ít điểm hợp lệ để hồi quy.
+
+    Ghi chú (cho mục "sai lệch so với bản gốc" của báo cáo):
+        Hàm phân phối thực nghiệm dùng F_emp(μ_(i)) = i/N (μ sắp tăng dần, i = 1..N), theo Facco
+        et al. 2017. Một số cài đặt dùng (i − 1)/N; hai cách lệch nhau cỡ 1/N, không đáng kể
+        với N ≥ 1000.
     """
     distances = np.asarray(distances, dtype=np.float64)
     if distances.ndim != 2 or distances.shape[1] < 2:
@@ -39,6 +45,14 @@ def twonn(distances: np.ndarray, discard_fraction: float = 0.1) -> float:
         raise ValueError(f"discard_fraction phải nằm trong [0, 1), nhận {discard_fraction}.")
 
     r1, r2 = distances[:, 0], distances[:, 1]
+    if not (np.all(np.isfinite(r1)) and np.all(np.isfinite(r2))):
+        raise ValueError("distances có NaN hoặc vô hạn ở hai cột đầu.")
+    if np.any(r1 < 0):
+        raise ValueError("distances có giá trị âm.")
+    if np.any(r2 < r1):
+        raise ValueError(
+            f"{int(np.sum(r2 < r1))} hàng có r2 < r1: cột láng giềng phải sắp theo khoảng cách tăng dần."
+        )
     # Điểm trùng toạ độ (r1 = 0) làm μ vô hạn; bỏ chúng.
     valid = r1 > 0
     mu = np.sort(r2[valid] / r1[valid])
