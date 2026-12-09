@@ -15,6 +15,7 @@ Quy ước nhãn: cụm đánh số 0..C−1; halo là −1 (trùng với nhãn 
 
 from __future__ import annotations
 
+import heapq
 from dataclasses import dataclass
 
 import numpy as np
@@ -245,9 +246,11 @@ def merge_clusters(
 ) -> MergedClustering:
     """Heuristic 3, Algorithm 3: gộp các cụm không có ý nghĩa thống kê, rồi gán halo.
 
-    Gộp c vào c' nếu log ρ_c − log ρ_cc' < Z·(ε_c + ε_cc'), xét các cặp theo log ρ_cc' giảm dần,
-    lặp tới khi không gộp thêm được. Cụm có đỉnh thấp hơn bị gộp vào cụm có đỉnh cao hơn; yên ngựa
-    của cụm mới với các cụm khác là yên ngựa cao nhất trong các cụm thành phần.
+    Một cặp tiếp xúc (c, c') gộp được nếu log ρ_c − log ρ_cc' < Z·(ε_c + ε_cc') đúng với **một trong
+    hai** đỉnh. Mỗi lần gộp cặp gộp được có log ρ_cc' cao nhất, rồi lặp tới khi không còn cặp nào.
+    Cụm có đỉnh (log ρ) thấp hơn bị gộp vào cụm có đỉnh cao hơn (hoà thì giữ cụm chỉ số nhỏ);
+    yên ngựa của cụm mới với cụm khác là yên ngựa cao nhất trong hai cụm thành phần, kèm sai số của nó.
+    Các cụm còn lại giữ nguyên thứ tự và được đánh số lại 0..K−1. Không sửa các mảng trong ``prelim``.
 
     Không đọc lại X và không tính lại mật độ, nên quét Z chỉ tốn thời gian ở hàm này.
 
@@ -259,14 +262,67 @@ def merge_clusters(
     Returns:
         MergedClustering.
     """
-    raise NotImplementedError
+    peak = density.log_rho[prelim.centers]
+    peak_err = density.log_rho_err[prelim.centers]
+    s = prelim.saddle_log_rho.copy()
+    e = prelim.saddle_err.copy()
+    labels = prelim.labels.copy()
+    alive = np.ones(len(peak), dtype=bool)
+
+    def can_merge(a, b):
+        return (
+            peak[a] - s[a, b] < Z * (peak_err[a] + e[a, b])
+            or peak[b] - s[a, b] < Z * (peak_err[b] + e[a, b])
+        )
+
+    heap = []
+    for a, b in zip(*np.nonzero(np.triu(~np.isnan(s), k=1))):
+        if can_merge(a, b):
+            heapq.heappush(heap, (-s[a, b], a, b))
+
+    while heap:
+        value, a, b = heapq.heappop(heap)
+        # Bỏ mục cũ sau khi một cụm biến mất hoặc yên ngựa được thay thế.
+        if not alive[a] or not alive[b] or s[a, b] != -value or not can_merge(a, b):
+            continue
+        high, low = (a, b) if peak[a] >= peak[b] else (b, a)
+        alive[low] = False
+        labels[labels == low] = high
+
+        for k in np.flatnonzero(alive & ~np.isnan(s[low])):
+            if k == high:
+                continue
+            if np.isnan(s[high, k]) or s[low, k] > s[high, k]:
+                # Mật độ và sai số phải lấy từ cùng một yên ngựa.
+                s[high, k] = s[k, high] = s[low, k]
+                e[high, k] = e[k, high] = e[low, k]
+                if can_merge(high, k):
+                    # Chuẩn hoá thứ tự để phá hoà theo chỉ số cụm.
+                    a_new, b_new = sorted((high, k))
+                    heapq.heappush(heap, (-s[high, k], a_new, b_new))
+
+    keep = np.flatnonzero(alive)
+    labels = np.searchsorted(keep, labels)
+    topography = s[np.ix_(keep, keep)]
+    topography_err = e[np.ix_(keep, keep)]
+    np.fill_diagonal(topography, peak[keep])
+    np.fill_diagonal(topography_err, peak_err[keep])
+    halo = find_halo(density.log_rho, labels, topography)
+    return MergedClustering(
+        Z=Z,
+        labels=labels,
+        labels_halo=np.where(halo, -1, labels),
+        centers=prelim.centers[keep],
+        topography=topography,
+        topography_err=topography_err,
+    )
 
 
 def find_halo(log_rho: np.ndarray, labels: np.ndarray, topography: np.ndarray) -> np.ndarray:
-    """Đánh dấu điểm halo: mật độ thấp hơn mật độ biên của cụm chứa nó.
+    """Đánh dấu điểm halo: log ρ_i thấp hơn yên ngựa **cao nhất** của cụm chứa nó.
 
-    Chưa chốt: bài viết ở text là so với yên ngựa **cao nhất** của cụm (max), còn Algorithm 3 ghi min.
-    Xem ``report/notation.md`` mục 3, điểm (5).
+    Theo text mục 2.1.4 (Algorithm 3 ghi min, xem ``report/notation.md`` mục 3, điểm (5)).
+    Cụm không tiếp xúc cụm nào thì không có halo.
 
     Args:
         log_rho: mảng (N,).
@@ -276,4 +332,7 @@ def find_halo(log_rho: np.ndarray, labels: np.ndarray, topography: np.ndarray) -
     Returns:
         Mảng bool (N,), True nếu là halo.
     """
-    raise NotImplementedError
+    borders = np.where(np.isnan(topography), -np.inf, topography)
+    np.fill_diagonal(borders, -np.inf)
+    thresholds = np.max(borders, axis=1, initial=-np.inf)
+    return log_rho < thresholds[labels]

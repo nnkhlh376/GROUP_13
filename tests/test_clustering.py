@@ -1,4 +1,4 @@
-"""Test cho Heuristic 1, bước gán nhãn sơ bộ (issue #11) và Heuristic 2 (issue #12).
+"""Test cho Heuristic 1, bước gán nhãn sơ bộ (issue #11) và Heuristic 2 (#12), Heuristic 3 và halo (#13).
 
 ``compute_neighbors`` và ``knn_density`` (#9) chưa có nên mật độ ở đây được tạo giả bằng scikit-learn.
 Các hàm ``reference_*`` là bản vét cạn bám sát định nghĩa (ma trận N×N), chỉ dùng cho N nhỏ.
@@ -11,10 +11,13 @@ from sklearn.metrics import pairwise_distances
 from sklearn.neighbors import NearestNeighbors
 
 from src.clustering import (
+    PreliminaryClustering,
     assign_labels,
     find_border_points,
     find_centers,
+    find_halo,
     find_saddles,
+    merge_clusters,
     preliminary_clustering,
 )
 from src.density import DensityResult, NeighborGraph
@@ -271,3 +274,116 @@ def test_preliminary_clustering():
     log_rho, err = find_saddles(density, labels, g)
     np.testing.assert_allclose(result.saddle_log_rho, log_rho)
     np.testing.assert_allclose(result.saddle_err, err)
+
+
+# ---------- Heuristic 3 và halo (issue #13) ----------
+
+# Ví dụ tính tay: 3 cụm xếp thành chuỗi 0 – 1 – 2, mọi sai số bằng 0,2.
+# Đỉnh: 10, 8, 5. Yên ngựa: (0,1) = 5; (1,2) = 4,7; (0,2) không tiếp xúc.
+nan = np.nan
+
+
+def chain():
+    log_rho = [10, 8, 5, 7, 6, 4, 3, 2]
+    density = make_density(
+        np.arange(8, dtype=float)[:, None], k_max=1, log_rho=log_rho, err=np.full(8, 0.2)
+    )
+    prelim = PreliminaryClustering(
+        g=density.log_rho - density.log_rho_err,
+        centers=np.array([0, 1, 2]),
+        labels=np.array([0, 1, 2, 0, 1, 2, 0, 1]),
+        saddle_log_rho=np.array([[nan, 5, nan], [5, nan, 4.7], [nan, 4.7, nan]]),
+        saddle_err=np.array([[nan, 0.2, nan], [0.2, nan, 0.2], [nan, 0.2, nan]]),
+    )
+    return density, prelim
+
+
+@pytest.mark.parametrize(
+    "Z, centers, labels, labels_halo, topography",
+    [
+        # Z = 0,5: ngưỡng 0,2. Không cặp nào gộp.
+        (0.5, [0, 1, 2], [0, 1, 2, 0, 1, 2, 0, 1], [0, 1, 2, 0, 1, -1, -1, -1],
+         [[10, 5, nan], [5, 8, 4.7], [nan, 4.7, 5]]),
+        # Z = 1: ngưỡng 0,4. Đỉnh 2 chỉ cao hơn yên ngựa 0,3 nên cụm 2 gộp vào cụm 1.
+        (1.0, [0, 1], [0, 1, 1, 0, 1, 1, 0, 1], [0, 1, 1, 0, 1, -1, -1, -1],
+         [[10, 5], [5, 8]]),
+        # Z = 20: gộp hết. Chỉ còn một cụm nên không có halo.
+        (20.0, [0], [0] * 8, [0] * 8, [[10]]),
+    ],
+)
+def test_merge_chain(Z, centers, labels, labels_halo, topography):
+    density, prelim = chain()
+    result = merge_clusters(density, prelim, Z)
+    assert result.Z == Z
+    assert result.n_clusters == len(centers)
+    np.testing.assert_array_equal(result.centers, centers)
+    np.testing.assert_array_equal(result.labels, labels)
+    np.testing.assert_array_equal(result.labels_halo, labels_halo)
+    np.testing.assert_allclose(result.topography, topography)
+    expected_err = np.where(np.isnan(topography), nan, 0.2)
+    np.testing.assert_allclose(result.topography_err, expected_err)
+
+
+def test_merge_does_not_modify_input():
+    density, prelim = chain()
+    before = [a.copy() for a in (prelim.labels, prelim.centers, prelim.saddle_log_rho, prelim.saddle_err)]
+    merge_clusters(density, prelim, 20.0)
+    after = (prelim.labels, prelim.centers, prelim.saddle_log_rho, prelim.saddle_err)
+    for old, new in zip(before, after):
+        np.testing.assert_array_equal(old, new)
+    assert merge_clusters(density, prelim, 0.5).n_clusters == 3
+
+
+def test_halo_uses_highest_saddle():
+    topography = np.array([[10, 5, nan, nan], [5, 8, 4.7, nan], [nan, 4.7, 6, nan], [nan, nan, nan, 3]])
+    log_rho = np.array([4.8, 5.0, 4.8, 4.6, -100.0])
+    labels = np.array([1, 1, 2, 2, 3])  # cụm 3 không tiếp xúc ai
+    halo = find_halo(log_rho, labels, topography)
+    assert halo.dtype == bool
+    np.testing.assert_array_equal(halo, [True, False, False, True, False])
+
+
+def reference_merge(density, prelim, Z):
+    """Vét cạn: mỗi vòng quét mọi cặp, gộp cặp gộp được có yên ngựa cao nhất."""
+    peak = density.log_rho[prelim.centers]
+    peak_err = density.log_rho_err[prelim.centers]
+    s, e = prelim.saddle_log_rho.copy(), prelim.saddle_err.copy()
+    labels = prelim.labels.copy()
+    alive = list(range(len(peak)))
+    while True:
+        ok = [
+            (s[a, b], a, b)
+            for n, a in enumerate(alive)
+            for b in alive[n + 1:]
+            if not np.isnan(s[a, b])
+            and any(peak[c] - s[a, b] < Z * (peak_err[c] + e[a, b]) for c in (a, b))
+        ]
+        if not ok:
+            break
+        _, a, b = max(ok, key=lambda t: t[0])
+        high, low = (a, b) if peak[a] >= peak[b] else (b, a)
+        for k in alive:
+            if k not in (high, low) and not np.isnan(s[low, k]):
+                if np.isnan(s[high, k]) or s[low, k] > s[high, k]:
+                    s[high, k] = s[k, high] = s[low, k]
+                    e[high, k] = e[k, high] = e[low, k]
+        labels[labels == low] = high
+        alive.remove(low)
+    topography = s[np.ix_(alive, alive)]
+    np.fill_diagonal(topography, peak[alive])
+    return prelim.centers[alive], np.searchsorted(alive, labels), topography
+
+
+@pytest.mark.parametrize("Z", [0.0, 0.5, 1.0, 2.0, 4.0])
+@pytest.mark.parametrize("seed", range(5))
+def test_merge_matches_reference(seed, Z):
+    X = blobs(seed)
+    density = noisy_density(X, k_max=12, seed=seed)
+    prelim = preliminary_clustering(density, X)
+    result = merge_clusters(density, prelim, Z)
+    centers, labels, topography = reference_merge(density, prelim, Z)
+    np.testing.assert_array_equal(result.centers, centers)
+    np.testing.assert_array_equal(result.labels, labels)
+    np.testing.assert_allclose(result.topography, topography)
+    halo = find_halo(density.log_rho, result.labels, result.topography)
+    np.testing.assert_array_equal(result.labels_halo, np.where(halo, -1, result.labels))

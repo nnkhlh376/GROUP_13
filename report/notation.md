@@ -126,4 +126,4 @@ X ──► kNN (k_max) ──► TWO-NN: d ──► PAk: log ρ_i, ε_i, k̂_i
 9. **$NN_j$ có gồm láng giềng thứ $\hat k_j$ không.** Main text định nghĩa bằng $r<r_{\hat k_j}$ (không gồm), pseudocode lặp $1..\hat k_j$ (gồm). Code theo interface: gồm.
 10. **Algorithm 2, dòng 9** thêm `candidate` (điểm $j\in c'$) vào $Border_{cc'}$, còn Heuristic 2 gọi $i\in c$ là điểm biên. Code theo Heuristic 2: thêm $i$.
 11. **Điều kiện (2) của Heuristic 2.** Text lấy $i=\arg\min_{k\in c} r_{jk}$ trên cả cụm $c$; pseudocode chỉ xét $\hat k_j$ láng giềng của $j$. Code xét $k_{\max}$ láng giềng của $j$: đúng với text mỗi khi $i$ nằm trong danh sách đó; nếu không nằm trong thì $i$ không được tính là điểm biên.
-
+12. **Chốt cho mục 5 và Heuristic 3.** Halo dùng yên ngựa **cao nhất** (theo text 2.1.4), cần đối chiếu với DADApy. Một cặp được gộp khi điều kiện của Heuristic 3 đúng với một trong hai đỉnh; trong các cặp gộp được, gộp cặp có yên ngựa cao nhất trước.
