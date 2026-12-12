@@ -2,8 +2,6 @@
 
 Phụ trách: B.
 
-BẢN NHÁP INTERFACE (issue #3), cần cả nhóm duyệt.
-
 API theo kiểu scikit-learn (``fit``, ``fit_predict``, thuộc tính có dấu ``_`` sau tên) để notebook
 gọi DPA giống các baseline. Ví dụ::
 
@@ -18,7 +16,9 @@ from __future__ import annotations
 
 import numpy as np
 
-from .density import D_THR_DEFAULT
+from .clustering import merge_clusters, preliminary_clustering
+from .density import D_THR_DEFAULT, compute_neighbors, knn_density, pak_density
+from .intrinsic_dimension import twonn
 
 
 class DPA:
@@ -28,7 +28,7 @@ class DPA:
         Z: mức tin cậy thống kê của Heuristic 3; tham số tự do duy nhất của DPA.
         density: ``"pak"`` (DPA đầy đủ) hoặc ``"knn"`` (k cố định, cho ablation EXP03).
         k: số láng giềng khi ``density="knn"``; bỏ qua khi dùng PAk.
-        k_max: số láng giềng tối đa của PAk.
+        k_max: số láng giềng lưu mỗi điểm, điều chỉnh theo k và kích thước dữ liệu.
         D_thr: ngưỡng kiểm định của PAk.
         intrinsic_dim: số chiều nội tại; nếu None thì ước lượng bằng TWO-NN.
         metric: độ đo khoảng cách.
@@ -50,7 +50,7 @@ class DPA:
         Z: float = 1.5,
         density: str = "pak",
         k: int | None = None,
-        k_max: int = 100,
+        k_max: int = 1000,
         D_thr: float = D_THR_DEFAULT,
         intrinsic_dim: float | None = None,
         metric: str = "euclidean",
@@ -74,7 +74,31 @@ class DPA:
         Returns:
             self.
         """
-        raise NotImplementedError
+        if self.density not in ("pak", "knn"):
+            raise ValueError('density phải là "pak" hoặc "knn".')
+        k_max = self.k_max
+        if self.density == "knn":
+            if self.k is None:
+                raise ValueError('Cần truyền k khi density="knn".')
+            k_max = max(k_max, self.k)
+        if self.intrinsic_dim is None:
+            k_max = max(k_max, 2)  # TWO-NN cần hai láng giềng.
+        k_max = min(k_max, len(X) - 1)
+        neighbors = compute_neighbors(X, k_max, metric=self.metric)
+        d = self.intrinsic_dim
+        if d is None:
+            d = twonn(neighbors.distances)
+
+        if self.density == "knn":
+            density = knn_density(X, self.k, intrinsic_dim=d, neighbors=neighbors)
+        else:
+            density = pak_density(
+                X, intrinsic_dim=d, k_max=k_max, D_thr=self.D_thr, neighbors=neighbors
+            )
+        self.prelim_ = preliminary_clustering(density, X, metric=self.metric)
+        self.density_ = density
+        self.intrinsic_dim_ = density.intrinsic_dim
+        return self.set_Z(self.Z)
 
     def fit_predict(self, X: np.ndarray) -> np.ndarray:
         """``fit(X)`` rồi trả về ``labels_halo_`` (halo = −1)."""
@@ -88,5 +112,17 @@ class DPA:
 
         Returns:
             self, với ``labels_``, ``labels_halo_``, ``topography_``... đã cập nhật.
+
+        Raises:
+            RuntimeError: gọi trước ``fit``.
         """
-        raise NotImplementedError
+        if not hasattr(self, "prelim_"):
+            raise RuntimeError("Cần gọi fit(X) trước set_Z.")
+        self.result_ =merge_clusters(self.density_, self.prelim_, Z)
+        self.Z = Z
+        self.labels_ = self.result_.labels
+        self.labels_halo_ = self.result_.labels_halo
+        self.centers_ = self.result_.centers
+        self.topography_ = self.result_.topography
+        self.n_clusters_ = self.result_.n_clusters
+        return self
