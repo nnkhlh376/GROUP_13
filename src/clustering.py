@@ -3,7 +3,7 @@ gộp theo Z và halo (Heuristic 3). Mục 2.1.2 đến 2.1.4 của bài.
 
 Phụ trách: B.
 
-BẢN NHÁP INTERFACE (issue #3), cần cả nhóm duyệt. Ký hiệu: xem ``report/notation.md``.
+Ký hiệu và các chỗ bài viết không khớp nhau: xem ``report/notation.md``.
 
 Chia làm hai tầng để quét Z rẻ:
 
@@ -15,9 +15,11 @@ Quy ước nhãn: cụm đánh số 0..C−1; halo là −1 (trùng với nhãn 
 
 from __future__ import annotations
 
+import heapq
 from dataclasses import dataclass
 
 import numpy as np
+from sklearn.metrics import pairwise_distances
 
 from .density import DensityResult
 
@@ -74,16 +76,40 @@ def find_centers(density: DensityResult) -> tuple[np.ndarray, np.ndarray]:
     i là tâm nếu (1) δ_i > r_{i,k̂_i}, tức không có điểm nào trong NN_i có g lớn hơn, và
     (2) i không thuộc NN_j của bất kỳ j nào có g_j > g_i.
 
+    NN_i = ``neighbors.indices[i, :k_hat[i]]``. Hai điểm bằng g thì điểm có chỉ số nhỏ hơn được coi là
+    cao hơn (``np.argsort(-g, kind="stable")``), để các điểm hoà không cùng thành tâm.
+
     Args:
         density: kết quả từ ``density.py``.
 
     Returns:
         (centers, g): chỉ số các tâm sắp theo g giảm dần, và mảng g (N,).
     """
-    raise NotImplementedError
+    g = density.log_rho - density.log_rho_err
+    order = np.argsort(-g, kind="stable")
+    rank = np.empty(len(g), dtype=int)
+    rank[order] = np.arange(len(g))
+    is_center = np.ones(len(g), dtype=bool)
+
+    for i in range(len(g)):
+        neighbors = density.neighbors.indices[i, : density.k_hat[i]]
+        higher = rank[neighbors] < rank[i]
+        # Điều kiện 1 loại i; điều kiện 2 loại láng giềng thấp hơn i.
+        if np.any(higher):
+            is_center[i] = False
+        is_center[neighbors[rank[neighbors] > rank[i]]] = False
+
+    centers = order[is_center[order]]
+    return centers, g
 
 
-def assign_labels(density: DensityResult, centers: np.ndarray, g: np.ndarray) -> np.ndarray:
+def assign_labels(
+    density: DensityResult,
+    centers: np.ndarray,
+    g: np.ndarray,
+    X: np.ndarray | None = None,
+    metric: str = "euclidean",
+) -> np.ndarray:
     """Gán mỗi điểm không phải tâm vào cụm của điểm gần nhất có g lớn hơn, xét theo g giảm dần.
 
     Args:
@@ -91,11 +117,81 @@ def assign_labels(density: DensityResult, centers: np.ndarray, g: np.ndarray) ->
             trong k_max láng giềng thì phải tìm thêm ngoài danh sách).
         centers: chỉ số các tâm từ ``find_centers``.
         g: mảng g từ ``find_centers``.
+        X: dữ liệu (N, D), chỉ dùng cho những điểm phải tìm ngoài danh sách láng giềng.
+        metric: độ đo khoảng cách, phải trùng với độ đo đã dùng để tạo ``neighbors``.
+
+    Raises:
+        ValueError: có điểm phải tìm ngoài danh sách láng giềng mà ``X`` là None.
 
     Returns:
         Mảng (N,) nhãn sơ bộ 0..C−1, cụm c ứng với ``centers[c]``.
     """
-    raise NotImplementedError
+    order = np.argsort(-g, kind="stable")
+    rank = np.empty(len(g), dtype=int)
+    rank[order] = np.arange(len(g))
+    labels = np.full(len(g), -1, dtype=int)
+    labels[centers] = np.arange(len(centers))
+
+    for i in order:
+        if labels[i] >= 0:
+            continue
+
+        # Xét toàn bộ k_max cột, đã được xếp theo khoảng cách.
+        neighbors = density.neighbors.indices[i]
+        higher = neighbors[rank[neighbors] < rank[i]]
+        if len(higher):
+            parent = higher[0]
+        else:
+            if X is None:
+                raise ValueError(
+                    "Cần truyền X để tìm điểm có g lớn hơn nằm ngoài danh sách láng giềng."
+                )
+            candidates = order[: rank[i]]
+            if not len(candidates):
+                raise ValueError("centers phải chứa điểm có g lớn nhất.")
+            # Một hàng khoảng cách mỗi lần: không tạo ma trận N × N.
+            distances = pairwise_distances(X[i : i + 1], X[candidates], metric=metric)[0]
+            parent = candidates[np.argmin(distances)]
+
+        # Cha có hạng cao hơn nên đã được gán nhãn trước i.
+        labels[i] = labels[parent]
+
+    return labels
+
+
+def find_border_points(density: DensityResult, labels: np.ndarray) -> np.ndarray:
+    """Heuristic 2: tìm mọi điểm biên.
+
+    i ∈ c là điểm biên với c' ≠ c nếu:
+    (1) trong NN_i = ``neighbors.indices[i, :k_hat[i]]`` có điểm thuộc c'; gọi j là điểm gần i nhất
+    trong số đó; và
+    (2) trong các láng giềng của j (cả k_max cột), điểm thuộc c đầu tiên chính là i.
+
+    Một điểm có thể là biên với nhiều cụm. Xem ``report/notation.md`` mục 3, điểm (10), (11).
+
+    Args:
+        density: kết quả từ ``density.py``.
+        labels: nhãn sơ bộ từ ``assign_labels``.
+
+    Returns:
+        Mảng int (M, 2), mỗi hàng là (i, c'). Không có điểm biên nào thì có dạng (0, 2).
+    """
+    found = []
+    rows = density.neighbors.indices
+    for i in range(len(labels)):
+        own = labels[i]
+        seen = {own}
+        for j in rows[i, : density.k_hat[i]]:
+            other = labels[j]
+            if other in seen:
+                continue
+            # Chỉ xét điểm gần nhất của mỗi cụm khác, kể cả khi kiểm tra ngược thất bại.
+            seen.add(other)
+            back = rows[j][labels[rows[j]] == own]
+            if len(back) and back[0] == i:
+                found.append((i, other))
+
+    return np.asarray(found, dtype=int).reshape(-1, 2)
 
 
 def find_saddles(
@@ -114,12 +210,35 @@ def find_saddles(
     Returns:
         (saddle_log_rho, saddle_err): hai mảng (C, C) đối xứng, ``nan`` nếu không tiếp xúc.
     """
-    raise NotImplementedError
+    n_clusters = int(labels.max()) + 1 if len(labels) else 0
+    saddle_log_rho = np.full((n_clusters, n_clusters), np.nan)
+    saddle_err = np.full((n_clusters, n_clusters), np.nan)
+    border = find_border_points(density, labels)
+    # Border được duyệt theo chỉ số i tăng dần; stable giữ điểm nhỏ hơn khi g hoà.
+    order = np.argsort(-g[border[:, 0]], kind="stable")
+    for i, other in border[order]:
+        own = labels[i]
+        if np.isnan(saddle_log_rho[own, other]):
+            saddle_log_rho[own, other] = saddle_log_rho[other, own] = density.log_rho[i]
+            saddle_err[own, other] = saddle_err[other, own] = density.log_rho_err[i]
+
+    return saddle_log_rho, saddle_err
 
 
-def preliminary_clustering(density: DensityResult) -> PreliminaryClustering:
+def preliminary_clustering(
+    density: DensityResult, X: np.ndarray | None = None, metric: str = "euclidean"
+) -> PreliminaryClustering:
     """Chạy liên tiếp find_centers → assign_labels → find_saddles. Kết quả này cache được cho mọi Z."""
-    raise NotImplementedError
+    centers, g = find_centers(density)
+    labels = assign_labels(density, centers, g, X=X, metric=metric)
+    saddle_log_rho, saddle_err = find_saddles(density, labels, g)
+    return PreliminaryClustering(
+        g=g,
+        centers=centers,
+        labels=labels,
+        saddle_log_rho=saddle_log_rho,
+        saddle_err=saddle_err,
+    )
 
 
 def merge_clusters(
@@ -127,9 +246,11 @@ def merge_clusters(
 ) -> MergedClustering:
     """Heuristic 3, Algorithm 3: gộp các cụm không có ý nghĩa thống kê, rồi gán halo.
 
-    Gộp c vào c' nếu log ρ_c − log ρ_cc' < Z·(ε_c + ε_cc'), xét các cặp theo log ρ_cc' giảm dần,
-    lặp tới khi không gộp thêm được. Cụm có đỉnh thấp hơn bị gộp vào cụm có đỉnh cao hơn; yên ngựa
-    của cụm mới với các cụm khác là yên ngựa cao nhất trong các cụm thành phần.
+    Một cặp tiếp xúc (c, c') gộp được nếu log ρ_c − log ρ_cc' < Z·(ε_c + ε_cc') đúng với **một trong
+    hai** đỉnh. Mỗi lần gộp cặp gộp được có log ρ_cc' cao nhất, rồi lặp tới khi không còn cặp nào.
+    Cụm có đỉnh (log ρ) thấp hơn bị gộp vào cụm có đỉnh cao hơn (hoà thì giữ cụm chỉ số nhỏ);
+    yên ngựa của cụm mới với cụm khác là yên ngựa cao nhất trong hai cụm thành phần, kèm sai số của nó.
+    Các cụm còn lại giữ nguyên thứ tự và được đánh số lại 0..K−1. Không sửa các mảng trong ``prelim``.
 
     Không đọc lại X và không tính lại mật độ, nên quét Z chỉ tốn thời gian ở hàm này.
 
@@ -141,14 +262,67 @@ def merge_clusters(
     Returns:
         MergedClustering.
     """
-    raise NotImplementedError
+    peak = density.log_rho[prelim.centers]
+    peak_err = density.log_rho_err[prelim.centers]
+    s = prelim.saddle_log_rho.copy()
+    e = prelim.saddle_err.copy()
+    labels = prelim.labels.copy()
+    alive = np.ones(len(peak), dtype=bool)
+
+    def can_merge(a, b):
+        return (
+            peak[a] - s[a, b] < Z * (peak_err[a] + e[a, b])
+            or peak[b] - s[a, b] < Z * (peak_err[b] + e[a, b])
+        )
+
+    heap = []
+    for a, b in zip(*np.nonzero(np.triu(~np.isnan(s), k=1))):
+        if can_merge(a, b):
+            heapq.heappush(heap, (-s[a, b], a, b))
+
+    while heap:
+        value, a, b = heapq.heappop(heap)
+        # Bỏ mục cũ sau khi một cụm biến mất hoặc yên ngựa được thay thế.
+        if not alive[a] or not alive[b] or s[a, b] != -value or not can_merge(a, b):
+            continue
+        high, low = (a, b) if peak[a] >= peak[b] else (b, a)
+        alive[low] = False
+        labels[labels == low] = high
+
+        for k in np.flatnonzero(alive & ~np.isnan(s[low])):
+            if k == high:
+                continue
+            if np.isnan(s[high, k]) or s[low, k] > s[high, k]:
+                # Mật độ và sai số phải lấy từ cùng một yên ngựa.
+                s[high, k] = s[k, high] = s[low, k]
+                e[high, k] = e[k, high] = e[low, k]
+                if can_merge(high, k):
+                    # Chuẩn hoá thứ tự để phá hoà theo chỉ số cụm.
+                    a_new, b_new = sorted((high, k))
+                    heapq.heappush(heap, (-s[high, k], a_new, b_new))
+
+    keep = np.flatnonzero(alive)
+    labels = np.searchsorted(keep, labels)
+    topography = s[np.ix_(keep, keep)]
+    topography_err = e[np.ix_(keep, keep)]
+    np.fill_diagonal(topography, peak[keep])
+    np.fill_diagonal(topography_err, peak_err[keep])
+    halo = find_halo(density.log_rho, labels, topography)
+    return MergedClustering(
+        Z=Z,
+        labels=labels,
+        labels_halo=np.where(halo, -1, labels),
+        centers=prelim.centers[keep],
+        topography=topography,
+        topography_err=topography_err,
+    )
 
 
 def find_halo(log_rho: np.ndarray, labels: np.ndarray, topography: np.ndarray) -> np.ndarray:
-    """Đánh dấu điểm halo: mật độ thấp hơn mật độ biên của cụm chứa nó.
+    """Đánh dấu điểm halo: log ρ_i thấp hơn yên ngựa **cao nhất** của cụm chứa nó.
 
-    Chưa chốt: bài viết ở text là so với yên ngựa **cao nhất** của cụm (max), còn Algorithm 3 ghi min.
-    Xem ``report/notation.md`` mục 3, điểm (5).
+    Theo text mục 2.1.4 (Algorithm 3 ghi min, xem ``report/notation.md`` mục 3, điểm (5)).
+    Cụm không tiếp xúc cụm nào thì không có halo.
 
     Args:
         log_rho: mảng (N,).
@@ -158,4 +332,7 @@ def find_halo(log_rho: np.ndarray, labels: np.ndarray, topography: np.ndarray) -
     Returns:
         Mảng bool (N,), True nếu là halo.
     """
-    raise NotImplementedError
+    borders = np.where(np.isnan(topography), -np.inf, topography)
+    np.fill_diagonal(borders, -np.inf)
+    thresholds = np.max(borders, axis=1, initial=-np.inf)
+    return log_rho < thresholds[labels]
