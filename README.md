@@ -30,8 +30,7 @@ Mã nguồn của tác giả ([DADApy](https://github.com/sissa-data-science/DAD
 │   ├── data.py                # C: tải dữ liệu
 │   ├── metrics.py             # C: độ đo
 │   └── baselines/             # C: DPC, BayesianGMM, Spectral, HDBSCAN
-├── notebooks/                 # marimo, mỗi thực nghiệm một notebook
-│   └── colab/                 # bản .ipynb xuất từ marimo để mở trên Colab
+├── notebooks/                 # Jupyter .ipynb, mỗi thực nghiệm một notebook (mở thẳng trên Colab)
 ├── tests/
 ├── data/                      # dữ liệu tải về (không commit)
 ├── results/
@@ -42,12 +41,12 @@ Mã nguồn của tác giả ([DADApy](https://github.com/sissa-data-science/DAD
 
 | ID | Nội dung | Notebook | Colab | W&B |
 | --- | --- | --- | --- | --- |
-| EXP01 | Tái hiện Bảng 1 | `01_table1_reproduction.py` | _(link)_ | _(link)_ |
-| EXP02 | Tái hiện Hình 6 (5 bộ tổng hợp) | `02_figure6_reproduction.py` | _(link)_ | _(link)_ |
-| EXP03 | Ablation: PAk so với kNN k cố định | `03_ablation_study.py` | _(link)_ | _(link)_ |
-| EXP04 | Dữ liệu mới: sklearn Digits | `04_new_dataset.py` | _(link)_ | _(link)_ |
+| EXP01 | Tái hiện Bảng 1 | `01_table1_reproduction.ipynb` | _(link)_ | _(link)_ |
+| EXP02 | Tái hiện Hình 6 (5 bộ tổng hợp) | `02_figure6_reproduction.ipynb` | _(link)_ | _(link)_ |
+| EXP03 | Ablation: PAk so với kNN k cố định | `03_ablation_study.ipynb` | _(link)_ | _(link)_ |
+| EXP04 | Dữ liệu mới: sklearn Digits | `04_new_dataset.ipynb` | _(link)_ | _(link)_ |
 
-Project W&B của nhóm: _(link)_
+Project W&B của nhóm: https://forge.coreweave.com/wandb/nklinh2410-i-h-c-qu-c-gia-tp-hcm/GROUP_13 (public)
 
 ## Dữ liệu
 
@@ -80,15 +79,24 @@ pip install -r requirements.txt
 ```
 
 ```bash
-marimo edit notebooks/01_table1_reproduction.py
+jupyter notebook notebooks/01_table1_reproduction.ipynb
 ```
 
 ## Notebook trên Colab
 
-Molab đang có waitlist nên notebook được đăng trên Google Colab (giảng viên đã đồng ý). Bản gốc vẫn là marimo trong `notebooks/`; bản Colab là file `.ipynb` xuất ra từ bản gốc:
+Notebook viết thẳng bằng Jupyter (`.ipynb`) và đăng trên Google Colab. Giảng viên đã đồng ý cách này (thay cho marimo/Molab) và cho dùng `matplotlib` để vẽ hình.
 
-```bash
-marimo export ipynb notebooks/01_table1_reproduction.py -o notebooks/colab/01_table1_reproduction.ipynb --include-outputs
+Link Colab có dạng `https://colab.research.google.com/github/nnkhlh376/GROUP_13/blob/main/notebooks/<tên>.ipynb` (repo phải public). Commit notebook **kèm output** để mở link là thấy kết quả ngay.
+
+Ô đầu tiên của mọi notebook dùng chung đoạn sau: trên Colab thì clone repo và cài thư viện, trên máy thì thêm thư mục gốc repo vào `sys.path`. Dữ liệu tự tải khi chạy.
+
+```python
+import os, sys
+if "google.colab" in sys.modules:
+    if not os.path.exists("/content/GROUP_13"):
+        !git clone -q https://github.com/nnkhlh376/GROUP_13.git /content/GROUP_13
+    %cd /content/GROUP_13
+    !pip install -q -r requirements.txt
+ROOT = os.path.abspath("..") if os.path.basename(os.getcwd()) == "notebooks" else os.getcwd()
+sys.path.insert(0, ROOT)
 ```
-
-Link Colab có dạng `https://colab.research.google.com/github/nnkhlh376/GROUP_13/blob/main/notebooks/colab/<tên>.ipynb` (repo phải public). Mỗi notebook cài thư viện ở ô đầu tiên và tự tải dữ liệu khi chạy.

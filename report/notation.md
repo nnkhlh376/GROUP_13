@@ -44,6 +44,14 @@ Bài DPA không trình bày TWO-NN, chỉ trích dẫn [12]. Dòng $\mu_i$, $F(\
 | $\varepsilon_i$ | Độ lệch chuẩn (sai số) của $\log\rho_i$ | $\varepsilon_i=\sqrt{\dfrac{4\hat k_i+2}{(\hat k_i-1)\,\hat k_i}}$ (từ ma trận Fisher) | `log_rho_err` |
 | $NN_i$ | Lân cận tối ưu của $i$ | $NN_i=\{j: r_{ij} < r_{i,\hat k_i}\}$ | `neighbors.indices[i, :k_hat[i]]` |
 
+### Ước lượng mật độ kNN với $k$ cố định (EXP03)
+
+Hàm `knn_density` dùng $r_{i,k}$ ở cột `k - 1` của `neighbors.distances`, với điểm đang xét đã được loại khỏi danh sách láng giềng. Cực đại của (1) cho $\rho_i = k / V_{i,k}$. Tính trực tiếp $\log\rho_i = \log k - \log\omega_d - d\log r_{i,k}$, với $\log\omega_d = (d/2)\log\pi - \log\Gamma(d/2+1)$.
+
+`DensityResult` lưu `k_hat[i] = k` và sai số chuẩn xấp xỉ `log_rho_err[i] = 1 / sqrt(k)` cho mọi điểm. Nếu không truyền $d$, hàm dùng TWO-NN nên đồ thị cần có ít nhất hai cột, kể cả khi $k=1$. Điểm trùng tọa độ được giữ trong đồ thị. Bán kính $r_{i,k}=0$ làm thể tích bằng 0 và hàm báo `ValueError`.
+
+Khi truyền `neighbors`, đồ thị phải được tính trên cùng dữ liệu `X`, cùng thứ tự mẫu và theo độ đo khoảng cách muốn dùng. Mỗi hàng chỉ chứa các chỉ số láng giềng phân biệt, kể cả khi các điểm có cùng tọa độ hoặc cùng khoảng cách.
+
 ### Tìm đỉnh mật độ (mục 2.1.2)
 
 | Ký hiệu | Ý nghĩa | Công thức / nguồn | Tên trong code |
