@@ -88,3 +88,8 @@ def test_k_larger_than_k_max():
 def test_invalid_parameters(kwargs):
     with pytest.raises(ValueError):
         knn_model(**kwargs).fit(blobs())
+
+
+def test_set_Z_before_fit():
+    with pytest.raises(RuntimeError, match="fit"):
+        knn_model().set_Z(2.0)

@@ -112,8 +112,13 @@ class DPA:
 
         Returns:
             self, với ``labels_``, ``labels_halo_``, ``topography_``... đã cập nhật.
+
+        Raises:
+            RuntimeError: gọi trước ``fit``.
         """
-        self.result_ = merge_clusters(self.density_, self.prelim_, Z)
+        if not hasattr(self, "prelim_"):
+            raise RuntimeError("Cần gọi fit(X) trước set_Z.")
+        self.result_ =merge_clusters(self.density_, self.prelim_, Z)
         self.Z = Z
         self.labels_ = self.result_.labels
         self.labels_halo_ = self.result_.labels_halo

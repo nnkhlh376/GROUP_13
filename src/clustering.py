@@ -3,7 +3,7 @@ gộp theo Z và halo (Heuristic 3). Mục 2.1.2 đến 2.1.4 của bài.
 
 Phụ trách: B.
 
-BẢN NHÁP INTERFACE (issue #3), cần cả nhóm duyệt. Ký hiệu: xem ``report/notation.md``.
+Ký hiệu và các chỗ bài viết không khớp nhau: xem ``report/notation.md``.
 
 Chia làm hai tầng để quét Z rẻ:
 
@@ -144,11 +144,11 @@ def assign_labels(
         else:
             if X is None:
                 raise ValueError(
-                    "X is required to find a higher-ranked point outside the neighbor list."
+                    "Cần truyền X để tìm điểm có g lớn hơn nằm ngoài danh sách láng giềng."
                 )
             candidates = order[: rank[i]]
             if not len(candidates):
-                raise ValueError("centers must include the highest-ranked point.")
+                raise ValueError("centers phải chứa điểm có g lớn nhất.")
             # Một hàng khoảng cách mỗi lần: không tạo ma trận N × N.
             distances = pairwise_distances(X[i : i + 1], X[candidates], metric=metric)[0]
             parent = candidates[np.argmin(distances)]

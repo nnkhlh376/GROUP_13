@@ -1,6 +1,7 @@
 """Test cho Heuristic 1, bước gán nhãn sơ bộ (issue #11) và Heuristic 2 (#12), Heuristic 3 và halo (#13).
 
-``compute_neighbors`` và ``knn_density`` (#9) chưa có nên mật độ ở đây được tạo giả bằng scikit-learn.
+Mật độ ở đây được tạo giả bằng scikit-learn để chủ động chọn log ρ, ε và k̂ cho từng trường hợp;
+test với ``compute_neighbors`` và ``knn_density`` (#9) thật nằm trong ``tests/test_model.py``.
 Các hàm ``reference_*`` là bản vét cạn bám sát định nghĩa (ma trận N×N), chỉ dùng cho N nhỏ.
 Muốn tự cài đặt thì đừng đọc chúng trước.
 """
