@@ -68,7 +68,7 @@ Dữ liệu mới (EXP04): `sklearn.datasets.load_digits` (1.797 mẫu, 64 chi�
 - **NMI_halo:** tính trên mọi điểm; halo và nhiễu là một nhãn.
 - **FNR_halo / FPR_halo:** tỉ lệ điểm nhiễu thật không bị gán halo / tỉ lệ điểm không nhiễu bị gán halo.
 - **ACC:** Hungarian matching. **ARI:** bổ sung theo yêu cầu đề.
-- Baseline (Hình 6): bỏ các điểm có nhãn thật `-1`; với HDBSCAN bỏ thêm các điểm bị gán noise.
+- Baseline (Hình 6): DPC, Spectral, BayesianGMM bỏ các điểm có nhãn thật `-1`. HDBSCAN trên 5 bộ tổng hợp tính trên mọi điểm, noise là một nhãn (mục 3.4: "in analogy to HDBSCAN"); trên Digits bỏ các điểm bị gán noise như bài làm với MNIST.
 
 ## Cài đặt và chạy
 
