@@ -2,10 +2,9 @@
 
 Phụ trách: B.
 
-Dendrogram dựng bằng single linkage theo d_cc' = max_i log ρ_i − log ρ_cc', như DADApy
-(``dadapy/plot.py``, ``get_dendrogram``): khác dendrogram thường, mỗi lá nằm ở độ cao log ρ của
-đỉnh cụm, mỗi nút gộp nằm ở độ cao log ρ của yên ngựa nối hai nhánh, và khoảng cách theo trục x
-tỉ lệ với số điểm của cụm.
+Dendrogram dựng bằng single linkage theo d_cc' = max_i log ρ_i − log ρ_cc' (mục 2.1.5 của bài):
+khác dendrogram thường, mỗi lá nằm ở độ cao log ρ của đỉnh cụm, mỗi nút gộp nằm ở độ cao log ρ
+của yên ngựa nối hai nhánh, và khoảng cách theo trục x tỉ lệ với số điểm của cụm.
 """
 
 from __future__ import annotations
@@ -49,9 +48,9 @@ def cluster_distances(topography: np.ndarray, max_log_rho: float) -> np.ndarray:
 def _single_linkage(topography: np.ndarray, max_log_rho: float) -> tuple[np.ndarray, float | None]:
     """Linkage của scipy (single) theo ``cluster_distances``.
 
-    Cặp không tiếp xúc (khoảng cách vô hạn) được thay bằng khoảng cách ứng với log ρ thấp hơn mọi
-    đỉnh và yên ngựa 1 đơn vị, giống cách DADApy đặt giá trị lính canh, để các thành phần không
-    nối với nhau vẫn được gộp ở đáy hình.
+    Bài không nói cách vẽ khi topography có nhiều thành phần không nối với nhau. Nhóm thay khoảng
+    cách vô hạn của cặp không tiếp xúc bằng khoảng cách ứng với log ρ thấp hơn mọi đỉnh và yên ngựa
+    1 đơn vị, để các thành phần đó vẫn được gộp ở đáy hình (vẽ nét đứt).
 
     Returns:
         (Z, bottom): ma trận linkage (K − 1, 4) và log ρ của mức đáy (None nếu không cần).
