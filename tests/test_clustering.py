@@ -17,6 +17,7 @@ from src.clustering import (
     find_border_points,
     find_centers,
     find_halo,
+    find_saddle_points,
     find_saddles,
     merge_clusters,
     preliminary_clustering,
@@ -240,6 +241,14 @@ def test_line_saddles():
     np.testing.assert_allclose(err, [[nan, 0.3, nan], [0.3, nan, nan], [nan, nan, nan]])
 
 
+def test_line_saddle_points():
+    density = border_density()
+    g = density.log_rho - density.log_rho_err
+    saddle = find_saddle_points(density, BORDER_LABELS, g)
+    # Yên ngựa 0–1 là điểm 2; các ô còn lại (kể cả đường chéo) là −1.
+    np.testing.assert_array_equal(saddle, [[-1, 2, -1], [2, -1, -1], [-1, -1, -1]])
+
+
 def test_single_cluster_has_no_border():
     density = border_density()
     labels = np.zeros(len(BORDER_X), dtype=int)
@@ -261,6 +270,20 @@ def test_saddles_match_reference(seed, k_max):
     expected_log_rho, expected_err = reference_saddles(density, labels, g)
     np.testing.assert_allclose(log_rho, expected_log_rho)
     np.testing.assert_allclose(err, expected_err)
+
+    border = find_border_points(density, labels)
+    saddle = find_saddle_points(density, labels, g, border=border)
+    np.testing.assert_array_equal(saddle, saddle.T)
+    np.testing.assert_array_equal(saddle, find_saddle_points(density, labels, g))
+    touching = saddle >= 0
+    # Mỗi yên ngựa là một điểm biên của đúng cặp cụm đó, và cho đúng giá trị của find_saddles.
+    border_pairs = pairs(border)
+    for a, b in zip(*np.nonzero(touching)):
+        i = saddle[a, b]
+        assert labels[i] in (a, b)
+        assert (int(i), int(b if labels[i] == a else a)) in border_pairs
+    np.testing.assert_array_equal(touching, ~np.isnan(log_rho))
+    np.testing.assert_allclose(log_rho[touching], density.log_rho[saddle[touching]])
 
 
 def test_preliminary_clustering():

@@ -194,13 +194,47 @@ def find_border_points(density: DensityResult, labels: np.ndarray) -> np.ndarray
     return np.asarray(found, dtype=int).reshape(-1, 2)
 
 
+def find_saddle_points(
+    density: DensityResult,
+    labels: np.ndarray,
+    g: np.ndarray,
+    border: np.ndarray | None = None,
+) -> np.ndarray:
+    """Chỉ số điểm yên ngựa giữa mọi cặp cụm: điểm biên có g lớn nhất của ``Border_cc'``.
+
+    ``Border_cc'`` gồm điểm biên của c với c' và điểm biên của c' với c. Hai điểm bằng g thì
+    điểm có chỉ số nhỏ hơn được chọn.
+
+    Args:
+        density: kết quả từ ``density.py``.
+        labels: nhãn sơ bộ từ ``assign_labels``.
+        g: mảng g.
+        border: kết quả ``find_border_points`` nếu đã có; nếu None thì tự tính.
+
+    Returns:
+        Mảng int (C, C) đối xứng; ô (c, c') là chỉ số điểm yên ngựa, −1 nếu hai cụm không tiếp xúc
+        (kể cả đường chéo).
+    """
+    n_clusters = int(labels.max()) + 1 if len(labels) else 0
+    saddle = np.full((n_clusters, n_clusters), -1, dtype=int)
+    if border is None:
+        border = find_border_points(density, labels)
+    # Border được duyệt theo chỉ số i tăng dần; stable giữ điểm nhỏ hơn khi g hoà.
+    order = np.argsort(-g[border[:, 0]], kind="stable")
+    for i, other in border[order]:
+        own = labels[i]
+        if saddle[own, other] < 0:
+            saddle[own, other] = saddle[other, own] = i
+    return saddle
+
+
 def find_saddles(
     density: DensityResult, labels: np.ndarray, g: np.ndarray
 ) -> tuple[np.ndarray, np.ndarray]:
     """Heuristic 2, Algorithm 2: tìm điểm biên và yên ngựa giữa mọi cặp cụm.
 
     i ∈ c là điểm biên với c' nếu điểm gần nhất j ∈ c' nằm trong r_{i,k̂_i} và i là điểm gần j
-    nhất trong c. Yên ngựa giữa c và c' là điểm biên có g lớn nhất.
+    nhất trong c. Yên ngựa giữa c và c' là điểm biên có g lớn nhất (``find_saddle_points``).
 
     Args:
         density: kết quả từ ``density.py``.
@@ -210,18 +244,10 @@ def find_saddles(
     Returns:
         (saddle_log_rho, saddle_err): hai mảng (C, C) đối xứng, ``nan`` nếu không tiếp xúc.
     """
-    n_clusters = int(labels.max()) + 1 if len(labels) else 0
-    saddle_log_rho = np.full((n_clusters, n_clusters), np.nan)
-    saddle_err = np.full((n_clusters, n_clusters), np.nan)
-    border = find_border_points(density, labels)
-    # Border được duyệt theo chỉ số i tăng dần; stable giữ điểm nhỏ hơn khi g hoà.
-    order = np.argsort(-g[border[:, 0]], kind="stable")
-    for i, other in border[order]:
-        own = labels[i]
-        if np.isnan(saddle_log_rho[own, other]):
-            saddle_log_rho[own, other] = saddle_log_rho[other, own] = density.log_rho[i]
-            saddle_err[own, other] = saddle_err[other, own] = density.log_rho_err[i]
-
+    saddle = find_saddle_points(density, labels, g)
+    touching = saddle >= 0
+    saddle_log_rho = np.where(touching, density.log_rho[np.maximum(saddle, 0)], np.nan)
+    saddle_err = np.where(touching, density.log_rho_err[np.maximum(saddle, 0)], np.nan)
     return saddle_log_rho, saddle_err
 
 
