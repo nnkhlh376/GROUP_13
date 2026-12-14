@@ -384,12 +384,23 @@ def test_result_contract_and_graph_reuse(uniform, monkeypatch):
         assert x.shape == (len(uniform),) and x.dtype == np.float64
     k = supplied.k_hat
     np.testing.assert_array_equal(supplied.log_rho_err, np.sqrt((4*k+2)/((k-1)*k)))
-    with pytest.raises(ValueError, match="k_max"):
-        pak_density(uniform)
     monkeypatch.setattr(density, "compute_neighbors", lambda *_: pytest.fail("graph rebuilt"))
     pak_density(uniform, k_max=20, neighbors=graph)
     with pytest.raises(ValueError, match="intrinsic_dim"):
         pak_density(uniform, k_max=20, intrinsic_dim=True)
+
+
+def test_default_k_max_and_sample_count_boundary():
+    X = np.random.default_rng(1103).random((1001, 2))
+    with pytest.raises(ValueError, match=r"k_max.*1000.*N=1000"):
+        pak_density(X[:1000], intrinsic_dim=2)
+
+    default = pak_density(X, intrinsic_dim=2)
+    explicit = pak_density(X, intrinsic_dim=2, k_max=1000, neighbors=default.neighbors)
+    assert default.neighbors.k_max == 1000
+    np.testing.assert_array_equal(default.k_hat, explicit.k_hat)
+    np.testing.assert_array_equal(default.log_rho, explicit.log_rho)
+    np.testing.assert_array_equal(default.log_rho_err, explicit.log_rho_err)
 
 
 def test_coordinates_with_closed_form_estimates():

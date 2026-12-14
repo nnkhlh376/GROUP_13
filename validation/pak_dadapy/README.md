@@ -109,6 +109,8 @@ Invoke-PAkPython $Project -m validation.pak_dadapy.compare --artifacts $Art --ev
 
 The comparison reconstructs the split-score tolerance and scaled gradient independently for every point. It records every unequal neighborhood and the 20 largest aligned density differences. Use `--verify-only` to verify the published hashes without rerunning either estimator. For an independent numerical review, rerun the comparison against a copy of the saved artifacts and evidence.
 
+The saved runs passed `k_max` explicitly (200 for smoke and 1000 for SPIR2). The source hashes in their metadata identify the checkout used to generate the evidence. To generate new estimator outputs after a source change, use fresh artifact and evidence directories. `run_ours` requires the current source hashes to match those recorded when the shared graph was built.
+
 ~~~powershell
 Invoke-PAkPython $Project -m validation.pak_dadapy.compare --artifacts $Art --evidence $Evd --verify-only
 $Summary = Get-Content "$Evd\summary.json" -Raw | ConvertFrom-Json

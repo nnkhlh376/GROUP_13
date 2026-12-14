@@ -346,7 +346,7 @@ def _fit_pak_point(
 def pak_density(
     X: np.ndarray,
     intrinsic_dim: float | None = None,
-    k_max: int = 100,
+    k_max: int = 1000,
     D_thr: float = D_THR_DEFAULT,
     neighbors: NeighborGraph | None = None,
 ) -> DensityResult:
@@ -359,7 +359,8 @@ def pak_density(
     Args:
         X: dữ liệu (N, D).
         intrinsic_dim: số chiều nội tại d; nếu None thì ước lượng bằng ``twonn``.
-        k_max: số nguyên trong [4, N − 1]. Các thực nghiệm truyền K = 1000 tường minh.
+        k_max: số nguyên trong [4, N − 1], mặc định 1000. Với 5 ≤ N ≤ 1000,
+            truyền k_max=min(1000, N − 1) tường minh. Các thực nghiệm truyền K = 1000 tường minh.
         D_thr: ngưỡng kiểm định dương hữu hạn. Bác bỏ khi D_k >= D_thr.
         neighbors: đồ thị Euclid trên cùng X và cùng thứ tự mẫu, có ít nhất k_max cột.
             Nếu None thì tự tính. Đồ thị truyền vào được trả về nguyên vẹn.

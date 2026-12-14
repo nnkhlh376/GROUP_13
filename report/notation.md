@@ -44,7 +44,7 @@ Bài DPA không trình bày TWO-NN, chỉ trích dẫn [12]. Dòng $\mu_i$, $F(\
 | $\varepsilon_i$ | Độ lệch chuẩn (sai số) của $\log\rho_i$ | $\varepsilon_i=\sqrt{\dfrac{4\hat k_i+2}{(\hat k_i-1)\,\hat k_i}}$ (từ ma trận Fisher) | `log_rho_err` |
 | $NN_i$ | Lân cận tối ưu của $i$ | $NN_i=\{j: r_{ij} < r_{i,\hat k_i}\}$ | `neighbors.indices[i, :k_hat[i]]` |
 
-PAk tính thể tích vỏ trong không gian log. Hai bán kính lưu trữ bằng nhau cho vỏ có thể tích bằng 0. Giá trị mặc định trong API là `k_max=100` và `D_thr=23.928`. Thực nghiệm của đồ án truyền `k_max=1000` tường minh.
+PAk tính thể tích vỏ trong không gian log. Hai bán kính lưu trữ bằng nhau cho vỏ có thể tích bằng 0. Mặc định của `pak_density()` là `k_max=1000` và `D_thr=23.928`. Hàm báo `ValueError` khi `N <= k_max`. Với `5 <= N <= 1000`, truyền `k_max=min(1000, N - 1)` tường minh. Thực nghiệm của đồ án truyền `k_max=1000` tường minh.
 
 ### Ước lượng mật độ kNN với $k$ cố định (EXP03)
 
