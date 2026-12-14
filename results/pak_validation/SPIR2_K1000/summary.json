@@ -1,0 +1,185 @@
+{
+  "aligned_reference_minus_ours": {
+    "absolute_nats": {
+      "max": 0.0002022275796269568,
+      "mean": 2.2766621139731641e-07,
+      "p50": 7.896163722875826e-10,
+      "p90": 1.642561739956251e-08,
+      "p99": 3.5712321393521777e-06,
+      "p99_9": 5.046409716698928e-05,
+      "rmse": 3.374119108083077e-06
+    },
+    "absolute_over_epsilon": {
+      "max": 0.0002512546101893683,
+      "mean": 3.2307405814485497e-07,
+      "p50": 4.360286026263092e-09,
+      "p90": 6.093516528938302e-08,
+      "p99": 5.906578623651984e-06,
+      "p99_9": 6.22182341872557e-05,
+      "rmse": 3.9922225239986156e-06
+    },
+    "mean": 1.5501752780683565e-07,
+    "median": -1.3302248191848776e-10
+  },
+  "censored_fraction": {
+    "ours": 0.0,
+    "reference": 0.0
+  },
+  "criteria_sha256": "6a4c689f9cec8f3872ff96346c6fada6cbb31d83fd0a93ce220bc292ed22de4e",
+  "criteria_status": {
+    "F": "CLEAR",
+    "M1": "PASS",
+    "M2": "PASS",
+    "M3": "PASS",
+    "M4": "PASS",
+    "M5": "PASS",
+    "M6": "PASS",
+    "R1": "DOCUMENTED",
+    "RQ": "OPEN",
+    "T1": "PASS",
+    "T2": "PASS",
+    "T3": "PASS",
+    "T4": "PASS"
+  },
+  "default_threshold_changed_indices": [],
+  "diagnostic_flags": [
+    "delta_vs_a"
+  ],
+  "evidence_csv_sha256": "26152977ffa434a7dd9f0a2a3a665f11657ef09edca602c3c24da826eab1bfa2",
+  "investigations": {
+    "historical_provenance": {
+      "execution_note": "The original command history and run_ours.log record three completed SPIR2 primary estimator invocations with the same chi-square threshold. The available records do not establish why the command was repeated. The tagged default-threshold invocation was a distinct sensitivity check. The artifact manifest identifies the saved bytes used for comparison. The acceptance comparison uses those saved outputs and does not run either estimator.",
+      "prior_compare_timing_s": 40.07594,
+      "prior_metadata_sha256": "31c2f6cd4cbc144e98c8f11d40504d7ff4b19f8064e6d7030b69ccc3a9fc4d41",
+      "prior_review_resolution": "pending",
+      "prior_summary_sha256": "1d67311ce43c44ba1f9044fb5789be5bbcb902c118e29a33d36f460273901264"
+    },
+    "independent_review": {
+      "audit_output": "audit_spir2.json",
+      "audit_output_sha256": "81d3d914ec4f32df905329917601ebdaa0d2b9552691bb4edaaced20fbbd02fd",
+      "blockers": 0,
+      "report_timestamp_utc": "2026-12-14T11:51:44.879Z",
+      "reviewer": "Claude Code",
+      "verdict": "ACCEPT"
+    },
+    "likelihood_gap_approximation": {
+      "explanation": "The ratio 2 * epsilon^2 * likelihood_gap / delta^2 uses a local quadratic approximation with expected Fisher information. The observed profile curvature for a specific geometry can differ from the expected curvature, especially with small k_hat and a large absolute slope. The frozen factor-of-two interval is a diagnostic heuristic. M6 separately tests the actual profiled likelihood gap against its frozen tolerance.",
+      "point_34327": {
+        "consistent_with_reference_early_stopping": false,
+        "explanation": "The ratio falls below the frozen lower bound of 0.5. The independent replica still reproduces the signed discrepancy within 1.8e-15, and the project value matches the 50-digit oracle at the reported float64 precision. The positive profiled likelihood gap and the independent checks support the early-stopping explanation while the original CSV diagnostic remains False.",
+        "index_base": 0,
+        "k_hat_both": 9,
+        "project_slope": -0.5021359688861871,
+        "reference_aligned_minus_project_log_density": -8.003215127416752e-05,
+        "replica_aligned_minus_project_log_density": -8.003215127239116e-05,
+        "saved_profiled_likelihood_gap": 2.8524558775452056e-09,
+        "saved_ratio": 0.4700792155123171
+      }
+    },
+    "reference_early_stopping": {
+      "absolute_delta_above_1e_minus_9_points": 17516,
+      "decimal50_oracle_max_abs_project_log_density_difference": 1.0302869668521453e-13,
+      "decimal50_oracle_points": 60,
+      "float64_brent_oracle_max_abs_project_log_density_difference": 1.2789769243681803e-13,
+      "float64_brent_oracle_points": 38358,
+      "mechanism": "The independent audit reconstructed DADApy 0.4.0's _nrmaxl from the pinned source archive. The damped Newton iteration starts at a = 0, uses damping 0.1, and stops when max(abs(g_F/F), abs(g_a/a)) reaches 1e-3 or less. The replica's final slope was between zero and the optimum at every point. This shortfall explains why the signed density difference tracks the fitted slope.",
+      "observed_delta_vs_a_spearman": 0.9727559439335985,
+      "reference_on_starting_side_points": 17516,
+      "replica_delta_vs_a_spearman": 0.9727562027524744,
+      "replica_max_abs_reference_log_density_difference": 2.6426860699757526e-11,
+      "replica_median_abs_reference_log_density_difference": 0.0,
+      "replica_points": 38358,
+      "scope": "The largest aligned density discrepancy is about 0.0002513 times epsilon. These density checks do not establish that downstream clustering decisions are unchanged.",
+      "tightened_replica_max_abs_project_log_density_difference": 1.2789769243681803e-13,
+      "tightened_replica_points": 520
+    },
+    "review": {
+      "approval_date": "2026-12-14",
+      "explanation": "The student confirmed personally executing the full SPIR2 validation with the provided terminal commands and explicitly approved the saved SPIR2 and synthetic results in the Issue #10 final acceptance request. Claude Code independently returned ACCEPT with zero blockers. All frozen mandatory and tolerance criteria passed. The early-stopping evidence explains delta_vs_a, including the ratio exception at point 34327. The frozen outcome remains REVIEW_REQUIRED.",
+      "resolution": "accepted_by_student",
+      "reviewer": "Issue #10 student (self-attested)"
+    }
+  },
+  "k_hat_agreement": 1.0,
+  "k_hat_difference_histogram_ours_minus_reference": {
+    "0": 38358
+  },
+  "likelihood_gap": {
+    "below_negative_tolerance": 0,
+    "max": 1.7544256205638282e-08,
+    "mean": 6.733944955562707e-12,
+    "min": 8.0306040151499e-28,
+    "p50": 9.351009206134423e-18,
+    "p90": 1.8432519758824724e-15,
+    "p99": 1.6489664684366157e-11,
+    "p99_9": 1.6488092887545031e-09,
+    "rmse": 1.9597917715529327e-10
+  },
+  "m4": {
+    "max_abs_h_over_tau": 0.9999258114584076,
+    "max_independent_gradient": 4.0967229608668276e-14,
+    "max_iterations": 5,
+    "max_saved_gradient": 4.107825191113079e-14,
+    "max_tau_difference": 2.524354896707238e-29,
+    "tau_reconstructed_points": 38358
+  },
+  "mandatory_failures": [],
+  "max_epsilon_difference": 0.0,
+  "mode": "full",
+  "n": 38358,
+  "outcome": "REVIEW_REQUIRED",
+  "raw_reference_minus_ours": {
+    "absolute_offset_error": 1.3302248191848776e-10,
+    "expected_offset": -10.554718389994783,
+    "mean": -10.554718234977255,
+    "median": -10.554718390127805
+  },
+  "reference_warnings": [
+    "PyparsingDeprecationWarning: 'oneOf' deprecated - use 'one_of'",
+    "PyparsingDeprecationWarning: 'parseString' deprecated - use 'parse_string'",
+    "PyparsingDeprecationWarning: 'resetCache' deprecated - use 'reset_cache'",
+    "PyparsingDeprecationWarning: 'parseString' deprecated - use 'parse_string'",
+    "PyparsingDeprecationWarning: 'resetCache' deprecated - use 'reset_cache'",
+    "PyparsingDeprecationWarning: 'parseString' deprecated - use 'parse_string'",
+    "PyparsingDeprecationWarning: 'resetCache' deprecated - use 'reset_cache'",
+    "PyparsingDeprecationWarning: 'parseString' deprecated - use 'parse_string'",
+    "PyparsingDeprecationWarning: 'resetCache' deprecated - use 'reset_cache'",
+    "PyparsingDeprecationWarning: 'parseString' deprecated - use 'parse_string'",
+    "PyparsingDeprecationWarning: 'resetCache' deprecated - use 'reset_cache'",
+    "PyparsingDeprecationWarning: 'parseString' deprecated - use 'parse_string'",
+    "PyparsingDeprecationWarning: 'resetCache' deprecated - use 'reset_cache'",
+    "PyparsingDeprecationWarning: 'enablePackrat' deprecated - use 'enable_packrat'"
+  ],
+  "review_resolution": "accepted_by_student",
+  "spearman": {
+    "delta_vs_a": 0.9727559439335985,
+    "delta_vs_k_hat": 0.08747597051374387,
+    "delta_vs_log_radius": 0.0009874640488483808,
+    "log_rho_ours_vs_reference": 0.9999999999974487
+  },
+  "tolerance_violations": [],
+  "top_20_outlier_indices": [
+    35394,
+    32036,
+    38203,
+    33192,
+    34377,
+    35970,
+    32902,
+    32631,
+    35711,
+    36250,
+    37444,
+    35128,
+    35822,
+    34341,
+    34536,
+    33298,
+    34327,
+    33584,
+    37868,
+    32660
+  ],
+  "unequal_k_hat_count": 0,
+  "unexplained_points": []
+}

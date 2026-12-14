@@ -1,0 +1,142 @@
+{
+  "agent_or_person": "student",
+  "artifacts": [
+    {
+      "bytes": 614959114,
+      "dir": "ART",
+      "name": "graph.npz",
+      "sha256": "4aee6cb2f638cf4ef2710064514a88fb85ebe72b90c88766d6b948ca8fd38243"
+    },
+    {
+      "bytes": 2611886,
+      "dir": "ART",
+      "name": "ours.npz",
+      "sha256": "66de03795b06c91fe06662ae9be0db232e14f9cf0e3e811714a96b6e02090c20"
+    },
+    {
+      "bytes": 2611886,
+      "dir": "ART",
+      "name": "ours_default_thr.npz",
+      "sha256": "35ef5919f91cc65d2178d6ef86a9acac44cf79701f6083b2d1f0bbe092f41aa3"
+    },
+    {
+      "bytes": 928831,
+      "dir": "ART",
+      "name": "reference.npz",
+      "sha256": "d55463da58040868f997e0005429d263bf1993b55f4b21f919d06e7542bbbd95"
+    },
+    {
+      "bytes": 11912230,
+      "dir": "ART",
+      "name": "per_point.csv",
+      "sha256": "4110f32c4ab6fdfd5f2aa16078d14e4a620db2e9a633b7f51467269c1dbca6ab"
+    }
+  ],
+  "commands": [
+    "\"C:\\HCMUS\\Data Mining\\Final\\GROUP_13\\.venv\\Scripts\\python.exe\" -m validation.pak_dadapy.prepare_graph --dataset SPIR2 --k-max 1000 --data-dir ..\\DPA_Research\\artifacts\\data --artifacts ..\\DPA_Research\\artifacts\\pak_validation\\SPIR2_K1000 --evidence results\\pak_validation\\SPIR2_K1000",
+    "\"C:\\HCMUS\\Data Mining\\Final\\GROUP_13\\.venv\\Scripts\\python.exe\" -m validation.pak_dadapy.run_ours --artifacts ..\\DPA_Research\\artifacts\\pak_validation\\SPIR2_K1000 --evidence results\\pak_validation\\SPIR2_K1000 --data-dir ..\\DPA_Research\\artifacts\\data --k-max 1000 --dthr chi2",
+    "\"C:\\HCMUS\\Data Mining\\Final\\GROUP_13\\.venv\\Scripts\\python.exe\" -m validation.pak_dadapy.run_ours --artifacts ..\\DPA_Research\\artifacts\\pak_validation\\SPIR2_K1000 --evidence results\\pak_validation\\SPIR2_K1000 --data-dir ..\\DPA_Research\\artifacts\\data --k-max 1000 --dthr chi2",
+    "\"C:\\HCMUS\\Data Mining\\Final\\GROUP_13\\.venv\\Scripts\\python.exe\" -m validation.pak_dadapy.run_ours --artifacts ..\\DPA_Research\\artifacts\\pak_validation\\SPIR2_K1000 --evidence results\\pak_validation\\SPIR2_K1000 --data-dir ..\\DPA_Research\\artifacts\\data --k-max 1000 --dthr chi2",
+    "\"C:\\HCMUS\\Data Mining\\Final\\GROUP_13\\.venv\\Scripts\\python.exe\" -m validation.pak_dadapy.run_ours --artifacts ..\\DPA_Research\\artifacts\\pak_validation\\SPIR2_K1000 --evidence results\\pak_validation\\SPIR2_K1000 --data-dir ..\\DPA_Research\\artifacts\\data --k-max 1000 --dthr 23.928 --tag default_thr",
+    "\"C:\\HCMUS\\Data Mining\\Final\\DPA_Research\\artifacts\\ref_env\\dadapy040\\Scripts\\python.exe\" validation/pak_dadapy/run_reference.py --artifacts ..\\DPA_Research\\artifacts\\pak_validation\\SPIR2_K1000 --evidence results\\pak_validation\\SPIR2_K1000 --k-max 1000",
+    "\"C:\\HCMUS\\Data Mining\\Final\\GROUP_13\\.venv\\Scripts\\python.exe\" -m validation.pak_dadapy.compare --artifacts ..\\DPA_Research\\artifacts\\pak_validation\\SPIR2_K1000 --evidence results\\pak_validation\\SPIR2_K1000 --data-dir ..\\DPA_Research\\artifacts\\data",
+    "\"C:\\HCMUS\\Data Mining\\Final\\GROUP_13\\.venv\\Scripts\\python.exe\" -m validation.pak_dadapy.compare --artifacts ../DPA_Research/artifacts/pak_validation/SPIR2_K1000 --evidence results/pak_validation/SPIR2_K1000 --data-dir ../DPA_Research/artifacts/data --investigations results/pak_validation/SPIR2_K1000/investigations.json"
+  ],
+  "created_utc": "2026-12-09T18:37:18.054926+00:00",
+  "criteria": {
+    "file": "criteria_frozen.json",
+    "sha256": "6a4c689f9cec8f3872ff96346c6fada6cbb31d83fd0a93ce220bc292ed22de4e"
+  },
+  "dataset": {
+    "X_sha256": "ee1f11522f9e75bf6e2ff9cb4c1d03e2481516a45690ead0b37f11a40733f18d",
+    "file": "Fig2.dat",
+    "n_features": 2,
+    "n_samples": 38358,
+    "name": "SPIR2",
+    "sha256": "6468935be3e8831f6a070513ad9bbea6b44475007dd5cb1c5c0bfac72ffdadc4"
+  },
+  "graph": {
+    "builder": "src.density.compute_neighbors",
+    "k_columns": 1001,
+    "metric": "euclidean",
+    "repo_commit": "b0c6e62c953076f31f9b96eeaefb28b66dd8af12",
+    "repo_dirty": true,
+    "source_sha256": {
+      "src/data.py": "f4427305ee68939200c73216b398aa5ac5ab26feff0b9388e9166a6b4aa4aad5",
+      "src/density.py": "527a6d7aa26df1e1dff7a7226c652570284c4b1d76bb67f0170fc6e499054a6b",
+      "src/intrinsic_dimension.py": "256fb6139eb482b3eb69d901fdc630c18b2179d2a6739b9c35acacf4c0360dde"
+    },
+    "spot_check_max_rel_err": 0.0,
+    "spot_check_rows": 64
+  },
+  "intrinsic_dim": {
+    "hex": "0x1.031b8cdce1f54p+1",
+    "method": "src.intrinsic_dimension.twonn",
+    "value": 2.0242782667664105
+  },
+  "machine": {
+    "cpu": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+    "os": "Windows-10-10.0.26300-SP0",
+    "ram_gb": 15.174602508544922
+  },
+  "ours": {
+    "D_thr": 23.928126976934827,
+    "dataset_reload_equal": true,
+    "graph_identity_preserved": true,
+    "k_max": 1000,
+    "numpy": "2.4.6",
+    "python": "3.11.9",
+    "repo_commit": "b0c6e62c953076f31f9b96eeaefb28b66dd8af12",
+    "repo_dirty": true,
+    "scipy": "1.17.1",
+    "sklearn": "1.9.1",
+    "source_sha256": {
+      "src/data.py": "f4427305ee68939200c73216b398aa5ac5ab26feff0b9388e9166a6b4aa4aad5",
+      "src/density.py": "527a6d7aa26df1e1dff7a7226c652570284c4b1d76bb67f0170fc6e499054a6b",
+      "src/intrinsic_dimension.py": "256fb6139eb482b3eb69d901fdc630c18b2179d2a6739b9c35acacf4c0360dde"
+    }
+  },
+  "ours_default_thr": {
+    "D_thr": 23.928,
+    "dataset_reload_equal": true,
+    "graph_identity_preserved": true,
+    "k_max": 1000,
+    "numpy": "2.4.6",
+    "python": "3.11.9",
+    "repo_commit": "b0c6e62c953076f31f9b96eeaefb28b66dd8af12",
+    "repo_dirty": true,
+    "scipy": "1.17.1",
+    "sklearn": "1.9.1",
+    "source_sha256": {
+      "src/data.py": "f4427305ee68939200c73216b398aa5ac5ab26feff0b9388e9166a6b4aa4aad5",
+      "src/density.py": "527a6d7aa26df1e1dff7a7226c652570284c4b1d76bb67f0170fc6e499054a6b",
+      "src/intrinsic_dimension.py": "256fb6139eb482b3eb69d901fdc630c18b2179d2a6739b9c35acacf4c0360dde"
+    }
+  },
+  "protocol_version": "PAk_Unified_Academic_Research_V1.3_Final / Section 9",
+  "reference": {
+    "D_thr_effective": 23.928126976934827,
+    "alpha": 1e-06,
+    "maxk": 1001,
+    "numpy": "2.2.6",
+    "os": "Windows-11-10.0.26300-SP0",
+    "package": "dadapy",
+    "pip_freeze_file": "ref_env_freeze.txt",
+    "pip_freeze_sha256": "350f6513c419f01d3c1bdaa5c2fb958d0c56a87b30a92b001217c93dde52d1da",
+    "platform": "Windows",
+    "python": "3.12.16",
+    "scipy": "1.15.3",
+    "sdist_sha256": "437d7ae424f1569bbb3e8bb6570871a87e84616987a0ea7c42e0aaed4a93790b",
+    "sklearn": "1.6.1",
+    "version": "0.4.0"
+  },
+  "run": "SPIR2_K1000",
+  "summary_sha256": "d0e984cf914662e036201debc568969d9f326e6bd4244230531dabc4c1e29ece",
+  "timings_s": {
+    "compare": 55.462889,
+    "prepare_graph": 10.358332,
+    "run_ours": 41.556524,
+    "run_ours_default_thr": 39.375145,
+    "run_reference": 28.81341
+  }
+}

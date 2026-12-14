@@ -1,0 +1,3 @@
+2026-12-10 01:40:21,486 INFO "C:\HCMUS\Data Mining\Final\GROUP_13\.venv\Scripts\python.exe" -m validation.pak_dadapy.run_ours --artifacts ..\DPA_Research\artifacts\pak_validation\SPIR2_K1000 --evidence results\pak_validation\SPIR2_K1000 --data-dir ..\DPA_Research\artifacts\data --k-max 1000 --dthr 23.928 --tag default_thr
+2026-12-10 01:41:00,864 INFO k_hat in [4, 780], 0.000000 censored, maximum distance error 0
+2026-12-10 01:41:00,864 INFO Finished in 39.379 s

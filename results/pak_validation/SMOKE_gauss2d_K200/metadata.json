@@ -1,0 +1,118 @@
+{
+  "agent_or_person": "Codex",
+  "artifacts": [
+    {
+      "bytes": 6467426,
+      "dir": "ART",
+      "name": "graph.npz",
+      "sha256": "ad95efec1aa2a77f55a20770670d438ebb3a72145c77c39ec6c4faa950211c40"
+    },
+    {
+      "bytes": 139542,
+      "dir": "ART",
+      "name": "ours.npz",
+      "sha256": "ee964aa6e81277a4ddf52a2c7309eb2e1c14b18348e36d9bf6c8c9dc958af391"
+    },
+    {
+      "bytes": 56239,
+      "dir": "ART",
+      "name": "reference.npz",
+      "sha256": "846feee96e2869bff6c0560cdbb78cf146fa85e6db0c4092856affd29f49bd94"
+    },
+    {
+      "bytes": 616658,
+      "dir": "ART",
+      "name": "per_point.csv",
+      "sha256": "aeefcab2107309b104ffdb7b8b4d9318454da7303e3ab2278fb59f99068e0369"
+    }
+  ],
+  "commands": [
+    "\"C:\\HCMUS\\Data Mining\\Final\\GROUP_13\\.venv\\Scripts\\python.exe\" -m validation.pak_dadapy.prepare_graph --synthetic gaussian2d --n 2000 --seed 12345 --k-max 200 --artifacts ..\\DPA_Research\\artifacts\\pak_validation\\SMOKE_gauss2d_K200 --evidence results\\pak_validation\\SMOKE_gauss2d_K200 --agent-or-person Codex",
+    "\"C:\\HCMUS\\Data Mining\\Final\\GROUP_13\\.venv\\Scripts\\python.exe\" -m validation.pak_dadapy.run_ours --artifacts ..\\DPA_Research\\artifacts\\pak_validation\\SMOKE_gauss2d_K200 --evidence results\\pak_validation\\SMOKE_gauss2d_K200 --k-max 200 --dthr chi2",
+    "\"C:\\HCMUS\\Data Mining\\Final\\DPA_Research\\artifacts\\ref_env\\dadapy040\\Scripts\\python.exe\" validation\\pak_dadapy\\run_reference.py --artifacts ..\\DPA_Research\\artifacts\\pak_validation\\SMOKE_gauss2d_K200 --evidence results\\pak_validation\\SMOKE_gauss2d_K200 --k-max 200",
+    "\"C:\\HCMUS\\Data Mining\\Final\\GROUP_13\\.venv\\Scripts\\python.exe\" -m validation.pak_dadapy.compare --artifacts ..\\DPA_Research\\artifacts\\pak_validation\\SMOKE_gauss2d_K200 --evidence results\\pak_validation\\SMOKE_gauss2d_K200",
+    "\"C:\\HCMUS\\Data Mining\\Final\\GROUP_13\\.venv\\Scripts\\python.exe\" -m validation.pak_dadapy.compare --artifacts ..\\DPA_Research\\artifacts\\pak_validation\\SMOKE_gauss2d_K200 --evidence results\\pak_validation\\SMOKE_gauss2d_K200",
+    "\"C:\\HCMUS\\Data Mining\\Final\\GROUP_13\\.venv\\Scripts\\python.exe\" -m validation.pak_dadapy.compare --artifacts ../DPA_Research/artifacts/pak_validation/SMOKE_gauss2d_K200 --evidence results/pak_validation/SMOKE_gauss2d_K200 --investigations results/pak_validation/SMOKE_gauss2d_K200/investigations.json",
+    "\"C:\\HCMUS\\Data Mining\\Final\\GROUP_13\\.venv\\Scripts\\python.exe\" -m validation.pak_dadapy.compare --artifacts ../DPA_Research/artifacts/pak_validation/SMOKE_gauss2d_K200 --evidence results/pak_validation/SMOKE_gauss2d_K200 --investigations results/pak_validation/SMOKE_gauss2d_K200/investigations.json"
+  ],
+  "created_utc": "2026-12-09T18:14:57.465441+00:00",
+  "criteria": {
+    "file": "criteria_frozen.json",
+    "sha256": "6498bff2c5ba821508d28b83f398c7a55bc486a5d2e1a2606b859016ebaa2aca"
+  },
+  "dataset": {
+    "X_sha256": "560228e10d932bf8e725807bb586d77e9272635e675a892c4f2262d80f1c34f3",
+    "file": null,
+    "n_features": 2,
+    "n_samples": 2000,
+    "name": "gaussian2d",
+    "seed": 12345,
+    "sha256": null
+  },
+  "graph": {
+    "builder": "src.density.compute_neighbors",
+    "k_columns": 201,
+    "metric": "euclidean",
+    "repo_commit": "b0c6e62c953076f31f9b96eeaefb28b66dd8af12",
+    "repo_dirty": true,
+    "source_sha256": {
+      "src/data.py": "f4427305ee68939200c73216b398aa5ac5ab26feff0b9388e9166a6b4aa4aad5",
+      "src/density.py": "527a6d7aa26df1e1dff7a7226c652570284c4b1d76bb67f0170fc6e499054a6b",
+      "src/intrinsic_dimension.py": "256fb6139eb482b3eb69d901fdc630c18b2179d2a6739b9c35acacf4c0360dde"
+    },
+    "spot_check_max_rel_err": 0.0,
+    "spot_check_rows": 64
+  },
+  "intrinsic_dim": {
+    "hex": "0x1.eea3dbf55def4p+0",
+    "method": "src.intrinsic_dimension.twonn",
+    "value": 1.932187793163334
+  },
+  "machine": {
+    "cpu": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+    "os": "Windows-10-10.0.26300-SP0",
+    "ram_gb": 15.174602508544922
+  },
+  "ours": {
+    "D_thr": 23.928126976934827,
+    "dataset_reload_equal": true,
+    "graph_identity_preserved": true,
+    "k_max": 200,
+    "numpy": "2.4.6",
+    "python": "3.11.9",
+    "repo_commit": "b0c6e62c953076f31f9b96eeaefb28b66dd8af12",
+    "repo_dirty": true,
+    "scipy": "1.17.1",
+    "sklearn": "1.9.1",
+    "source_sha256": {
+      "src/data.py": "f4427305ee68939200c73216b398aa5ac5ab26feff0b9388e9166a6b4aa4aad5",
+      "src/density.py": "527a6d7aa26df1e1dff7a7226c652570284c4b1d76bb67f0170fc6e499054a6b",
+      "src/intrinsic_dimension.py": "256fb6139eb482b3eb69d901fdc630c18b2179d2a6739b9c35acacf4c0360dde"
+    }
+  },
+  "protocol_version": "PAk_Unified_Academic_Research_V1.3_Final / Section 9",
+  "reference": {
+    "D_thr_effective": 23.928126976934827,
+    "alpha": 1e-06,
+    "maxk": 201,
+    "numpy": "2.2.6",
+    "os": "Windows-11-10.0.26300-SP0",
+    "package": "dadapy",
+    "pip_freeze_file": "ref_env_freeze.txt",
+    "pip_freeze_sha256": "350f6513c419f01d3c1bdaa5c2fb958d0c56a87b30a92b001217c93dde52d1da",
+    "platform": "Windows",
+    "python": "3.12.16",
+    "scipy": "1.15.3",
+    "sdist_sha256": "437d7ae424f1569bbb3e8bb6570871a87e84616987a0ea7c42e0aaed4a93790b",
+    "sklearn": "1.6.1",
+    "version": "0.4.0"
+  },
+  "run": "SMOKE_gauss2d_K200",
+  "summary_sha256": "1efa3cf06607c4fe014b46f5ca213146bc31e37fdc9d2065bd25d8f5ab8ad59f",
+  "timings_s": {
+    "compare": 2.366732,
+    "prepare_graph": 0.249072,
+    "run_ours": 1.882971,
+    "run_reference": 2.271806
+  }
+}

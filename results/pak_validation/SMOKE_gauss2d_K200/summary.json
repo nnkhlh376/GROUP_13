@@ -1,0 +1,166 @@
+{
+  "aligned_reference_minus_ours": {
+    "absolute_nats": {
+      "max": 2.0849794927002563e-05,
+      "mean": 5.8321403784145075e-08,
+      "p50": 4.824132204817033e-10,
+      "p90": 1.552283666050869e-08,
+      "p99": 6.449553552312358e-07,
+      "p99_9": 1.6368911787895345e-05,
+      "rmse": 7.852576679309159e-07
+    },
+    "absolute_over_epsilon": {
+      "max": 3.052097458533564e-05,
+      "mean": 1.0314302477307983e-07,
+      "p50": 2.7927605394465716e-09,
+      "p90": 5.375390270192926e-08,
+      "p99": 1.2297543052612468e-06,
+      "p99_9": 2.2531715462895002e-05,
+      "rmse": 1.1458698619973292e-06
+    },
+    "mean": 4.978731201110698e-08,
+    "median": 1.3839862589293261e-10
+  },
+  "censored_fraction": {
+    "ours": 0.236,
+    "reference": 0.236
+  },
+  "criteria_sha256": "6498bff2c5ba821508d28b83f398c7a55bc486a5d2e1a2606b859016ebaa2aca",
+  "criteria_status": {
+    "F": "CLEAR",
+    "M1-S": "PASS",
+    "M2": "PASS",
+    "M3": "PASS",
+    "M4": "PASS",
+    "M5": "PASS",
+    "M6": "PASS",
+    "R1": "DOCUMENTED",
+    "RQ": "OPEN",
+    "T1": "PASS",
+    "T2": "PASS",
+    "T3": "PASS",
+    "T4": "PASS"
+  },
+  "default_threshold_changed_indices": null,
+  "diagnostic_flags": [
+    "delta_vs_a"
+  ],
+  "evidence_csv_sha256": "83502feecd3f1977172ff7860449f491478c65f1175c26e0eb6833d000f48ed5",
+  "investigations": {
+    "historical_provenance": {
+      "execution_note": "The original command history and compare log record two identical smoke comparison invocations, each with a REVIEW_REQUIRED outcome. The available records do not establish why the original command was repeated. During acceptance finalization, the comparison was repeated to correct the recorded hash of the independent audit output. Both acceptance comparisons used the saved graph and estimator outputs.",
+      "prior_compare_timing_s": 2.441797,
+      "prior_metadata_sha256": "f3a172a135bc22960dd837e1e80fb7fa65a4d45c8f94002f7dbaa336981079e4",
+      "prior_review_resolution": "pending",
+      "prior_summary_sha256": "8fdc5429a34d709a2f514de269169ce3b7d3beaa9f2a34fb56339c3a060cbc0a"
+    },
+    "independent_review": {
+      "audit_output": "audit_smoke.json",
+      "audit_output_sha256": "2a2ab51ad35ff64d4b794fddf1daef971d9a51cf88cae2207748774358a9f07b",
+      "blockers": 0,
+      "report_timestamp_utc": "2026-12-14T11:51:44.879Z",
+      "reviewer": "Claude Code",
+      "verdict": "ACCEPT"
+    },
+    "reference_early_stopping": {
+      "absolute_delta_above_1e_minus_9_points": 782,
+      "decimal50_oracle_max_abs_project_log_density_difference": 1.1191048088221578e-13,
+      "decimal50_oracle_points": 217,
+      "mechanism": "The independent audit reconstructed DADApy 0.4.0's _nrmaxl from the pinned source archive. The damped Newton iteration starts at a = 0, uses damping 0.1, and stops at a relative score tolerance of 1e-3. The reference stops on the starting side of the optimum, which explains the signed density difference tracking the fitted slope.",
+      "observed_delta_vs_a_spearman": 0.9802141081711073,
+      "reference_on_starting_side_points": 782,
+      "replica_delta_vs_a_spearman": 0.9802149721713237,
+      "replica_max_abs_reference_log_density_difference": 1.6624035481527244e-11,
+      "scope": "These checks explain the density discrepancy. Downstream clustering decisions were outside the scope of this validation.",
+      "tightened_replica_max_abs_project_log_density_difference": 1.163513729807164e-13
+    },
+    "review": {
+      "approval_date": "2026-12-14",
+      "explanation": "The student explicitly approved the saved synthetic and full SPIR2 validation results in the Issue #10 final acceptance request. Claude Code independently returned ACCEPT with zero blockers. All frozen smoke criteria passed. The delta_vs_a flag is explained by the pinned DADApy solver's early stopping. The frozen outcome remains REVIEW_REQUIRED.",
+      "resolution": "accepted_by_student",
+      "reviewer": "Issue #10 student (self-attested)"
+    }
+  },
+  "k_hat_agreement": 1.0,
+  "k_hat_difference_histogram_ours_minus_reference": {
+    "0": 2000
+  },
+  "likelihood_gap": {
+    "below_negative_tolerance": 0,
+    "max": 3.3905872414777554e-10,
+    "mean": 6.432878801645212e-13,
+    "min": 1.4552905979517226e-24,
+    "p50": 3.959693739956642e-18,
+    "p90": 1.5106132492745918e-15,
+    "p99": 8.827150742339607e-13,
+    "p99_9": 2.5288041243224785e-10,
+    "rmse": 1.2472127517231475e-11
+  },
+  "m4": {
+    "max_abs_h_over_tau": 0.9955166405372178,
+    "max_independent_gradient": 3.8191672047105385e-14,
+    "max_iterations": 4,
+    "max_saved_gradient": 3.7969627442180354e-14,
+    "max_tau_difference": 2.524354896707238e-29,
+    "tau_reconstructed_points": 2000
+  },
+  "mandatory_failures": [],
+  "max_epsilon_difference": 0.0,
+  "mode": "smoke",
+  "n": 2000,
+  "outcome": "REVIEW_REQUIRED",
+  "raw_reference_minus_ours": {
+    "absolute_offset_error": 1.3839862589293261e-10,
+    "expected_offset": -7.600902459542082,
+    "mean": -7.60090240975477,
+    "median": -7.600902459403684
+  },
+  "reference_warnings": [
+    "PyparsingDeprecationWarning: 'oneOf' deprecated - use 'one_of'",
+    "PyparsingDeprecationWarning: 'parseString' deprecated - use 'parse_string'",
+    "PyparsingDeprecationWarning: 'resetCache' deprecated - use 'reset_cache'",
+    "PyparsingDeprecationWarning: 'parseString' deprecated - use 'parse_string'",
+    "PyparsingDeprecationWarning: 'resetCache' deprecated - use 'reset_cache'",
+    "PyparsingDeprecationWarning: 'parseString' deprecated - use 'parse_string'",
+    "PyparsingDeprecationWarning: 'resetCache' deprecated - use 'reset_cache'",
+    "PyparsingDeprecationWarning: 'parseString' deprecated - use 'parse_string'",
+    "PyparsingDeprecationWarning: 'resetCache' deprecated - use 'reset_cache'",
+    "PyparsingDeprecationWarning: 'parseString' deprecated - use 'parse_string'",
+    "PyparsingDeprecationWarning: 'resetCache' deprecated - use 'reset_cache'",
+    "PyparsingDeprecationWarning: 'parseString' deprecated - use 'parse_string'",
+    "PyparsingDeprecationWarning: 'resetCache' deprecated - use 'reset_cache'",
+    "PyparsingDeprecationWarning: 'enablePackrat' deprecated - use 'enable_packrat'"
+  ],
+  "review_resolution": "accepted_by_student",
+  "spearman": {
+    "delta_vs_a": 0.9802141081711073,
+    "delta_vs_k_hat": -0.3715590855940304,
+    "delta_vs_log_radius": 0.17935070886555105,
+    "log_rho_ours_vs_reference": 1.0
+  },
+  "tolerance_violations": [],
+  "top_20_outlier_indices": [
+    490,
+    250,
+    281,
+    421,
+    155,
+    923,
+    1503,
+    1797,
+    1744,
+    322,
+    556,
+    709,
+    1535,
+    536,
+    759,
+    577,
+    1415,
+    631,
+    1913,
+    1261
+  ],
+  "unequal_k_hat_count": 0,
+  "unexplained_points": []
+}

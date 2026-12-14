@@ -1,0 +1,4 @@
+2026-12-10 01:46:07,438 INFO "C:\HCMUS\Data Mining\Final\GROUP_13\.venv\Scripts\python.exe" -m validation.pak_dadapy.compare --artifacts ..\DPA_Research\artifacts\pak_validation\SPIR2_K1000 --evidence results\pak_validation\SPIR2_K1000 --verify-only
+2026-12-10 01:46:07,796 INFO Finished in 0.357 s
+2026-12-14 19:01:03,090 INFO "C:\HCMUS\Data Mining\Final\GROUP_13\.venv\Scripts\python.exe" -m validation.pak_dadapy.compare --artifacts ../DPA_Research/artifacts/pak_validation/SPIR2_K1000 --evidence results/pak_validation/SPIR2_K1000 --verify-only
+2026-12-14 19:01:03,479 INFO Finished in 0.389 s

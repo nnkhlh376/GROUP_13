@@ -1,0 +1,8 @@
+2026-12-10 01:15:07,537 INFO "C:\HCMUS\Data Mining\Final\GROUP_13\.venv\Scripts\python.exe" -m validation.pak_dadapy.compare --artifacts ..\DPA_Research\artifacts\pak_validation\SMOKE_gauss2d_K200 --evidence results\pak_validation\SMOKE_gauss2d_K200 --verify-only
+2026-12-10 01:15:07,544 INFO Finished in 0.007 s
+2026-12-10 01:19:15,744 INFO "C:\HCMUS\Data Mining\Final\GROUP_13\.venv\Scripts\python.exe" -m validation.pak_dadapy.compare --artifacts ..\DPA_Research\artifacts\pak_validation\SMOKE_gauss2d_K200 --evidence results\pak_validation\SMOKE_gauss2d_K200 --verify-only
+2026-12-10 01:19:15,751 INFO Finished in 0.007 s
+2026-12-14 19:00:11,187 INFO "C:\HCMUS\Data Mining\Final\GROUP_13\.venv\Scripts\python.exe" -m validation.pak_dadapy.compare --artifacts ../DPA_Research/artifacts/pak_validation/SMOKE_gauss2d_K200 --evidence results/pak_validation/SMOKE_gauss2d_K200 --verify-only
+2026-12-14 19:00:11,195 INFO Finished in 0.008 s
+2026-12-14 19:02:29,529 INFO "C:\HCMUS\Data Mining\Final\GROUP_13\.venv\Scripts\python.exe" -m validation.pak_dadapy.compare --artifacts ../DPA_Research/artifacts/pak_validation/SMOKE_gauss2d_K200 --evidence results/pak_validation/SMOKE_gauss2d_K200 --verify-only
+2026-12-14 19:02:29,535 INFO Finished in 0.006 s

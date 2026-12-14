@@ -33,16 +33,18 @@ Bài DPA không trình bày TWO-NN, chỉ trích dẫn [12]. Dòng $\mu_i$, $F(\
 | $\omega_d$ | Thể tích hình cầu đơn vị trong $d$ chiều | $\omega_d = \pi^{d/2}/\Gamma(d/2+1)$ | |
 | $V_{i,k}$ | Thể tích hình cầu chứa $k$ láng giềng của $i$ | $V_{i,k}=\omega_d\, r_{i,k}^d$ | |
 | $v_{i,l}$ | Thể tích vỏ cầu giữa láng giềng $l-1$ và $l$ | $v_{i,l}=\omega_d\,(r_{i,l}^d - r_{i,l-1}^d)$; $\sum_{l\le k} v_{i,l}=V_{i,k}$ | |
-| $\rho_i$ | Mật độ xác suất tại $i$ | | |
+| $\rho_i$ | Mật độ điểm chưa chuẩn hoá tại $i$ | Số điểm kỳ vọng trên một đơn vị thể tích $d$ chiều | |
 | $F_i$ | "Năng lượng tự do" tại $i$ | $F_i = -\log\rho_i$ | |
 | $\mathcal{L}_{i,k}(\rho_i)$ | Log-likelihood khi mật độ không đổi trong $k$ láng giềng | (1): $k\log\rho_i - \rho_i V_{i,k}$; cực đại cho $\rho_i = k/V_{i,k}$ (kNN thường) | |
-| $D_k$ | Hiệu log-likelihood của 2 mô hình: mật độ tại $i$ và tại láng giềng thứ $k$ bằng nhau hay khác nhau | SI, Text S1.2 | |
+| $D_k$ | Hai lần hiệu log-likelihood giữa mô hình mật độ riêng và mật độ chung tại $i$ và $j$ | $j$ là láng giềng thứ $k$ của $i$. So sánh $V_{i,k-1}$ với $V_{j,k-1}$ | |
 | $D_{thr}$ | Ngưỡng của kiểm định likelihood ratio | $23{,}928$, ứng với p-value $10^{-6}$ | `D_thr` |
-| $\hat k_i$ | Số láng giềng lớn nhất mà mật độ quanh $i$ còn coi là không đổi | (2): $D_k < D_{thr}\ \forall k\le\hat k_i$ và $D_{\hat k_i+1}\ge D_{thr}$ | `k_hat` |
+| $\hat k_i$ | Số láng giềng dùng để ước lượng mật độ tại $i$ | Thử $k=4,\ldots,K$. Lần bác bỏ đầu tiên ($D_k\ge D_{thr}$) cho $\hat k_i=k-1$. Nếu mọi lần đều chấp nhận thì $\hat k_i=K$ | `k_hat` |
 | $a$ | Tham số độ dốc: hiệu chỉnh tuyến tính của $\log\rho$ theo thứ tự láng giềng | $\rho_{\text{eff}} = e^{-F_i + a\,l}$; (S1) | |
-| $\log\rho_i$ | Log mật độ PAk, lấy từ cực đại (S1) theo $(F_i, a)$ bằng Newton–Raphson | (S1)–(S6) | `log_rho` |
+| $\log\rho_i$ | Log mật độ PAk tại hạng $l=0$ | Rút $F_i$ khỏi (S1), rồi tìm $a$ bằng Newton có bảo vệ trên score tách hai phía của hạng trung tâm | `log_rho` |
 | $\varepsilon_i$ | Độ lệch chuẩn (sai số) của $\log\rho_i$ | $\varepsilon_i=\sqrt{\dfrac{4\hat k_i+2}{(\hat k_i-1)\,\hat k_i}}$ (từ ma trận Fisher) | `log_rho_err` |
 | $NN_i$ | Lân cận tối ưu của $i$ | $NN_i=\{j: r_{ij} < r_{i,\hat k_i}\}$ | `neighbors.indices[i, :k_hat[i]]` |
+
+PAk tính thể tích vỏ trong không gian log. Hai bán kính lưu trữ bằng nhau cho vỏ có thể tích bằng 0. Giá trị mặc định trong API là `k_max=100` và `D_thr=23.928`. Thực nghiệm của đồ án truyền `k_max=1000` tường minh.
 
 ### Ước lượng mật độ kNN với $k$ cố định (EXP03)
 
@@ -123,10 +125,10 @@ X ──► kNN (k_max) ──► TWO-NN: d ──► PAk: log ρ_i, ε_i, k̂_i
 
 ## 3. Chỗ chưa rõ hoặc mâu thuẫn trong bài (cần chốt)
 
-1. **Công thức $D_k$** (SI Text S1.2): $D_k=-2(k-1)[\log V_{i,k-1}+\log V_{j,k-1}-2\log(V_{i,k-1}+V_{j,k-1})+\log 4]$. Bài không định nghĩa $j$; nhiều khả năng $j$ là láng giềng thứ $k$ của $i$. Ngoài ra cần làm rõ ở đây $V$ là thể tích hình cầu hay thể tích vỏ cầu.
-2. **$\hat k_i = k-2$** sau vòng lặp trong pseudocode có lệch so với điều kiện (2) ở main text không. Cần kiểm tra trên ví dụ nhỏ (off-by-one).
-3. **Dấu của $F_i$.** Main text và (S1) dùng $\log\rho_i=-F_i$, nhưng pseudocode khởi tạo $F_i=\log(\hat k_i/V_{i,\hat k_i})$, tức là $+\log\rho$. Cần thống nhất dấu trước khi cài Newton–Raphson.
-4. **Lỗi đánh máy trong pseudocode:** dòng `vi,1 = Vi,k − Vi,k−1` phải là $v_{i,k}$. Hằng số $\alpha$ (bước Newton–Raphson) không được cho giá trị.
+1. **Công thức $D_k$** (SI Text S1.2). Đặt $t=d(\log r_{i,k-1}-\log r_{j,k-1})$ với $j$ là láng giềng thứ $k$. Dạng tính ổn định là $D_k=4(k-1)\log\cosh(t/2)$.
+2. **Điểm dừng của kiểm định.** SI dùng $\hat k_i=k-2$ sau khi đã tăng biến $k$ thêm một lần. Thuật toán trả về hạng bác bỏ trừ một và xét cả $k=K$.
+3. **Dấu của $F_i$.** Theo (S1), $F_i=-\log\rho_i$. Tại $a=0$, $F_i=\log(V_{i,\hat k_i}/\hat k_i)$.
+4. **Thể tích và bước Newton trong SI.** Công thức vỏ cầu dùng $v_{i,k}=V_{i,k}-V_{i,k-1}$. Bộ giải giảm còn một tham số $a$ và dùng chia đôi khi bước Newton ra ngoài khoảng kẹp.
 5. **Điều kiện halo.** Text 2.1.4 viết: halo nếu mật độ *thấp hơn mật độ biên **cao nhất*** giữa cụm của nó và các cụm khác, tức $\rho_i<\max_{c'}\rho_{cc'}$. Algorithm 3 lại viết $\rho_i<\min\{\rho_{cc'}\}$. Hai cách cho kết quả khác nhau; nên đối chiếu với DADApy để chọn và ghi vào phần sai lệch.
 6. **Ô "không tiếp xúc" của ma trận topography** được đặt bằng 0, nhưng $\log\rho$ có thể âm. Trong code nên dùng `nan` hoặc `-inf` cho ô này.
 7. **Gán nhãn theo "điểm gần nhất có $g$ lớn hơn"** đòi hỏi tìm ngoài danh sách $k_{\max}$ láng giềng với các điểm ở xa. Cần cách tính hiệu quả trên 20.000–38.358 điểm (liên quan issue #4).

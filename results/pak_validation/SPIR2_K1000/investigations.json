@@ -1,0 +1,54 @@
+{
+  "review": {
+    "resolution": "accepted_by_student",
+    "reviewer": "Issue #10 student (self-attested)",
+    "approval_date": "2026-12-14",
+    "explanation": "The student confirmed personally executing the full SPIR2 validation with the provided terminal commands and explicitly approved the saved SPIR2 and synthetic results in the Issue #10 final acceptance request. Claude Code independently returned ACCEPT with zero blockers. All frozen mandatory and tolerance criteria passed. The early-stopping evidence explains delta_vs_a, including the ratio exception at point 34327. The frozen outcome remains REVIEW_REQUIRED."
+  },
+  "independent_review": {
+    "reviewer": "Claude Code",
+    "verdict": "ACCEPT",
+    "blockers": 0,
+    "report_timestamp_utc": "2026-12-14T11:51:44.879Z",
+    "audit_output": "audit_spir2.json",
+    "audit_output_sha256": "81d3d914ec4f32df905329917601ebdaa0d2b9552691bb4edaaced20fbbd02fd"
+  },
+  "reference_early_stopping": {
+    "mechanism": "The independent audit reconstructed DADApy 0.4.0's _nrmaxl from the pinned source archive. The damped Newton iteration starts at a = 0, uses damping 0.1, and stops when max(abs(g_F/F), abs(g_a/a)) reaches 1e-3 or less. The replica's final slope was between zero and the optimum at every point. This shortfall explains why the signed density difference tracks the fitted slope.",
+    "replica_points": 38358,
+    "replica_max_abs_reference_log_density_difference": 2.6426860699757526e-11,
+    "replica_median_abs_reference_log_density_difference": 0.0,
+    "tightened_replica_points": 520,
+    "tightened_replica_max_abs_project_log_density_difference": 1.2789769243681803e-13,
+    "float64_brent_oracle_points": 38358,
+    "float64_brent_oracle_max_abs_project_log_density_difference": 1.2789769243681803e-13,
+    "decimal50_oracle_points": 60,
+    "decimal50_oracle_max_abs_project_log_density_difference": 1.0302869668521453e-13,
+    "absolute_delta_above_1e_minus_9_points": 17516,
+    "reference_on_starting_side_points": 17516,
+    "observed_delta_vs_a_spearman": 0.9727559439335985,
+    "replica_delta_vs_a_spearman": 0.9727562027524744,
+    "scope": "The largest aligned density discrepancy is about 0.0002513 times epsilon. These density checks do not establish that downstream clustering decisions are unchanged."
+  },
+  "likelihood_gap_approximation": {
+    "explanation": "The ratio 2 * epsilon^2 * likelihood_gap / delta^2 uses a local quadratic approximation with expected Fisher information. The observed profile curvature for a specific geometry can differ from the expected curvature, especially with small k_hat and a large absolute slope. The frozen factor-of-two interval is a diagnostic heuristic. M6 separately tests the actual profiled likelihood gap against its frozen tolerance.",
+    "point_34327": {
+      "index_base": 0,
+      "k_hat_both": 9,
+      "project_slope": -0.5021359688861871,
+      "reference_aligned_minus_project_log_density": -8.003215127416752e-05,
+      "replica_aligned_minus_project_log_density": -8.003215127239116e-05,
+      "saved_profiled_likelihood_gap": 2.8524558775452056e-09,
+      "saved_ratio": 0.4700792155123171,
+      "consistent_with_reference_early_stopping": false,
+      "explanation": "The ratio falls below the frozen lower bound of 0.5. The independent replica still reproduces the signed discrepancy within 1.8e-15, and the project value matches the 50-digit oracle at the reported float64 precision. The positive profiled likelihood gap and the independent checks support the early-stopping explanation while the original CSV diagnostic remains False."
+    }
+  },
+  "historical_provenance": {
+    "prior_review_resolution": "pending",
+    "prior_summary_sha256": "1d67311ce43c44ba1f9044fb5789be5bbcb902c118e29a33d36f460273901264",
+    "prior_metadata_sha256": "31c2f6cd4cbc144e98c8f11d40504d7ff4b19f8064e6d7030b69ccc3a9fc4d41",
+    "prior_compare_timing_s": 40.07594,
+    "execution_note": "The original command history and run_ours.log record three completed SPIR2 primary estimator invocations with the same chi-square threshold. The available records do not establish why the command was repeated. The tagged default-threshold invocation was a distinct sensitivity check. The artifact manifest identifies the saved bytes used for comparison. The acceptance comparison uses those saved outputs and does not run either estimator."
+  }
+}
