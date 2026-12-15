@@ -1,13 +1,60 @@
 % Người viết: Linh (C) + Trang (B), issue #20. Rubric: Dataset mới – 15%.
-% Độ dài: ~1 trang.
+% Chia việc: Linh – mục tiêu, giao thức, kết quả, tổng quát hoá; Trang – "Các chữ số bị lẫn".
 % Checklist (đề §4.3):
-%   [ ] Vì sao chọn Digits [alpaydin1998digits]: gần thí nghiệm MNIST của bài, 64 chiều.
-%   [ ] Giao thức: gán đa số, BayesianGMM trên t-SNE [vandermaaten2008tsne] như bài.
-%   [ ] NMI/ARI/ACC của DPA và 4 baseline; các chữ số bị lẫn.
-%   [ ] Phân tích khả năng tổng quát hoá.
+%   [x] Vì sao chọn Digits [alpaydin1998digits]: gần thí nghiệm MNIST của bài, 64 chiều.
+%   [x] Giao thức: gán đa số, BayesianGMM trên t-SNE [vandermaaten2008tsne] như bài.
+%   [x] NMI/ARI/ACC của DPA và 4 baseline.
+%   [ ] Các chữ số bị lẫn (Trang).
+%   [x] Phân tích khả năng tổng quát hoá.
+% Số màu cam (\recheck) là của DPA, sẽ đổi khi sửa Heuristic 2: cập nhật sau khi chạy lại notebook 04.
+% Số của các baseline không đổi.
 \subsection{Dữ liệu mới: Digits}\label{sec:digits}
-\TODO{Thiết lập, kết quả, phân tích \cref{fig:digits-nmi}, \cref{fig:digits-confusion}.}
 
-\figslot{digits_nmi.png}{NMI theo tham số trên Digits. \TODO{thay bằng bản PAk}}{fig:digits-nmi}
+\subsubsection{Mục tiêu và giao thức}
+Năm bộ dữ liệu của Bảng~1 đều hai chiều, trong khi lập luận chính của bài là DPA đo mật độ trên đa tạp chứa dữ liệu nên vẫn dùng được khi số chiều lớn, không cần chiếu xuống thấp. Thí nghiệm MNIST, nơi bài kiểm chứng điều này, không tái hiện được (\cref{sec:setup}). Nhóm thay bằng bộ Digits: ảnh chữ số viết tay thật, $64$ chiều, mười lớp cân bằng ($174$ tới $183$ ảnh mỗi lớp), không có nhiễu. Thí nghiệm trả lời ba câu hỏi: (i)~DPA có tự tìm lại mười chữ số mà không cần biết trước số cụm không, và ở $Z$ nào; (ii)~DPA so với bốn phương pháp ở Hình~6 ra sao; (iii)~những chữ số nào bị lẫn và vì sao.
 
-\figslot{digits_confusion.png}{Ma trận nhầm lẫn của DPA trên Digits. \TODO{thay bằng bản PAk}}{fig:digits-confusion}
+TWO-NN ước lượng số chiều nội tại $\hat d=8{,}91$, gần giá trị $8$ mà bài báo cáo cho MNIST và nhỏ hơn nhiều so với $64$ điểm ảnh. DPA dùng PAk với $k_{\max}=1000$, quét $Z$ từ $0{,}5$ tới $8{,}0$. Bốn phương pháp so sánh dùng cùng lưới tham số như \cref{tab:baselines}. Riêng Bayesian GMM được chạy hai lần: trên dữ liệu gốc $64$ chiều và trên phép chiếu t-SNE hai chiều~\cite{vandermaaten2008tsne}, cách bài làm với MNIST. Độ đo và quy ước chấm điểm theo \cref{sec:setup}.
+
+Như Hình~6, tham số của mỗi phương pháp được chọn theo NMI lớn nhất, tức là dùng nhãn thật để chọn. Đây là cận trên của kết quả, không phải kết quả khi thật sự không có nhãn. Để có một điểm so sánh công bằng hơn cho DPA, nhóm báo cáo thêm giá trị $Z$ nhỏ nhất cho đúng mười cụm. Cách chọn này chỉ cần biết số lớp, không cần nhãn của từng ảnh.
+
+\subsubsection{Kết quả}
+\Cref{tab:digits} tóm tắt kết quả tốt nhất của mỗi phương pháp, \cref{fig:digits-nmi} cho NMI theo tham số.
+
+\begin{table}[!t]
+\centering
+\caption{Kết quả trên Digits. Tham số chọn theo NMI lớn nhất, trừ dòng DPA ``10 cụm'' ($Z$ nhỏ nhất cho đúng mười cụm). $\mathrm{NMI}_{\text{đs}}$: NMI sau quy tắc đa số. Cột cuối: tỉ lệ điểm được chấm; HDBSCAN bỏ các điểm bị gán nhiễu.}\label{tab:digits}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}llrccccr@{}}
+\toprule
+Phương pháp & Tham số & Cụm & NMI & ACC & ARI & $\mathrm{NMI}_{\text{đs}}$ & Chấm \\
+\midrule
+DPA & $Z=\recheck{0{,}5}$ & \recheck{17} & \recheck{$0{,}826$} & \recheck{$0{,}753$} & \recheck{$0{,}708$} & \recheck{$0{,}861$} & 100\% \\
+DPA, 10 cụm & $Z=\recheck{1{,}3}$ & 10 & \recheck{$0{,}796$} & \recheck{$0{,}711$} & \recheck{$0{,}615$} & \recheck{$0{,}799$} & 100\% \\
+DPC & $24$ cụm & 24 & $0{,}806$ & $0{,}725$ & $0{,}673$ & $0{,}856$ & 100\% \\
+Spectral & $15$ cụm & 15 & $0{,}882$ & $0{,}831$ & $0{,}820$ & $0{,}928$ & 100\% \\
+BGMM & $\gamma_0=e^{-12}$ & 20 & $0{,}762$ & $0{,}625$ & $0{,}617$ & $0{,}834$ & 100\% \\
+BGMM, t-SNE & $\gamma_0=e^{-12}$ & 12 & $0{,}905$ & $0{,}898$ & $0{,}873$ & $0{,}919$ & 100\% \\
+HDBSCAN & $40$ & 7 & $0{,}971$ & $0{,}940$ & $0{,}965$ & $0{,}971$ & 34\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{DPA tự tìm được mười cụm.} Khi $Z$ tăng, số cụm giảm dần: \recheck{$17$} cụm ở $Z=0{,}5$, đúng mười cụm ở $Z=\recheck{1{,}3}$, \recheck{$6$} cụm ở $Z=2{,}0$, và chỉ còn một cụm từ $Z=\recheck{4{,}5}$ trở đi. Tại $Z=\recheck{1{,}3}$, NMI là \recheck{$0{,}796$}. NMI tốt nhất (\recheck{$0{,}826$}) đạt ở $Z=0{,}5$ với \recheck{$17$} cụm, nghĩa là một số chữ số bị tách thành nhiều cụm con. Giá trị này nằm ở đầu dưới của lưới, nhưng NMI gần như không đổi trong khoảng $Z$ từ $0{,}5$ tới $0{,}8$ (\recheck{$0{,}826$} và \recheck{$0{,}822$}), nên khó có khả năng NMI tăng đáng kể khi giảm $Z$ thêm.
+
+\emph{Digits cần $Z$ nhỏ hơn dữ liệu hai chiều.} Trên năm bộ tổng hợp, $[Z_{\text{best}}]$ nằm trong khoảng $1{,}6$--$4{,}0$; trên Digits, kết quả tốt ở $Z\le\recheck{1{,}3}$, và ở $Z=3$ NMI chỉ còn \recheck{$0{,}594$}. Điều này khớp với nhận xét của bài rằng trên MNIST và PUA kết quả tốt nhất đạt ở $Z$ tương đối nhỏ, vì sai số của mật độ lớn hơn khi số chiều tăng. Số đo của nhóm cho thấy rõ cơ chế này. Với $N=1\,797$ điểm trên đa tạp khoảng $9$ chiều, vùng có mật độ gần như không đổi quanh mỗi điểm chứa ít điểm: trung vị $\khat$ là $18$, so với $136$ trên CLUS8. Do $\varepsilon_i$ giảm theo $1/\sqrt{\khat_i}$, trung vị sai số là $0{,}49$ trên Digits so với $0{,}17$ trên CLUS8, tức lớn gần gấp ba. Ngưỡng gộp của Heuristic~3 là $Z(\varepsilon_c+\varepsilon_{cc'})$, nên cùng một giá trị $Z$ trên Digits tương ứng với một ngưỡng chênh lệch mật độ lớn hơn khoảng ba lần, và các đỉnh thật bị gộp sớm hơn.
+
+\emph{So sánh với các phương pháp khác.} Khi chấm trên mọi điểm, DPA (\recheck{$0{,}796$} ở mười cụm) thấp hơn Spectral ($0{,}882$) và Bayesian GMM trên t-SNE ($0{,}905$). Hai phương pháp này đạt giá trị trên khi được cho số cụm, hoặc tham số, chọn bằng nhãn thật. HDBSCAN có NMI cao nhất ($0{,}971$), nhưng chỉ chấm trên $34\%$ số ảnh: $66\%$ bị gán nhiễu và bị bỏ, và các điểm còn lại chỉ thuộc bảy cụm. Một so sánh cùng điều kiện là chấm DPA trên riêng các điểm không thuộc halo. Ở $Z=0{,}5$, halo chiếm \recheck{$71\%$}, và NMI trên \recheck{$29\%$} số điểm còn lại là \recheck{$0{,}927$}. Như vậy, ở mức độ phủ tương đương, khoảng cách giữa DPA và HDBSCAN nhỏ hơn nhiều so với khi so NMI trên toàn bộ dữ liệu. Hai quan sát khác khớp với bài. Thứ nhất, t-SNE giúp Bayesian GMM rất nhiều (NMI từ $0{,}762$ lên $0{,}905$), và kết quả gần như không đổi theo $\gamma_0$ ($0{,}899$--$0{,}905$). Thứ hai, NMI sau quy tắc đa số ưu ái phân hoạch có nhiều cụm, vì quy tắc này không phạt việc chia một lớp thành nhiều cụm: DPC đạt $0{,}946$ với $97$ cụm và Spectral đạt $0{,}966$ với $80$ cụm. Vì vậy, nhóm luôn đọc chỉ số này kèm với số cụm.
+
+\emph{Halo.} Tỉ lệ halo rất khác nhau giữa các chữ số: \recheck{$2\%$} với chữ số $0$, nhưng \recheck{$93$--$98\%$} với các chữ số $5$, $7$ và $8$. Một điểm thuộc halo khi mật độ của nó thấp hơn yên ngựa cao nhất của cụm chứa nó. Một cụm tách biệt rõ như chữ số $0$ có yên ngựa thấp, nên hầu hết điểm của nó nằm ngoài halo. Một cụm tiếp xúc với cụm khác ở vùng mật độ cao có yên ngựa gần độ cao của đỉnh, nên phần lớn điểm của nó rơi xuống dưới ngưỡng. Theo cách hiểu này, tỉ lệ halo theo từng lớp là một thước đo trực tiếp mức độ chồng lấn của lớp đó với các lớp khác.
+
+\figslotwide{digits_nmi.png}{Digits. Từ trái sang: NMI của DPA theo $Z$; số cụm của DPA theo $Z$ (đường chấm: 10 cụm); NMI của DPC và Spectral theo số cụm; NMI của DPA sau quy tắc đa số theo $Z$.}{fig:digits-nmi}
+
+\subsubsection{Các chữ số bị lẫn}
+% Trang (B)
+\TODO{Phân tích \cref{fig:digits-confusion}: các cặp chữ số bị gộp hoặc lẫn (5 và 9, 1 và 8, ...), cụm không ghép được với chữ số nào, ảnh trung bình của cụm; giải thích bằng hình dạng nét chữ.}
+
+\figslot{digits_confusion.png}{Ma trận nhầm lẫn của DPA trên Digits (hàng: chữ số thật; cột: cụm DPA, ghép với chữ số bằng Hungarian) và ảnh trung bình của mỗi cụm.}{fig:digits-confusion}
+
+\subsubsection{Khả năng tổng quát hóa}
+Digits cho thấy DPA dùng được ngoài dữ liệu hai chiều theo đúng nghĩa mà bài đề xuất: không cần chiếu dữ liệu, không cần biết số cụm, và với một giá trị $Z$ chọn hợp lý, DPA tìm ra đúng số lớp. Thí nghiệm cũng cho thấy giới hạn của phương pháp. Thứ nhất, với số điểm nhỏ so với số chiều nội tại, PAk chỉ dùng được ít láng giềng, nên sai số mật độ lớn, halo lớn và độ chính xác thấp hơn các phương pháp được chọn tham số bằng nhãn. Bài tránh được giới hạn này nhờ MNIST có $60\,000$ ảnh. Thứ hai, khoảng $Z$ tốt phụ thuộc vào số chiều: giá trị $Z\approx 2$--$3$ tốt cho dữ liệu hai chiều lại gộp quá nhiều trên Digits. Như vậy, $Z$ có ý nghĩa thống kê như nhau trên mọi bộ dữ liệu, nhưng giá trị nên dùng vẫn phụ thuộc vào kích thước mẫu và số chiều. Thứ ba, nhóm dùng khoảng cách Euclid trên điểm ảnh thay cho khoảng cách tangent. Một độ đo phản ánh tốt hơn sự giống nhau giữa hai ảnh sẽ làm các lớp tách nhau rõ hơn trên đa tạp, và nhiều khả năng cải thiện kết quả của mọi phương pháp dựa trên láng giềng, kể cả DPA.
