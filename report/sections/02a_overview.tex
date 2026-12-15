@@ -1,32 +1,120 @@
 % Người viết: Linh (C). Rubric: Phương pháp – 20% (phần chung với A, B).
-% Độ dài: ~1 trang.
 % Checklist (đề §3.2):
-%   [ ] Bảng ký hiệu (từ report/notation.md), giải thích từng biến.
-%   [ ] Sơ đồ pipeline: đầu vào X (N x D) -> kNN -> TWO-NN (d) -> PAk (log rho, eps, k_hat)
-%       -> Heuristic 1-3 -> nhãn, halo, topography. Hình tự vẽ (figures/pipeline.pdf).
-%   [ ] TWO-NN [facco2017twonn]: mu_i = r_2/r_1, phân phối Pareto, ước lượng d.
+%   [x] Bảng ký hiệu (từ report/notation.md), giải thích từng biến.
+%   [x] Sơ đồ pipeline (TikZ, vẽ trực tiếp trong báo cáo).
+%   [x] TWO-NN [facco2017twonn]: mu_i = r_2/r_1, phân phối Pareto, ước lượng d, cách cài đặt.
 \subsection{Tổng quan và ký hiệu}\label{sec:overview}
 
-\TODO{Một đoạn mô tả pipeline, dẫn chiếu \cref{fig:pipeline} và \cref{tab:notation}.}
+Đầu vào của DPA là ma trận dữ liệu $X\in\mathbb{R}^{N\times D}$ cùng một hàm khoảng cách (Euclid trong mọi thí nghiệm của nhóm). Đầu ra gồm ba thành phần: nhãn cụm của từng điểm, nhãn halo cho các điểm gán kém tin cậy, và ma trận topography mô tả độ cao của các đỉnh mật độ cùng các yên ngựa nối chúng. Thuật toán gồm năm bước nối tiếp (\cref{fig:pipeline}); ký hiệu dùng trong toàn báo cáo tổng hợp ở \cref{tab:notation}.
 
-\figslot{pipeline.pdf}{Pipeline của DPA. \TODO{caption: đầu vào, đầu ra từng bước.}}{fig:pipeline}
+\begin{enumerate}
+\item \emph{Đồ thị láng giềng.} Với mỗi điểm $i$, tìm $k_{\max}$ láng giềng gần nhất và các khoảng cách $r_{i,1}\le r_{i,2}\le\dots\le r_{i,k_{\max}}$. Đây là bước duy nhất truy cập trực tiếp vào $X$; mọi bước sau chỉ làm việc trên đồ thị này.
+\item \emph{Số chiều nội tại.} Ước lượng $d$ bằng TWO-NN (\cref{sec:twonn}) từ hai cột đầu của đồ thị. Giá trị $d$ quyết định cách đổi khoảng cách thành thể tích, nên mật độ được đo trên đa tạp $d$ chiều thay vì trong $\mathbb{R}^D$.
+\item \emph{Mật độ PAk.} Với mỗi điểm, chọn số láng giềng $\khat_i$ bằng kiểm định tỉ số hợp lý, rồi ước lượng $\log\rho_i$ và sai số $\varepsilon_i$ (\cref{sec:pak}).
+\item \emph{Phân cụm sơ bộ (Heuristic~1).} Chọn tâm cụm theo $g_i=\log\rho_i-\varepsilon_i$ và lân cận $NN_i$; gán các điểm còn lại theo $g$ giảm dần vào cụm của điểm gần nhất có $g$ lớn hơn.
+\item \emph{Yên ngựa và gộp cụm (Heuristic~2--3).} Tìm điểm biên và điểm yên ngựa giữa từng cặp cụm; gộp các cụm mà đỉnh không cao hơn yên ngựa một cách có ý nghĩa ở mức tin cậy $Z$; gán halo và dựng topography (\cref{sec:clustering}).
+\end{enumerate}
+
+Hai tính chất của pipeline ảnh hưởng trực tiếp tới cách nhóm thiết kế thực nghiệm. Thứ nhất, $Z$ chỉ tác động lên bước~5. Các bước 1--3, chiếm gần như toàn bộ thời gian chạy, được tính một lần, sau đó quét cả lưới giá trị $Z$ với chi phí không đáng kể. Thứ hai, $k_{\max}$ là giới hạn trên của $\khat_i$: nếu $k_{\max}$ quá nhỏ, kiểm định của PAk dừng ở $k_{\max}$ trước khi phát hiện mật độ thay đổi, nên $\khat_i$ bị chặn dưới giá trị tối ưu và sai số $\varepsilon_i$ lớn hơn cần thiết. Cách nhóm chọn $k_{\max}$ trình bày ở \cref{sec:setup}.
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[
+  node distance=3.2mm,
+  pstep/.style={draw, rounded corners=2pt, fill=blue!6, align=center,
+               minimum width=33mm, minimum height=7mm, font=\footnotesize},
+  pio/.style={draw, fill=gray!12, align=center, minimum width=33mm,
+             minimum height=7mm, font=\footnotesize},
+  pout/.style={align=left, font=\scriptsize, text width=31mm},
+  parr/.style={-{Stealth[length=2mm]}, thick}]
+\node[pio]   (x)   {Dữ liệu $X\in\mathbb{R}^{N\times D}$};
+\node[pstep, below=of x]   (knn) {1. Đồ thị $k_{\max}$ láng giềng};
+\node[pstep, below=of knn] (id)  {2. TWO-NN};
+\node[pstep, below=of id]  (pak) {3. Mật độ PAk};
+\node[pstep, below=of pak] (h1)  {4. Heuristic 1: tâm cụm,\\ gán nhãn sơ bộ};
+\node[pstep, below=of h1]  (h2)  {5a. Heuristic 2: điểm biên,\\ điểm yên ngựa};
+\node[pstep, below=of h2]  (h3)  {5b. Heuristic 3: gộp cụm\\ theo mức tin cậy $Z$};
+\node[pio,   below=of h3]  (y)   {Nhãn cụm, halo, topography};
+\foreach \a/\b in {x/knn,knn/id,id/pak,pak/h1,h1/h2,h2/h3,h3/y}
+  \draw[parr] (\a) -- (\b);
+\node[pout, right=2mm of knn] {$r_{i,l}$, chỉ số láng giềng\\ $l=1..k_{\max}$};
+\node[pout, right=2mm of id]  {$d$ (dùng $r_{i,1}, r_{i,2}$)};
+\node[pout, right=2mm of pak] {$\khat_i$, $\log\rho_i$, $\varepsilon_i$};
+\node[pout, right=2mm of h1]  {$g_i$, tâm cụm, nhãn sơ bộ};
+\node[pout, right=2mm of h2]  {$\log\rho_{cc'}$, $\varepsilon_{cc'}$};
+\node[pout, right=2mm of h3]  {lặp tới khi không còn\\ cặp nào gộp được};
+\draw[dashed, gray] ([xshift=-2mm]h2.north west) rectangle ([xshift=2mm]h3.south east);
+\node[font=\scriptsize, gray, anchor=east] at ([xshift=-3mm]h3.west) {phụ thuộc $Z$};
+\end{tikzpicture}
+\caption{Pipeline của DPA. Cột phải ghi đại lượng mà mỗi bước tạo ra. Chỉ các bước trong khung nét đứt phụ thuộc vào $Z$, nên khi quét $Z$ nhóm chỉ tính lại hai bước này.}
+\label{fig:pipeline}
+\end{figure}
 
 \begin{table}[!t]
 \centering
 \caption{Bảng ký hiệu}\label{tab:notation}
-\begin{tabular}{@{}ll@{}}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lp{0.72\columnwidth}@{}}
 \toprule
 Ký hiệu & Ý nghĩa \\
 \midrule
-$N$, $D$ & Số điểm, số chiều của dữ liệu \\
-$d$ & Số chiều nội tại (TWO-NN) \\
-$r_{i,l}$ & Khoảng cách từ $i$ tới láng giềng thứ $l$ \\
-$\rho_i$, $\varepsilon_i$ & Mật độ PAk tại $i$ và sai số của $\log\rho_i$ \\
-$\khat_i$ & Số láng giềng tối ưu của $i$ \\
-\multicolumn{2}{@{}l}{\TODO{bổ sung theo report/notation.md}} \\
+\multicolumn{2}{@{}l}{\emph{Dữ liệu và láng giềng}} \\
+$N$, $D$ & Số điểm; số chiều của không gian đặc trưng \\
+$r_{ij}$ & Khoảng cách giữa hai điểm $i$ và $j$ \\
+$r_{i,l}$ & Khoảng cách từ $i$ tới láng giềng gần thứ $l$; $r_{i,0}=0$ \\
+$k_{\max}$ & Số láng giềng tối đa được tính cho mỗi điểm \\
+\midrule
+\multicolumn{2}{@{}l}{\emph{Số chiều nội tại và mật độ}} \\
+$d$ & Số chiều nội tại của đa tạp chứa dữ liệu \\
+$\mu_i$ & Tỉ số $r_{i,2}/r_{i,1}$ dùng trong TWO-NN \\
+$\omega_d$ & Thể tích hình cầu đơn vị $d$ chiều, $\pi^{d/2}/\Gamma(d/2+1)$ \\
+$V_{i,k}$ & Thể tích hình cầu bán kính $r_{i,k}$ quanh $i$, $\omega_d r_{i,k}^d$ \\
+$\rho_i$ & Mật độ xác suất tại $i$ (ước lượng PAk) \\
+$\varepsilon_i$ & Sai số chuẩn của $\log\rho_i$ \\
+$\khat_i$ & Số láng giềng lớn nhất mà mật độ quanh $i$ còn coi là không đổi \\
+$D_{\mathrm{thr}}$ & Ngưỡng kiểm định tỉ số hợp lý chọn $\khat_i$ ($23{,}928$) \\
+$NN_i$ & Lân cận tối ưu của $i$: $\khat_i$ láng giềng gần nhất \\
+\midrule
+\multicolumn{2}{@{}l}{\emph{Phân cụm}} \\
+$g_i$ & Mật độ đã trừ sai số, $\log\rho_i-\varepsilon_i$ \\
+$c$, $c'$ & Chỉ số cụm; tâm cụm $c$ cũng ký hiệu là $c$ \\
+$\log\rho_c$, $\varepsilon_c$ & Log mật độ và sai số tại tâm cụm $c$ \\
+$\log\rho_{cc'}$, $\varepsilon_{cc'}$ & Log mật độ và sai số tại điểm yên ngựa giữa $c$ và $c'$ \\
+$Z$ & Mức tin cậy của phép gộp cụm; tham số tự do duy nhất \\
+halo & Điểm có mật độ thấp hơn mật độ biên của cụm chứa nó \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection{Ước lượng số chiều nội tại TWO-NN}\label{sec:twonn}
-\TODO{Công thức TWO-NN, giả định mật độ gần như không đổi tới láng giềng thứ hai, cách nhóm cài đặt.}
+
+Dữ liệu thực thường nằm gần một đa tạp có số chiều $d$ nhỏ hơn nhiều so với $D$. Ví dụ, ảnh chữ số $8\times8$ của bộ Digits có $D=64$ nhưng ước lượng của nhóm cho $d\approx 8{,}9$ (\cref{sec:digits}). Mật độ phải được đo theo thể tích trên đa tạp đó: nếu dùng $D$ thay cho $d$ trong $V_{i,k}=\omega_d r_{i,k}^d$, một sai lệch nhỏ của khoảng cách sẽ bị khuếch đại theo lũy thừa $D$ và làm sai thứ tự mật độ giữa các điểm. TWO-NN~\cite{facco2017twonn} ước lượng $d$ chỉ từ khoảng cách tới hai láng giềng gần nhất, nên gần như không đòi hỏi mật độ đồng đều trên một vùng rộng.
+
+\emph{Mô hình.} Giả sử mật độ gần như không đổi trong hình cầu chứa hai láng giềng gần nhất của $i$, tức các điểm quanh $i$ phân bố như một quá trình Poisson đồng nhất cường độ $\rho$ trên đa tạp $d$ chiều. Khi đó thể tích hai vỏ cầu $v_{1}=\omega_d r_{i,1}^d$ và $v_{2}=\omega_d (r_{i,2}^d-r_{i,1}^d)$ là hai biến ngẫu nhiên độc lập, cùng phân phối mũ với tham số $\rho$. Đặt
+\begin{equation}
+\mu_i=\frac{r_{i,2}}{r_{i,1}}\in[1,\infty),\qquad \mu_i^{\,d}=1+\frac{v_2}{v_1}.
+\label{eq:twonn-mu}
+\end{equation}
+Tỉ số của hai biến mũ độc lập cùng tham số không phụ thuộc vào $\rho$: $P(v_2/v_1>t)=1/(1+t)$. Suy ra $\mu_i$ tuân theo phân phối Pareto với hàm phân phối tích lũy
+\begin{equation}
+F(\mu)=1-\mu^{-d},\qquad \mu\ge 1,
+\label{eq:twonn-cdf}
+\end{equation}
+và mật độ $f(\mu)=d\,\mu^{-d-1}$. Điểm mấu chốt là phân phối của $\mu$ chỉ phụ thuộc vào $d$, không phụ thuộc vào mật độ $\rho$. Vì vậy có thể gộp $\mu_i$ của mọi điểm, kể cả các điểm ở vùng có mật độ rất khác nhau, vào cùng một ước lượng.
+
+\emph{Ước lượng.} Lấy logarit hai vế của \cref{eq:twonn-cdf}:
+\begin{equation}
+-\log\bigl(1-F(\mu)\bigr)=d\,\log\mu .
+\label{eq:twonn-line}
+\end{equation}
+Vậy trên mặt phẳng $\bigl(\log\mu,\,-\log(1-F)\bigr)$, các điểm nằm trên một đường thẳng qua gốc tọa độ với hệ số góc $d$. Sắp xếp $\mu_{(1)}\le\dots\le\mu_{(N)}$ và thay $F$ bằng hàm phân phối thực nghiệm $F_{\mathrm{emp}}(\mu_{(i)})=i/N$, ta có $N$ cặp điểm $(x_i,y_i)=\bigl(\log\mu_{(i)},\,-\log(1-i/N)\bigr)$. Ước lượng bình phương tối thiểu cho đường thẳng qua gốc là
+\begin{equation}
+\hat d=\frac{\sum_{i\in S} x_i y_i}{\sum_{i\in S} x_i^2},
+\label{eq:twonn-fit}
+\end{equation}
+trong đó $S$ là tập chỉ số dùng để khớp. Theo~\cite{facco2017twonn}, $S$ bỏ đi $10\%$ giá trị $\mu$ lớn nhất. Lý do là đuôi phải của phân phối thực nghiệm nhạy nhất với vi phạm giả định: một điểm ở rìa cụm hoặc giữa hai cụm có láng giềng thứ hai nằm ở vùng mật độ khác, làm $\mu_i$ lớn bất thường; đồng thời $-\log(1-i/N)$ tăng rất nhanh khi $i\to N$ nên các điểm này có ảnh hưởng lớn lên hệ số góc.
+
+\emph{Cài đặt của nhóm.} Hàm \texttt{twonn} của nhóm (tệp \texttt{src/intrinsic\_dimension.py}) thực hiện đúng \cref{eq:twonn-mu,eq:twonn-fit}, lấy $r_{i,1},r_{i,2}$ từ hai cột đầu của đồ thị láng giềng ở bước~1 (điểm đang xét không nằm trong danh sách láng giềng của chính nó). Các điểm có $r_{i,1}=0$ (trùng tọa độ với một điểm khác) bị bỏ vì $\mu_i$ không xác định; năm bộ tổng hợp không có điểm trùng nên bước này không loại điểm nào. Do chỉ giữ $\lfloor 0{,}9N\rfloor$ giá trị nhỏ nhất, $i/N<1$ và $\log(1-i/N)$ luôn hữu hạn. Trên năm bộ dữ liệu hai chiều, $\hat d$ nằm trong khoảng $1{,}99$--$2{,}03$, khớp với số chiều thật.
+
+\emph{Giới hạn.} TWO-NN cho một giá trị $d$ chung cho toàn bộ dữ liệu. Nếu các vùng khác nhau có số chiều khác nhau, $\hat d$ là một giá trị trung gian và mật độ ở vùng có số chiều lệch khỏi $\hat d$ sẽ bị đo sai thang. Ngoài ra, vì chỉ dùng hai láng giềng gần nhất, ước lượng nhạy với nhiễu đo ở thang khoảng cách nhỏ; bài gốc khuyến nghị xem $\hat d$ thay đổi thế nào khi lấy mẫu con dữ liệu, tức khi thay đổi thang khoảng cách~\cite{facco2017twonn}. Nhóm dùng một giá trị $d$ cho mỗi bộ dữ liệu, như bài DPA.

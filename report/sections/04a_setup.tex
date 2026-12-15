@@ -1,20 +1,30 @@
 % Người viết: Linh (C). Rubric: Cài đặt, tái hiện – 20% (phần chung A + B + C).
-% Độ dài: ~1 trang.
 % Checklist (đề §4):
-%   [ ] Phạm vi: "cốt lõi" – Bảng 1, Hình 6 (5 bộ tổng hợp), Hình 1; không làm MNIST, PUA (nêu lý do).
-%   [ ] Dữ liệu: 5 bộ tổng hợp (N, số cụm, % nhiễu, nguồn, SHA-256 trong README), Digits.
-%   [ ] Độ đo (>= 3): NMI_dpa, NMI_halo, FNR/FPR_halo, ACC (Hungarian), ARI; quy ước nhiễu.
-%   [ ] Baseline: DPC (kernel hàm mũ, d_c 2%), Spectral, BayesianGMM, HDBSCAN (sklearn), lưới tham số.
-%   [ ] Môi trường: Python, numpy/scipy/sklearn (phiên bản), k_max = 1000, random_state, máy chạy, W&B.
+%   [x] Phạm vi: "cốt lõi" – Bảng 1, Hình 6 (5 bộ tổng hợp), Hình 1; không làm MNIST, PUA (nêu lý do).
+%   [x] Dữ liệu: 5 bộ tổng hợp (N, số cụm, % nhiễu, nguồn, SHA-256 trong README), Digits.
+%   [x] Độ đo (>= 3): NMI_dpa, NMI_halo, FNR/FPR_halo, ACC (Hungarian), ARI; quy ước nhiễu.
+%   [x] Baseline: DPC (kernel hàm mũ, d_c 2%), Spectral, BayesianGMM, HDBSCAN (sklearn), lưới tham số.
+%   [x] Môi trường: Python, numpy/scipy/sklearn (phiên bản), k_max = 1000, random_state, máy chạy, W&B.
+% Không ghi kết quả ở mục này: số liệu sẽ đổi khi sửa Heuristic 2 (#43).
 \subsection{Thiết lập thực nghiệm}\label{sec:setup}
 
 \subsubsection{Phạm vi}
-\TODO{Phạm vi cốt lõi và lý do bỏ MNIST, PUA.}
+Nhóm chọn phương án tái hiện \emph{cốt lõi}: tái hiện các thí nghiệm kiểm chứng tính đúng của thuật toán trên dữ liệu có nhãn thật, gồm
+(i)~Bảng~1 của bài: số cụm, $\NMIdpa$, $\NMIhalo$, tỉ lệ lỗi của halo và khoảng $Z$ tối ưu trên năm bộ tổng hợp;
+(ii)~phần dữ liệu tổng hợp của Hình~6: so sánh DPA với bốn phương pháp khác theo toàn bộ dải tham số của từng phương pháp;
+(iii)~Hình~1: minh họa từng bước của DPA trên CLUS8 (decision graph, điểm biên và yên ngựa, kết quả gán nhãn, dendrogram).
+Ngoài ra nhóm làm thêm một ablation thay PAk bằng mật độ kNN (\cref{sec:ablation}) và đánh giá trên một bộ dữ liệu mới (\cref{sec:digits}).
+
+Hai thí nghiệm trên dữ liệu thực của bài nằm ngoài phạm vi. Thí nghiệm MNIST dùng $60\,000$ ảnh với khoảng cách tangent~\cite{simard1993tangent}, một độ đo ít nhạy với phép xoay và tịnh tiến ảnh. Độ đo này không có trong các thư viện được phép dùng, và tự cài đặt nó là một bài toán riêng. Hơn nữa, với một độ đo không Euclid, KD-tree không dùng được, nên tìm láng giềng phải tính khoảng cách giữa mọi cặp ảnh: khoảng $1{,}8\times10^9$ cặp, mỗi cặp là một bài toán tối ưu nhỏ, vượt khả năng của một laptop trong thời gian đồ án. Thí nghiệm trên họ protein PUA dùng $9\,684$ chuỗi được chọn từ cơ sở dữ liệu Pfam và một khoảng cách Hamming cải biên giữa các chuỗi; bài không công bố danh sách chuỗi đã dùng nên không thể dựng lại đúng bộ dữ liệu. Thay cho hai thí nghiệm này, bộ Digits (\cref{sec:digits}) kiểm tra DPA trên ảnh chữ số viết tay nhiều chiều theo giao thức tương tự thí nghiệm MNIST, ở quy mô chạy được.
 
 \subsubsection{Dữ liệu}
+\Cref{tab:datasets} tóm tắt các bộ dữ liệu. Năm bộ tổng hợp hai chiều lấy từ thư mục \texttt{examples/datasets} của DADApy~\cite{glielmo2022dadapy}, thư viện của chính nhóm tác giả, cố định ở commit \texttt{947c05da}; mã băm SHA-256 của từng file ghi trong README để kiểm tra rằng dữ liệu không đổi giữa các lần chạy. Mỗi bộ có nhãn thật, trong đó nhãn $-1$ đánh dấu nhiễu nền; tỉ lệ nhiễu từ $14\%$ tới $41\%$. Theo bài, AGGR, SPIR3 và HORSE được dựng từ ba bộ kiểm thử quen thuộc của phân cụm theo mật độ là Aggregation, Spirals và Jain, vốn dùng để thử các cụm có hình dạng bất thường hoặc kích thước khác nhau; CLUS8 là ví dụ ở Hình~1 của bài, còn SPIR2 là ví dụ ở Hình~3. Hai bộ xoắn ốc SPIR2 và SPIR3 khó nhất với các phương pháp dựa trên khoảng cách tới tâm cụm, vì hai điểm cùng một nhánh dài có thể xa nhau hơn hai điểm thuộc hai nhánh kề nhau.
+
+Bộ Digits~\cite{alpaydin1998digits} trong \texttt{scikit-learn} gồm $1\,797$ ảnh chữ số viết tay xám $8\times8$, mỗi ảnh là một vector $64$ chiều với giá trị từ $0$ đến $16$, chia đều cho mười lớp. Nhóm giữ nguyên giá trị điểm ảnh, không chuẩn hóa, để khoảng cách Euclid giữa hai ảnh có cùng ý nghĩa như khoảng cách giữa hai ảnh MNIST trong bài.
+
 \begin{table}[!t]
 \centering
-\caption{Dữ liệu dùng trong thực nghiệm}\label{tab:datasets}
+\caption{Dữ liệu dùng trong thực nghiệm. Nhiễu: tỉ lệ điểm có nhãn thật $-1$.}\label{tab:datasets}
 \begin{tabular}{@{}lrrrr@{}}
 \toprule
 Bộ & $N$ & $D$ & Số cụm & Nhiễu \\
@@ -28,13 +38,73 @@ Digits & 1\,797 & 64 & 10 & -- \\
 \bottomrule
 \end{tabular}
 \end{table}
-\TODO{Kiểm tra lại cột $D$ của 5 bộ tổng hợp; nguồn dữ liệu.}
 
 \subsubsection{Độ đo}
-\TODO{Định nghĩa $\NMIdpa$, $\NMIhalo$, FNR/FPR halo, ACC, ARI và quy ước với điểm nhiễu (README mục "Quy ước độ đo"); dẫn [strehl2002nmi], [hubert1985ari], [kuhn1955hungarian].}
+Gọi $y$ là nhãn thật và $\hat y$ là nhãn dự đoán. Nhóm dùng năm độ đo.
+
+\emph{NMI} (Normalized Mutual Information)~\cite{strehl2002nmi} đo lượng thông tin chung giữa hai phép phân hoạch, chuẩn hóa về $[0,1]$:
+\begin{equation}
+\mathrm{NMI}(y,\hat y)=\frac{I(y;\hat y)}{\tfrac12\bigl(H(y)+H(\hat y)\bigr)},
+\label{eq:nmi}
+\end{equation}
+với $I$ là thông tin tương hỗ và $H$ là entropy, ước lượng từ bảng tần suất của hai nhãn. Mẫu số là trung bình cộng của hai entropy (mặc định của \texttt{scikit-learn}). NMI không đòi hỏi số cụm dự đoán bằng số lớp thật và không phụ thuộc vào cách đánh số nhãn, nên phù hợp với phân cụm. Bài DPA không nói rõ dạng chuẩn hóa nên đây là một nguồn sai lệch nhỏ có thể có.
+
+Theo Bảng~1 của bài, NMI được tính theo hai cách, khác nhau ở cách xử lý điểm nhiễu:
+\begin{itemize}
+\item $\NMIdpa$: mọi điểm được gán vào một cụm (bỏ qua nhãn halo); NMI chỉ tính trên các điểm có nhãn thật khác $-1$. Chỉ số này đo chất lượng phân chia các cụm thật.
+\item $\NMIhalo$: tính trên mọi điểm; điểm halo nhận một nhãn chung và nhiễu thật cũng là một lớp. Chỉ số này đo đồng thời khả năng tách cụm và khả năng nhận ra nhiễu.
+\end{itemize}
+
+\emph{Tỉ lệ lỗi của halo} đo việc halo có trùng với nhiễu thật hay không:
+\begin{align}
+\mathrm{FNR}_{\mathrm{halo}}&=\frac{|\{i: y_i=-1,\ i\notin\mathcal H\}|}{|\{i: y_i=-1\}|},\label{eq:fnr}\\
+\mathrm{FPR}_{\mathrm{halo}}&=\frac{|\{i: y_i\neq-1,\ i\in\mathcal H\}|}{|\{i: y_i\neq-1\}|},\label{eq:fpr}
+\end{align}
+với $\mathcal H$ là tập điểm halo. FNR cao nghĩa là halo bỏ sót nhiễu; FPR cao nghĩa là halo ăn vào thân cụm.
+
+\emph{ACC} (độ chính xác sau ghép nhãn): tìm song ánh $\pi$ giữa cụm dự đoán và lớp thật làm cực đại số điểm khớp bằng thuật toán Hungarian~\cite{kuhn1955hungarian}, rồi $\mathrm{ACC}=\frac1N\sum_i \mathbf 1[\pi(\hat y_i)=y_i]$. Khi số cụm dự đoán khác số lớp, các cụm không được ghép đều tính là sai.
+
+\emph{ARI} (Adjusted Rand Index)~\cite{hubert1985ari} đo tỉ lệ cặp điểm được hai phép phân hoạch xử lý giống nhau (cùng cụm hoặc khác cụm), hiệu chỉnh để giá trị kỳ vọng của một phân hoạch ngẫu nhiên bằng $0$. Khác NMI, ARI phạt nặng việc tách một lớp lớn thành nhiều cụm nhỏ, nên bổ sung tốt cho NMI.
+
+ACC và ARI không có trong Bảng~1 của bài; nhóm báo cáo thêm theo yêu cầu của đề, với cùng quy ước bỏ nhiễu thật như $\NMIdpa$.
+
+\emph{Quy ước với nhiễu ở các phương pháp so sánh.} DPC, Spectral và Bayesian GMM gán mọi điểm vào một cụm, nên được chấm như $\NMIdpa$ (bỏ các điểm có nhãn thật $-1$). HDBSCAN có nhãn nhiễu riêng; theo mục~3.4 của bài, trên dữ liệu tổng hợp nhóm tính NMI của HDBSCAN trên mọi điểm và coi nhiễu là một nhãn, tức cùng quy ước với $\NMIhalo$. Trên Digits (không có nhiễu thật), các điểm bị DPA gán halo hoặc bị HDBSCAN gán nhiễu không được chấm, và tỉ lệ các điểm này được báo cáo kèm theo; nhóm cũng báo cáo NMI sau quy tắc đa số (mỗi cụm nhận lớp thật chiếm đa số trong nó), như bài làm với MNIST.
+
+\emph{Độ lệch so với bài.} Với mỗi chỉ số, độ lệch tương đối có dấu là $(\text{nhóm}-\text{bài})/|\text{bài}|\times100\%$, tính trên giá trị chưa làm tròn của nhóm. Khi giá trị của bài bằng $0$, nhóm báo cáo hiệu tuyệt đối.
 
 \subsubsection{Phương pháp so sánh}
-\TODO{DPC, Spectral, BayesianGMM, HDBSCAN: cài đặt, lưới tham số theo Hình 6.}
+{\sloppy
+Theo mục~3.4 của bài, mỗi phương pháp chỉ quét \emph{một} tham số chính, các tham số khác để mặc định, và với mỗi giá trị tham số nhóm ghi lại NMI. Cách so sánh này đánh giá cả giá trị tốt nhất lẫn độ nhạy của phương pháp với tham số. \Cref{tab:baselines} tóm tắt lưới tham số.
 
-\subsubsection{Môi trường}
-\TODO{Phiên bản thư viện, $k_{\max}=1000$, \texttt{random\_state}, cấu hình máy, link W\&B.}
+\begin{itemize}
+\item \emph{DPC}~\cite{rodriguez2014dpc}: tự cài đặt. Theo bài DPA, mật độ dùng kernel hàm mũ $\rho_i=\sum_{j\neq i}\exp(-r_{ij}/d_c)$, với $d_c$ chọn sao cho trung bình mỗi điểm có $2\%$ số điểm nằm trong bán kính $d_c$; $d_c$ được ước lượng từ $2\,000$ điểm lấy mẫu ngẫu nhiên. Tâm cụm là các điểm có $\gamma_i=\rho_i\delta_i$ lớn nhất, nên số cụm là tham số quét. Vì $\rho$ và $\delta$ không phụ thuộc số cụm, chúng được tính một lần, theo khối $1\,000$ dòng để không tạo ma trận $N\times N$ (cỡ 11~GB với SPIR2).
+\item \emph{Spectral Clustering}~\cite{ng2001spectral}: cài đặt của \texttt{scikit-learn}~\cite{pedregosa2011sklearn}. Ma trận tương đồng mặc định (kernel RBF) là ma trận dày $N\times N$, không chạy được với $N=38\,358$; nhóm dùng đồ thị $10$ láng giềng gần nhất dạng thưa (\texttt{affinity="nearest\_neighbors"}).
+\item \emph{Bayesian GMM}~\cite{blei2006dpmixture}: mô hình hỗn hợp Gauss Bayes của \texttt{scikit-learn} với tiên nghiệm quá trình Dirichlet, tối đa $20$ thành phần; các thành phần thừa tự nhận trọng số gần $0$. Tham số quét là độ tập trung $\gamma_0$ (\texttt{weight\_concentration\_prior}). Bài không cho số thành phần tối đa; $20$ là lựa chọn của nhóm, lớn hơn nhiều so với số cụm thật của mọi bộ.
+\item \emph{HDBSCAN}~\cite{campello2013hdbscan}: lớp \texttt{HDBSCAN} của \texttt{scikit-learn}. Tham số quét là kích thước cụm tối thiểu \texttt{min\_cluster\_size}; tham số \texttt{min\_samples} để mặc định, tức bằng kích thước cụm tối thiểu. Bài dùng gói \texttt{hdbscan} riêng; gói này không thuộc danh sách thư viện được phép nên nhóm dùng bản của \texttt{scikit-learn}, có cùng thuật toán.
+\end{itemize}
+Bài DPA còn chạy Bayesian GMM sau khi giảm chiều bằng t-SNE và dùng quy tắc đa số cho MNIST và PUA; hai bước này chỉ áp dụng cho dữ liệu nhiều chiều, không cần cho năm bộ hai chiều.
+\par}
+
+\begin{table}[!t]
+\centering
+\caption{Lưới tham số của các phương pháp trong thí nghiệm Hình~6. Với HDBSCAN, tham số là \texttt{min\_cluster\_size}.}\label{tab:baselines}
+\footnotesize
+\begin{tabular}{@{}llp{0.38\columnwidth}@{}}
+\toprule
+Phương pháp & Tham số quét & Giá trị \\
+\midrule
+DPA & $Z$ & $0{,}5$ tới $4{,}0$, bước $0{,}1$ \\
+DPC & số cụm & $1$ tới $100$ \\
+Spectral & số cụm & $2$–$10$, $12$, $15$, $20$, $25$, $30$, $40$, \dots, $100$ \\
+Bayesian GMM & $\gamma_0$ & $e^{-12}, e^{-10},\dots,e^{12}$ \\
+HDBSCAN & kích thước cụm & $5$, $10$, $15$, $20$, $30$, $40$, $50$, $75$, $100$, $150$, $200$, $250$, $300$, $400$, $500$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Tham số của DPA và môi trường}
+\emph{Tham số.} Mọi kết quả DPA trong báo cáo dùng mật độ PAk với ngưỡng $D_{\mathrm{thr}}=23{,}928$ như bài; mật độ kNN với $k$ cố định chỉ xuất hiện trong ablation (\cref{sec:ablation}). Bài và tài liệu bổ sung không cho giá trị $k_{\max}$. Nhóm đo trước phân phối của $\khat$ trên năm bộ tổng hợp: trung vị $\khat$ từ $96$ (SPIR3) tới $162$ (AGGR). Nếu chọn $k_{\max}=100$, từ $47\%$ tới $83\%$ số điểm bị chặn ở $k_{\max}$, làm sai cả mật độ lẫn sai số. Với $k_{\max}=1000$, tỉ lệ này không quá $0{,}8\%$ (AGGR) và không quá $0{,}1\%$ ở bốn bộ còn lại, trong khi chi phí vẫn chấp nhận được: tìm $1\,000$ láng giềng bằng KD-tree trên SPIR2 mất khoảng 11~giây và 1,2~GB RAM đỉnh. Vì vậy nhóm dùng $k_{\max}=1000$ cho mọi thí nghiệm. Với năm bộ tổng hợp, $Z$ được quét từ $0{,}5$ tới $4{,}0$ với bước $0{,}1$, bao trọn các khoảng $Z$ tối ưu mà bài báo cáo. Với Digits, lưới mở rộng tới $Z=8{,}0$ vì dữ liệu nhiều chiều cần $Z$ lớn hơn để gộp hết các đỉnh giả.
+
+\emph{Tính tái lập.} DPA và HDBSCAN là tất định với dữ liệu cho trước. Các bước có yếu tố ngẫu nhiên (lấy mẫu để ước lượng $d_c$ của DPC, khởi tạo của Spectral và Bayesian GMM, t-SNE dùng để trực quan hóa Digits) đều cố định \texttt{random\_state}$\,=0$. Mỗi notebook lưu kết quả ra file CSV trong \texttt{results/} và chỉ tính lại khi được yêu cầu, nên mọi bảng và hình trong báo cáo được sinh lại từ các file này. Mỗi lần chạy được ghi lên Weights \& Biases\footnote{\url{https://forge.coreweave.com/wandb/nklinh2410-i-h-c-qu-c-gia-tp-hcm/GROUP_13}} kèm cấu hình đầy đủ.
+
+\emph{Môi trường.} Toàn bộ thuật toán được viết bằng Python 3.12.10, chỉ dùng \texttt{numpy} 2.2.0, \texttt{scipy} 1.18.1 và \texttt{scikit-learn} 1.6.0 (tìm láng giềng bằng KD-tree, các baseline và độ đo); hình vẽ bằng \texttt{matplotlib} 3.11.1. Thí nghiệm chạy trên một laptop CPU Intel 8 luồng, không dùng GPU. Bộ kiểm thử tự động (\texttt{pytest}) và việc chạy thử các notebook ở chế độ rút gọn được thực hiện trên GitHub Actions với Python 3.11 ở mỗi pull request.

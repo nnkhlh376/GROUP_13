@@ -1,23 +1,57 @@
 % Người viết: Linh (C). Rubric: Bối cảnh, động lực, đóng góp – 10%.
-% Độ dài: ~1,5 trang.
 % Checklist (đề §3.1):
-%   [ ] Bài toán phân cụm, tầm quan trọng, ví dụ thực tế.
-%   [ ] >= 2 phương pháp tiền nhiệm: ý tưởng, hạn chế, hệ quả thực tế
-%       (DPC [rodriguez2014dpc]; DBSCAN [ester1996dbscan] / HDBSCAN [campello2013hdbscan]).
-%   [ ] Đóng góp của bài: lý thuyết, kỹ thuật, thực nghiệm (tự diễn giải, không dịch abstract).
-%   [ ] Đóng góp của nhóm và phạm vi tái hiện; bố cục các mục còn lại.
+%   [x] Bài toán phân cụm, tầm quan trọng, ví dụ thực tế.
+%   [x] >= 2 phương pháp tiền nhiệm: ý tưởng, hạn chế, hệ quả thực tế (DPC; DBSCAN/HDBSCAN).
+%   [x] Đóng góp của bài: lý thuyết, kỹ thuật, thực nghiệm (tự diễn giải).
+%   [x] Đóng góp của nhóm và phạm vi tái hiện; bố cục báo cáo.
 \section{Giới thiệu}\label{sec:intro}
 
 \subsection{Bài toán và động lực}
-\TODO{Bài toán phân cụm, vì sao khó với dữ liệu nhiều chiều, nhiễu, cụm hình dạng bất kỳ; ví dụ thực tế.}
+
+Phân cụm (\emph{clustering}) là bài toán chia một tập dữ liệu không có nhãn thành các nhóm sao cho các điểm trong cùng một nhóm giống nhau hơn so với các điểm thuộc nhóm khác. Định nghĩa này chỉ rõ ràng khi ta nói được ``giống nhau'' nghĩa là gì. Cách nhìn theo mật độ, có từ công trình của Hartigan~\cite{hartigan1981consistency}, cho một câu trả lời có cơ sở thống kê: dữ liệu $\{x_1,\dots,x_N\}\subset\mathbb{R}^D$ được coi là mẫu rút từ một phân phối có hàm mật độ $\rho(x)$; mỗi cụm ứng với một \emph{đỉnh} (mode) của $\rho$, và hai cụm được ngăn cách bởi một vùng mật độ thấp. Định nghĩa này không giả định trước hình dạng, kích thước hay số lượng cụm, và tự nhiên cho phép một số điểm không thuộc cụm nào (nhiễu nền).
+
+Nhiều bài toán thực tế có đúng cấu trúc đó. Trong mô phỏng động lực học phân tử, các trạng thái bền của một protein là các đỉnh của phân phối cấu hình, và độ sâu ``thung lũng'' giữa hai đỉnh, tức năng lượng tự do $F=-\log\rho$ tại điểm yên ngựa, quyết định tốc độ chuyển trạng thái~\cite{rodriguez2018pak}. Trong sinh học, các chuỗi protein của một siêu họ tạo thành các họ con lồng nhau. Trong nhận dạng, ảnh chữ số viết tay của cùng một chữ số tạo thành một vùng dày đặc, nhưng một chữ số có thể có nhiều kiểu viết. Ở cả ba ví dụ, người phân tích không chỉ cần một phép chia phẳng mà còn cần biết \emph{đỉnh nào cao, đỉnh nào nối với đỉnh nào và qua yên ngựa cao bao nhiêu}, tức là \emph{địa hình} (topography) của $\rho$.
+
+Bài toán khó vì bốn lý do. Thứ nhất, số cụm và hình dạng cụm không biết trước; các cụm có thể có mật độ rất khác nhau và bị bao quanh bởi nhiễu. Thứ hai, dữ liệu thực thường có số chiều $D$ lớn. Ước lượng mật độ trực tiếp trong $\mathbb{R}^D$ chịu ``lời nguyền số chiều'', trong khi dữ liệu thường nằm gần một đa tạp có số chiều nội tại (\emph{intrinsic dimension}, ID) $d\ll D$. Chiếu dữ liệu xuống 2 hoặc 3 chiều (PCA, t-SNE~\cite{vandermaaten2008tsne}) để quan sát chỉ an toàn khi $d$ thật sự nhỏ; khi $d$ cỡ 10, mọi phép chiếu đều làm mất thông tin và có thể tạo ra cấu trúc giả. Thứ ba, mật độ ước lượng từ $N$ điểm hữu hạn luôn có dao động thống kê, nên một ``đỉnh'' trong mật độ ước lượng có thể chỉ là nhiễu lấy mẫu. Một thuật toán đáng tin cậy phải phân biệt được đỉnh thật với đỉnh giả, và lý tưởng là với một mức tin cậy có thể diễn giải. Thứ tư, các tham số của bước ước lượng mật độ (bán kính, số láng giềng) thường phải chỉnh tay theo từng bộ dữ liệu.
 
 \subsection{Các phương pháp tiền nhiệm}
-\TODO{DPC: ý tưởng (đỉnh mật độ, khoảng cách tới điểm mật độ cao hơn), hạn chế (chọn $d_c$, chọn tâm bằng tay trên decision graph).}
 
-\TODO{DBSCAN/HDBSCAN: ý tưởng, hạn chế (ngưỡng mật độ toàn cục, tham số min\_cluster\_size).}
+\subsubsection{DBSCAN và HDBSCAN}
+DBSCAN~\cite{ester1996dbscan} coi một điểm là \emph{điểm lõi} nếu có ít nhất \texttt{minPts} điểm trong bán kính $\varepsilon$; cụm là các thành phần liên thông của điểm lõi, các điểm không với tới được lõi nào là nhiễu. Thuật toán tìm được cụm hình dạng bất kỳ và tự xác định số cụm. Hạn chế cốt lõi là \emph{một ngưỡng mật độ duy nhất} cho toàn bộ dữ liệu: $\varepsilon$ nhỏ thì cụm thưa bị vỡ thành nhiễu, $\varepsilon$ lớn thì hai cụm dày nằm gần nhau bị nối lại. Hệ quả thực tế là phải dò $\varepsilon$ cho từng bộ dữ liệu, và không có giá trị nào đúng cho mọi cụm khi mật độ các cụm chênh lệch nhau; cấu trúc lồng nhau (cụm con trong cụm lớn) cũng bị mất.
+
+HDBSCAN~\cite{campello2013hdbscan} khắc phục điều này bằng cách xét \emph{mọi} ngưỡng mật độ cùng lúc: dựng cây khung nhỏ nhất theo khoảng cách ``khả đạt tương hỗ'' (mutual reachability), từ đó có cây phân cấp cụm, rồi chọn các cụm ``bền'' nhất theo một tiêu chí ổn định. Tham số chính còn lại là kích thước cụm tối thiểu \texttt{min\_cluster\_size}. Tuy vậy, kết quả phụ thuộc vào tham số này một cách không trơn. Ví dụ, trong lưới tham số nhóm chạy cho Hình~6, trên SPIR2 NMI của HDBSCAN là $0{,}91$ khi \texttt{min\_cluster\_size}$=40$ nhưng chỉ còn $0{,}40$ khi tham số này bằng $50$; trên SPIR3, NMI giảm từ $0{,}87$ xuống $0{,}20$ khi tham số tăng từ $20$ lên $30$. HDBSCAN cũng không gắn cho mỗi cụm một mức ý nghĩa thống kê, và mật độ của nó (qua khoảng cách lõi) vẫn đo trong không gian $D$ chiều.
+
+\subsubsection{Density Peak Clustering (DPC)}
+DPC~\cite{rodriguez2014dpc} dựa trên một quan sát đơn giản: tâm cụm là điểm có mật độ $\rho_i$ cao và ở xa mọi điểm có mật độ cao hơn nó, tức khoảng cách $\delta_i=\min_{j:\rho_j>\rho_i} r_{ij}$ lớn. Tâm cụm được chọn trên \emph{decision graph} ($\delta_i$ theo $\rho_i$) là các điểm nổi bật ở góc trên bên phải; mọi điểm còn lại được gán, theo thứ tự mật độ giảm dần, vào cụm của điểm gần nhất có mật độ cao hơn. Thuật toán không lặp, nhận ra cụm hình dạng bất kỳ và xử lý được dữ liệu lớn. DPC có bốn hạn chế:
+\begin{itemize}
+\item \emph{Chọn tâm chủ quan.} Số cụm và tâm được chọn bằng mắt trên decision graph; khi không có khoảng trống rõ ràng giữa tâm và phần còn lại, mỗi người chọn một kiểu.
+\item \emph{Nhạy với bán kính $d_c$.} Mật độ tính bằng kernel bán kính cố định $d_c$, cùng một thang đo cho vùng dày lẫn vùng thưa. Quy tắc kinh nghiệm ``mỗi điểm có trung bình 1--2\% số điểm trong bán kính $d_c$'' không gắn với khoảng cách thật giữa các cụm. Trên các cụm dài và cong như hai bộ xoắn ốc SPIR2 và SPIR3, DPC với quy tắc này đạt NMI cao nhất chỉ $0{,}62$ và $0{,}24$ trên toàn lưới số cụm nhóm đã thử (\cref{sec:reproduction}).
+\item \emph{Mật độ đo trong không gian $D$ chiều}, không đo trên đa tạp chứa dữ liệu.
+\item \emph{Không có sai số của mật độ}, nên không phân biệt được đỉnh thật với dao động thống kê.
+\end{itemize}
+Các cải tiến sau đó chỉ giải quyết từng phần: 3DC~\cite{liang2016threedc} tự tìm số cụm bằng cách xét decision graph đệ quy theo chiến lược chia để trị; Mehmood và cộng sự~\cite{mehmood2016heat} thay kernel bằng một ước lượng mật độ phi tham số dựa trên phương trình truyền nhiệt, nhưng chỉ cho dữ liệu hai chiều và vẫn cần nhìn decision graph. Không phương pháp nào trong số này cho biết độ tin cậy của từng đỉnh.
+
+Một lựa chọn tự nhiên để bỏ bán kính $d_c$ là bộ ước lượng $k$ láng giềng gần nhất (kNN) với $k$ cố định: $\rho_i=k/V_{i,k}$, trong đó $V_{i,k}$ là thể tích hình cầu chứa $k$ láng giềng. Nhưng việc chọn $k$ là một đánh đổi giữa phương sai và độ chệch: sai số tương đối của kNN giảm như $1/\sqrt{k}$, trong khi $k$ lớn làm hình cầu vượt ra khỏi vùng mật độ đồng đều. Một giá trị $k$ chung cho mọi điểm không thể tối ưu cả ở tâm cụm dày lẫn ở vùng biên.
 
 \subsection{Đóng góp của bài báo}
-\TODO{Đóng góp lý thuyết, kỹ thuật, thực nghiệm của DPA, diễn giải bằng lời của nhóm.}
+
+Bài báo của d'Errico và cộng sự~\cite{derrico2021dpa} đề xuất \emph{Density Peaks Advanced} (DPA), biến DPC thành một thuật toán hoàn toàn không giám sát và mở rộng đầu ra từ một phép chia phẳng thành địa hình của hàm mật độ. Theo cách hiểu của nhóm, đóng góp gồm ba lớp.
+
+\emph{Về lý thuyết}, điểm mấu chốt là kết hợp DPC với bộ ước lượng mật độ PAk (Point-Adaptive kNN)~\cite{rodriguez2018pak}. Với mỗi điểm $i$, PAk dùng một kiểm định tỉ số hợp lý (likelihood ratio test) để tìm số láng giềng $\hat k_i$ lớn nhất mà trong đó mật độ có thể coi là gần như không đổi, đo thể tích trên đa tạp $d$ chiều (với $d$ ước lượng bằng TWO-NN~\cite{facco2017twonn}), và trả về cả $\log\rho_i$ lẫn sai số chuẩn $\varepsilon_i$. Có sai số, việc quyết định một đỉnh $c$ có thật hay không trở thành một kiểm định thống kê: so độ cao của đỉnh $\log\rho_c$ với độ cao của yên ngựa $\log\rho_{cc'}$ nối nó với cụm bên cạnh, theo đơn vị sai số $\varepsilon_c+\varepsilon_{cc'}$. Đây là một phép \emph{kiểm định đa đỉnh} (multimodality test), và tham số $Z$ duy nhất của thuật toán có ý nghĩa như một mức tin cậy, không phải một thang độ dài phụ thuộc dữ liệu như $\varepsilon$ của DBSCAN hay $d_c$ của DPC.
+
+\emph{Về kỹ thuật}, bài đưa ra ba quy tắc (heuristic) cụ thể. Heuristic~1 chọn tâm cụm tự động theo $g_i=\log\rho_i-\varepsilon_i$ (mật độ đã trừ sai số) và vùng lân cận thích nghi $\hat k_i$, thay cho việc nhìn decision graph. Heuristic~2 tìm các điểm biên giữa từng cặp cụm và lấy điểm biên có $g$ lớn nhất làm điểm yên ngựa. Heuristic~3 gộp lần lượt các cụm mà đỉnh không cao hơn yên ngựa một cách có ý nghĩa ở mức $Z$. Kết quả gồm nhãn cụm, nhãn \emph{halo} cho các điểm có mật độ thấp hơn mật độ biên (gán kém tin cậy, đóng vai trò nhiễu), và \emph{ma trận topography}: đường chéo là độ cao các đỉnh, ngoài đường chéo là độ cao các yên ngựa, biểu diễn được thành dendrogram. Chi phí tính toán chủ yếu nằm ở bước tìm láng giềng gần nhất, nên thuật toán chạy được trên hàng trăm nghìn điểm.
+
+\emph{Về thực nghiệm}, bài kiểm chứng DPA trên năm bộ dữ liệu hai chiều có nhãn thật và nhiễu nền (Bảng~1 của bài), trên MNIST~\cite{lecun1998mnist} với khoảng cách tangent~\cite{simard1993tangent} và trên một siêu họ protein, đồng thời so sánh với DPC, Spectral Clustering~\cite{ng2001spectral}, Bayesian Gaussian Mixture~\cite{blei2006dpmixture} và HDBSCAN. DPA cho NMI cao và ổn định trên một khoảng rộng của $Z$, trong khi các phương pháp khác nhạy hơn nhiều với tham số của chúng.
 
 \subsection{Đóng góp của nhóm}
-\TODO{Tự cài đặt toàn bộ (không dùng mã DADApy), phạm vi tái hiện, ablation, dữ liệu mới; bố cục báo cáo.}
+
+Nhóm tái hiện DPA theo phương án ``cốt lõi'' của đề, với các đóng góp sau:
+\begin{enumerate}
+\item \emph{Tự cài đặt toàn bộ thuật toán} từ mô tả trong bài và tài liệu bổ sung (SI), chỉ dùng \texttt{numpy}, \texttt{scipy}, \texttt{scikit-learn}: TWO-NN, PAk (với bộ giải Newton có bảo vệ cho likelihood), Heuristic~1–3, halo và topography, cùng baseline DPC. Mã nguồn của tác giả (DADApy~\cite{glielmo2022dadapy}) chỉ được dùng bên ngoài mã nộp để đối chiếu kết quả PAk; số láng giềng $\hat k_i$ của hai cài đặt khớp nhau ở mọi điểm.
+\item \emph{Tái hiện} Bảng~1, phần dữ liệu tổng hợp của Hình~6 và Hình~1 (bộ CLUS8) của bài, báo cáo độ lệch tương đối từng chỉ số và phân tích nguyên nhân.
+\item \emph{Ablation}: thay PAk bằng mật độ kNN với $k$ cố định để đo vai trò của vùng lân cận thích nghi và sai số $\varepsilon_i$.
+\item \emph{Dữ liệu mới}: đánh giá DPA trên bộ chữ số viết tay Digits~\cite{alpaydin1998digits} (64 chiều), theo giao thức gần với thí nghiệm MNIST của bài.
+\item \emph{Làm rõ các chỗ mơ hồ} trong mô tả thuật toán, ví dụ điều kiện halo được viết khác nhau ở phần chữ và trong Algorithm~3, và kiểm chứng bằng thực nghiệm cách hiểu nào đúng.
+\end{enumerate}
+
+Phần còn lại của báo cáo gồm: \cref{sec:method} trình bày phương pháp; \cref{sec:critique} phân tích phê bình; \cref{sec:experiments} trình bày thiết lập, kết quả tái hiện, phân tích sai lệch, ablation và dữ liệu mới; \cref{sec:conclusion} kết luận.
