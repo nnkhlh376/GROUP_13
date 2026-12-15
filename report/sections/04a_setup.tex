@@ -1,0 +1,40 @@
+% Người viết: Linh (C). Rubric: Cài đặt, tái hiện – 20% (phần chung A + B + C).
+% Độ dài: ~1 trang.
+% Checklist (đề §4):
+%   [ ] Phạm vi: "cốt lõi" – Bảng 1, Hình 6 (5 bộ tổng hợp), Hình 1; không làm MNIST, PUA (nêu lý do).
+%   [ ] Dữ liệu: 5 bộ tổng hợp (N, số cụm, % nhiễu, nguồn, SHA-256 trong README), Digits.
+%   [ ] Độ đo (>= 3): NMI_dpa, NMI_halo, FNR/FPR_halo, ACC (Hungarian), ARI; quy ước nhiễu.
+%   [ ] Baseline: DPC (kernel hàm mũ, d_c 2%), Spectral, BayesianGMM, HDBSCAN (sklearn), lưới tham số.
+%   [ ] Môi trường: Python, numpy/scipy/sklearn (phiên bản), k_max = 1000, random_state, máy chạy, W&B.
+\subsection{Thiết lập thực nghiệm}\label{sec:setup}
+
+\subsubsection{Phạm vi}
+\TODO{Phạm vi cốt lõi và lý do bỏ MNIST, PUA.}
+
+\subsubsection{Dữ liệu}
+\begin{table}[!t]
+\centering
+\caption{Dữ liệu dùng trong thực nghiệm}\label{tab:datasets}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Bộ & $N$ & $D$ & Số cụm & Nhiễu \\
+\midrule
+CLUS8 & 20\,000 & 2 & 8 & 26\% \\
+SPIR2 & 38\,358 & 2 & 2 & 14\% \\
+AGGR  & 20\,000 & 2 & 7 & 41\% \\
+SPIR3 & 20\,000 & 2 & 3 & 14\% \\
+HORSE & 20\,000 & 2 & 3 & 37\% \\
+Digits & 1\,797 & 64 & 10 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+\TODO{Kiểm tra lại cột $D$ của 5 bộ tổng hợp; nguồn dữ liệu.}
+
+\subsubsection{Độ đo}
+\TODO{Định nghĩa $\NMIdpa$, $\NMIhalo$, FNR/FPR halo, ACC, ARI và quy ước với điểm nhiễu (README mục "Quy ước độ đo"); dẫn [strehl2002nmi], [hubert1985ari], [kuhn1955hungarian].}
+
+\subsubsection{Phương pháp so sánh}
+\TODO{DPC, Spectral, BayesianGMM, HDBSCAN: cài đặt, lưới tham số theo Hình 6.}
+
+\subsubsection{Môi trường}
+\TODO{Phiên bản thư viện, $k_{\max}=1000$, \texttt{random\_state}, cấu hình máy, link W\&B.}

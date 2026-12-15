@@ -1,0 +1,32 @@
+% Người viết: Linh (C). Rubric: Phương pháp – 20% (phần chung với A, B).
+% Độ dài: ~1 trang.
+% Checklist (đề §3.2):
+%   [ ] Bảng ký hiệu (từ report/notation.md), giải thích từng biến.
+%   [ ] Sơ đồ pipeline: đầu vào X (N x D) -> kNN -> TWO-NN (d) -> PAk (log rho, eps, k_hat)
+%       -> Heuristic 1-3 -> nhãn, halo, topography. Hình tự vẽ (figures/pipeline.pdf).
+%   [ ] TWO-NN [facco2017twonn]: mu_i = r_2/r_1, phân phối Pareto, ước lượng d.
+\subsection{Tổng quan và ký hiệu}\label{sec:overview}
+
+\TODO{Một đoạn mô tả pipeline, dẫn chiếu \cref{fig:pipeline} và \cref{tab:notation}.}
+
+\figslot{pipeline.pdf}{Pipeline của DPA. \TODO{caption: đầu vào, đầu ra từng bước.}}{fig:pipeline}
+
+\begin{table}[!t]
+\centering
+\caption{Bảng ký hiệu}\label{tab:notation}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Ký hiệu & Ý nghĩa \\
+\midrule
+$N$, $D$ & Số điểm, số chiều của dữ liệu \\
+$d$ & Số chiều nội tại (TWO-NN) \\
+$r_{i,l}$ & Khoảng cách từ $i$ tới láng giềng thứ $l$ \\
+$\rho_i$, $\varepsilon_i$ & Mật độ PAk tại $i$ và sai số của $\log\rho_i$ \\
+$\khat_i$ & Số láng giềng tối ưu của $i$ \\
+\multicolumn{2}{@{}l}{\TODO{bổ sung theo report/notation.md}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Ước lượng số chiều nội tại TWO-NN}\label{sec:twonn}
+\TODO{Công thức TWO-NN, giả định mật độ gần như không đổi tới láng giềng thứ hai, cách nhóm cài đặt.}

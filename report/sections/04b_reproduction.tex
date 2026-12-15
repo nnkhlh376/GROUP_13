@@ -1,0 +1,55 @@
+% Người viết: Linh (C) cho Bảng 1 và Hình 6; Trang (B) cho Hình 1.
+% Rubric: Cài đặt, tái hiện – 20%.
+% Độ dài: ~2 trang.
+% Checklist (đề §4.3):
+%   [ ] Bảng bài và nhóm, độ lệch tương đối từng chỉ số (Bảng 1).
+%   [ ] Hình 6: NMI theo tham số, 5 bộ x 5 phương pháp.
+%   [ ] Hình 1C-1E trên CLUS8 (notebook 05).
+%   [ ] Mọi số liệu lấy từ bản chạy PAk, KHÔNG dùng kết quả kNN tạm thời.
+\subsection{Tái hiện kết quả}\label{sec:reproduction}
+
+\subsubsection{Bảng 1: DPA trên 5 bộ tổng hợp}
+\TODO{Nhận xét \cref{tab:table1}, \cref{fig:table1-nmi}.}
+
+\begin{table*}[!t]
+\centering
+\caption{Tái hiện Bảng 1 của bài. Dòng ``lệch'' là độ lệch tương đối của nhóm so với bài. \TODO{số của nhóm, bản PAk}}\label{tab:table1}
+\begin{tabular}{@{}llccccccc@{}}
+\toprule
+Bộ & & $Z_{\text{best}}$ & $Z_{90\%}$ & Số cụm & $\NMIdpa$ & $\NMIhalo$ & FNR$_{\text{halo}}$ & FPR$_{\text{halo}}$ \\
+\midrule
+\multirow{3}{*}{CLUS8} & bài & [1.5, 1.9] & [1.1, 4.0] & 8 & 0.996 & 0.841 & 0.010 & 0.111 \\
+ & nhóm & \TODO{} & & & & & & \\
+ & lệch & & & & & & & \\
+\midrule
+\multirow{3}{*}{SPIR2} & bài & [2.9, 4.0] & [2.9, 4.0] & 2 & 0.966 & 0.929 & 0.002 & 0.015 \\
+ & nhóm & \TODO{} & & & & & & \\
+ & lệch & & & & & & & \\
+\midrule
+\multirow{3}{*}{AGGR} & bài & [2.0, 2.5] & [1.6, 2.8] & 7 & 0.994 & 0.844 & 0.070 & 0.053 \\
+ & nhóm & \TODO{} & & & & & & \\
+ & lệch & & & & & & & \\
+\midrule
+\multirow{3}{*}{SPIR3} & bài & [2.5, 3.6] & [2.5, 3.6] & 3 & 0.996 & 0.809 & 0.000 & 0.100 \\
+ & nhóm & \TODO{} & & & & & & \\
+ & lệch & & & & & & & \\
+\midrule
+\multirow{3}{*}{HORSE} & bài & [2.6, 4.0] & [2.6, 4.0] & 3 & 0.987 & 0.832 & 0.077 & 0.036 \\
+ & nhóm & \TODO{} & & & & & & \\
+ & lệch & & & & & & & \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\figslot{table1_nmi_vs_Z_pak.png}{$\NMIdpa$ và $\NMIhalo$ theo $Z$ trên 5 bộ tổng hợp (mật độ PAk).}{fig:table1-nmi}
+
+\subsubsection{Hình 6: so sánh với các phương pháp khác}
+\TODO{Nhận xét \cref{fig:fig6}.}
+
+\figslotwide{fig6_pak.png}{Tái hiện Hình 6: NMI theo tham số của từng phương pháp trên 5 bộ tổng hợp. \TODO{đổi tên file khi chạy lại bằng PAk}}{fig:fig6}
+
+\subsubsection{Hình 1: topography của CLUS8}
+% Trang (B)
+\TODO{Nhận xét \cref{fig:fig1}: điểm biên, yên ngựa, dendrogram.}
+
+\figslotwide{fig1_clus8_pak.png}{Tái hiện Hình 1C--1E trên CLUS8: điểm biên và yên ngựa, nhãn cuối, dendrogram.}{fig:fig1}
