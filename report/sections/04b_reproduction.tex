@@ -13,30 +13,30 @@
 
 \begin{table*}[!t]
 \centering
-\caption{Tái hiện Bảng 1 của bài. Dòng ``lệch'' là độ lệch tương đối của nhóm so với bài. \TODO{số của nhóm, bản PAk}}\label{tab:table1}
-\begin{tabular}{@{}llccccccc@{}}
+\caption{Tái hiện Bảng 1 của bài: DPA với mật độ PAk, $k_{\max}=1000$, quét $Z$ từ 0,5 đến 4,0 bước 0,1. Dòng ``bài'' lấy từ Bảng 1 của \cite{derrico2021dpa}. Các độ đo của nhóm lấy tại $Z$ nhỏ nhất trong $[Z_{\text{best}}]$. Dòng ``lệch'' là độ lệch tương đối (nhóm $-$ bài)/$|$bài$|$, tính trên giá trị chưa làm tròn của nhóm; $^\dagger$: giá trị của bài bằng 0 nên ghi chênh lệch tuyệt đối. ACC và ARI bài không báo.}\label{tab:table1}
+\begin{tabular}{@{}llccccccccc@{}}
 \toprule
-Bộ & & $Z_{\text{best}}$ & $Z_{90\%}$ & Số cụm & $\NMIdpa$ & $\NMIhalo$ & FNR$_{\text{halo}}$ & FPR$_{\text{halo}}$ \\
+Bộ & & $[Z_{\text{best}}]$ & $[Z_{90\%}]$ & Số cụm & $\NMIdpa$ & $\NMIhalo$ & FNR$_{\text{halo}}$ & FPR$_{\text{halo}}$ & ACC & ARI \\
 \midrule
-\multirow{3}{*}{CLUS8} & bài & [1.5, 1.9] & [1.1, 4.0] & 8 & 0.996 & 0.841 & 0.010 & 0.111 \\
- & nhóm & \TODO{} & & & & & & \\
- & lệch & & & & & & & \\
+\multirow{3}{*}{CLUS8} & bài & [1.5, 1.9] & [1.1, 4.0] & 8 & 0.996 & 0.841 & 0.010 & 0.111 & -- & -- \\
+ & nhóm & [1.6, 1.9] & [1.2, 3.4] & 8 & 0.996 & 0.836 & 0.007 & 0.116 & 0.999 & 0.999 \\
+ & lệch & & & 0 & 0.0\% & $-$0.6\% & $-$25.3\% & $+$4.7\% & & \\
 \midrule
-\multirow{3}{*}{SPIR2} & bài & [2.9, 4.0] & [2.9, 4.0] & 2 & 0.966 & 0.929 & 0.002 & 0.015 \\
- & nhóm & \TODO{} & & & & & & \\
- & lệch & & & & & & & \\
+\multirow{3}{*}{SPIR2} & bài & [2.9, 4.0] & [2.9, 4.0] & 2 & 0.966 & 0.929 & 0.002 & 0.015 & -- & -- \\
+ & nhóm & [2.9, 3.7] & [2.9, 3.7] & 2 & 0.908 & 0.711 & 0.000 & 0.130 & 0.986 & 0.946 \\
+ & lệch & & & 0 & $-$6.0\% & $-$23.4\% & $-$90.7\% & $+$769.7\% & & \\
 \midrule
-\multirow{3}{*}{AGGR} & bài & [2.0, 2.5] & [1.6, 2.8] & 7 & 0.994 & 0.844 & 0.070 & 0.053 \\
- & nhóm & \TODO{} & & & & & & \\
- & lệch & & & & & & & \\
+\multirow{3}{*}{AGGR} & bài & [2.0, 2.5] & [1.6, 2.8] & 7 & 0.994 & 0.844 & 0.070 & 0.053 & -- & -- \\
+ & nhóm & [2.0, 2.5] & [1.6, 2.8] & 7 & 0.993 & 0.837 & 0.083 & 0.052 & 0.998 & 0.996 \\
+ & lệch & & & 0 & $-$0.1\% & $-$0.9\% & $+$18.9\% & $-$1.5\% & & \\
 \midrule
-\multirow{3}{*}{SPIR3} & bài & [2.5, 3.6] & [2.5, 3.6] & 3 & 0.996 & 0.809 & 0.000 & 0.100 \\
- & nhóm & \TODO{} & & & & & & \\
- & lệch & & & & & & & \\
+\multirow{3}{*}{SPIR3} & bài & [2.5, 3.6] & [2.5, 3.6] & 3 & 0.996 & 0.809 & 0.000 & 0.100 & -- & -- \\
+ & nhóm & [2.7, 4.0] & [2.4, 4.0] & 3 & 0.996 & 0.653 & 0.000 & 0.251 & 1.000 & 0.999 \\
+ & lệch & & & 0 & 0.0\% & $-$19.3\% & 0.000$^\dagger$ & $+$150.7\% & & \\
 \midrule
-\multirow{3}{*}{HORSE} & bài & [2.6, 4.0] & [2.6, 4.0] & 3 & 0.987 & 0.832 & 0.077 & 0.036 \\
- & nhóm & \TODO{} & & & & & & \\
- & lệch & & & & & & & \\
+\multirow{3}{*}{HORSE} & bài & [2.6, 4.0] & [2.6, 4.0] & 3 & 0.987 & 0.832 & 0.077 & 0.036 & -- & -- \\
+ & nhóm & [2.6, 4.0] & [2.6, 4.0] & 3 & 0.987 & 0.831 & 0.078 & 0.036 & 0.998 & 0.996 \\
+ & lệch & & & 0 & 0.0\% & $-$0.2\% & $+$0.8\% & $-$0.1\% & & \\
 \bottomrule
 \end{tabular}
 \end{table*}
