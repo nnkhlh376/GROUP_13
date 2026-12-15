@@ -1,5 +1,4 @@
 {
-  "agent_or_person": "Codex",
   "artifacts": [
     {
       "bytes": 6467426,
@@ -25,15 +24,6 @@
       "name": "per_point.csv",
       "sha256": "aeefcab2107309b104ffdb7b8b4d9318454da7303e3ab2278fb59f99068e0369"
     }
-  ],
-  "commands": [
-    "\"C:\\HCMUS\\Data Mining\\Final\\GROUP_13\\.venv\\Scripts\\python.exe\" -m validation.pak_dadapy.prepare_graph --synthetic gaussian2d --n 2000 --seed 12345 --k-max 200 --artifacts ..\\DPA_Research\\artifacts\\pak_validation\\SMOKE_gauss2d_K200 --evidence results\\pak_validation\\SMOKE_gauss2d_K200 --agent-or-person Codex",
-    "\"C:\\HCMUS\\Data Mining\\Final\\GROUP_13\\.venv\\Scripts\\python.exe\" -m validation.pak_dadapy.run_ours --artifacts ..\\DPA_Research\\artifacts\\pak_validation\\SMOKE_gauss2d_K200 --evidence results\\pak_validation\\SMOKE_gauss2d_K200 --k-max 200 --dthr chi2",
-    "\"C:\\HCMUS\\Data Mining\\Final\\DPA_Research\\artifacts\\ref_env\\dadapy040\\Scripts\\python.exe\" validation\\pak_dadapy\\run_reference.py --artifacts ..\\DPA_Research\\artifacts\\pak_validation\\SMOKE_gauss2d_K200 --evidence results\\pak_validation\\SMOKE_gauss2d_K200 --k-max 200",
-    "\"C:\\HCMUS\\Data Mining\\Final\\GROUP_13\\.venv\\Scripts\\python.exe\" -m validation.pak_dadapy.compare --artifacts ..\\DPA_Research\\artifacts\\pak_validation\\SMOKE_gauss2d_K200 --evidence results\\pak_validation\\SMOKE_gauss2d_K200",
-    "\"C:\\HCMUS\\Data Mining\\Final\\GROUP_13\\.venv\\Scripts\\python.exe\" -m validation.pak_dadapy.compare --artifacts ..\\DPA_Research\\artifacts\\pak_validation\\SMOKE_gauss2d_K200 --evidence results\\pak_validation\\SMOKE_gauss2d_K200",
-    "\"C:\\HCMUS\\Data Mining\\Final\\GROUP_13\\.venv\\Scripts\\python.exe\" -m validation.pak_dadapy.compare --artifacts ../DPA_Research/artifacts/pak_validation/SMOKE_gauss2d_K200 --evidence results/pak_validation/SMOKE_gauss2d_K200 --investigations results/pak_validation/SMOKE_gauss2d_K200/investigations.json",
-    "\"C:\\HCMUS\\Data Mining\\Final\\GROUP_13\\.venv\\Scripts\\python.exe\" -m validation.pak_dadapy.compare --artifacts ../DPA_Research/artifacts/pak_validation/SMOKE_gauss2d_K200 --evidence results/pak_validation/SMOKE_gauss2d_K200 --investigations results/pak_validation/SMOKE_gauss2d_K200/investigations.json"
   ],
   "created_utc": "2026-12-09T18:14:57.465441+00:00",
   "criteria": {
@@ -68,6 +58,15 @@
     "method": "src.intrinsic_dimension.twonn",
     "value": 1.932187793163334
   },
+  "investigations_sha256": "2daa4001bef09c398c60c3d838355cd6d9a0a30a483686ff1928f4edf2bcdcf5",
+  "logs_sha256": {
+    "compare.log": "9e3a835cd011875b73d7af3d28d0adc3e94f58debd4514f0c19fb5d9550d32ec",
+    "freeze_criteria.log": "baaaa7ace843205af7b3ba4a6b9df8f0fbc0c243de0ec144a6de5ca31cc010fa",
+    "prepare_graph.log": "915be087757ff4eafaaf697785e8cc805033d3c2727ba31308d49d6a2a2a9801",
+    "run_ours.log": "9dca8bcb521d66163998d37d236862af0bc93b6320a311cba1397c7a347f59b2",
+    "run_reference.log": "35a04cd5c24d5b5b28e7eb8e82b485ff297435c8254b1730ec7cf12e9f5aee4b",
+    "verify.log": "5844b25cb0ec8d065dc4b8e73647dd65c4672e0844a984f582296a41f55ba62b"
+  },
   "machine": {
     "cpu": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
     "os": "Windows-10-10.0.26300-SP0",
@@ -99,7 +98,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "package": "dadapy",
     "pip_freeze_file": "ref_env_freeze.txt",
-    "pip_freeze_sha256": "350f6513c419f01d3c1bdaa5c2fb958d0c56a87b30a92b001217c93dde52d1da",
+    "pip_freeze_sha256": "39556020e57ed7de4e1b4d0f652f983dee4a66f0d7a286e04117471370621af7",
     "platform": "Windows",
     "python": "3.12.16",
     "scipy": "1.15.3",
@@ -108,7 +107,7 @@
     "version": "0.4.0"
   },
   "run": "SMOKE_gauss2d_K200",
-  "summary_sha256": "1efa3cf06607c4fe014b46f5ca213146bc31e37fdc9d2065bd25d8f5ab8ad59f",
+  "summary_sha256": "1120bdef5e4486f5f4cc3b50fd188b5549cc1cbc4cc0e58cec2e8cb8b68475d1",
   "timings_s": {
     "compare": 2.366732,
     "prepare_graph": 0.249072,

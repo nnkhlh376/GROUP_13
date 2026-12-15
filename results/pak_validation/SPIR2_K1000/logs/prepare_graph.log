@@ -1,3 +1,2 @@
-2026-12-10 01:37:07,736 INFO "C:\HCMUS\Data Mining\Final\GROUP_13\.venv\Scripts\python.exe" -m validation.pak_dadapy.prepare_graph --dataset SPIR2 --k-max 1000 --data-dir ..\DPA_Research\artifacts\data --artifacts ..\DPA_Research\artifacts\pak_validation\SPIR2_K1000 --evidence results\pak_validation\SPIR2_K1000
 2026-12-10 01:37:18,450 INFO 38358 points, 1001 graph columns, d=0x1.031b8cdce1f54p+1, X SHA-256 ee1f11522f9e75bf6e2ff9cb4c1d03e2481516a45690ead0b37f11a40733f18d
 2026-12-10 01:37:18,450 INFO Finished in 10.714 s

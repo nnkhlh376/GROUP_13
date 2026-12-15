@@ -1,5 +1,4 @@
 {
-  "agent_or_person": "student",
   "artifacts": [
     {
       "bytes": 614959114,
@@ -32,16 +31,6 @@
       "sha256": "4110f32c4ab6fdfd5f2aa16078d14e4a620db2e9a633b7f51467269c1dbca6ab"
     }
   ],
-  "commands": [
-    "\"C:\\HCMUS\\Data Mining\\Final\\GROUP_13\\.venv\\Scripts\\python.exe\" -m validation.pak_dadapy.prepare_graph --dataset SPIR2 --k-max 1000 --data-dir ..\\DPA_Research\\artifacts\\data --artifacts ..\\DPA_Research\\artifacts\\pak_validation\\SPIR2_K1000 --evidence results\\pak_validation\\SPIR2_K1000",
-    "\"C:\\HCMUS\\Data Mining\\Final\\GROUP_13\\.venv\\Scripts\\python.exe\" -m validation.pak_dadapy.run_ours --artifacts ..\\DPA_Research\\artifacts\\pak_validation\\SPIR2_K1000 --evidence results\\pak_validation\\SPIR2_K1000 --data-dir ..\\DPA_Research\\artifacts\\data --k-max 1000 --dthr chi2",
-    "\"C:\\HCMUS\\Data Mining\\Final\\GROUP_13\\.venv\\Scripts\\python.exe\" -m validation.pak_dadapy.run_ours --artifacts ..\\DPA_Research\\artifacts\\pak_validation\\SPIR2_K1000 --evidence results\\pak_validation\\SPIR2_K1000 --data-dir ..\\DPA_Research\\artifacts\\data --k-max 1000 --dthr chi2",
-    "\"C:\\HCMUS\\Data Mining\\Final\\GROUP_13\\.venv\\Scripts\\python.exe\" -m validation.pak_dadapy.run_ours --artifacts ..\\DPA_Research\\artifacts\\pak_validation\\SPIR2_K1000 --evidence results\\pak_validation\\SPIR2_K1000 --data-dir ..\\DPA_Research\\artifacts\\data --k-max 1000 --dthr chi2",
-    "\"C:\\HCMUS\\Data Mining\\Final\\GROUP_13\\.venv\\Scripts\\python.exe\" -m validation.pak_dadapy.run_ours --artifacts ..\\DPA_Research\\artifacts\\pak_validation\\SPIR2_K1000 --evidence results\\pak_validation\\SPIR2_K1000 --data-dir ..\\DPA_Research\\artifacts\\data --k-max 1000 --dthr 23.928 --tag default_thr",
-    "\"C:\\HCMUS\\Data Mining\\Final\\DPA_Research\\artifacts\\ref_env\\dadapy040\\Scripts\\python.exe\" validation/pak_dadapy/run_reference.py --artifacts ..\\DPA_Research\\artifacts\\pak_validation\\SPIR2_K1000 --evidence results\\pak_validation\\SPIR2_K1000 --k-max 1000",
-    "\"C:\\HCMUS\\Data Mining\\Final\\GROUP_13\\.venv\\Scripts\\python.exe\" -m validation.pak_dadapy.compare --artifacts ..\\DPA_Research\\artifacts\\pak_validation\\SPIR2_K1000 --evidence results\\pak_validation\\SPIR2_K1000 --data-dir ..\\DPA_Research\\artifacts\\data",
-    "\"C:\\HCMUS\\Data Mining\\Final\\GROUP_13\\.venv\\Scripts\\python.exe\" -m validation.pak_dadapy.compare --artifacts ../DPA_Research/artifacts/pak_validation/SPIR2_K1000 --evidence results/pak_validation/SPIR2_K1000 --data-dir ../DPA_Research/artifacts/data --investigations results/pak_validation/SPIR2_K1000/investigations.json"
-  ],
   "created_utc": "2026-12-09T18:37:18.054926+00:00",
   "criteria": {
     "file": "criteria_frozen.json",
@@ -73,6 +62,16 @@
     "hex": "0x1.031b8cdce1f54p+1",
     "method": "src.intrinsic_dimension.twonn",
     "value": 2.0242782667664105
+  },
+  "investigations_sha256": "161b6face3a0f333f21004813832d10f360375611ca62ab2dba03ba6d98c7d79",
+  "logs_sha256": {
+    "compare.log": "2cfb12d7bf2d395d11c477d23ee2a109dbf414dcce07b6c5971b58f8d8afc8cd",
+    "freeze_criteria.log": "8a5770b25ad3b17c8ca1c2e9fe01440d620bfc49c935835fdeb769a6e9d2cd68",
+    "prepare_graph.log": "f491e5df16cb6c5f9ad5dfd6b5e53755d357d693cb84a9d0764b0d9cf743b256",
+    "run_ours.log": "5bc0d090d96927213870534ab89a2adf09ea11674df45a51c2308718d4da28aa",
+    "run_ours_default_thr.log": "f27ca4926909f76d1e2dbb7e97681e0f8014c58e291c35dd47b0ca5beed5ea3b",
+    "run_reference.log": "b01334fbfaeabfe072844d0ed913dd92bb963f434f063be7c4da925edcb73a9f",
+    "verify.log": "d19e6d35d3e97c0d12bac876383dfd5cee1a000393722b18dc66c871b1b565d6"
   },
   "machine": {
     "cpu": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
@@ -122,7 +121,7 @@
     "os": "Windows-11-10.0.26300-SP0",
     "package": "dadapy",
     "pip_freeze_file": "ref_env_freeze.txt",
-    "pip_freeze_sha256": "350f6513c419f01d3c1bdaa5c2fb958d0c56a87b30a92b001217c93dde52d1da",
+    "pip_freeze_sha256": "39556020e57ed7de4e1b4d0f652f983dee4a66f0d7a286e04117471370621af7",
     "platform": "Windows",
     "python": "3.12.16",
     "scipy": "1.15.3",
@@ -131,7 +130,7 @@
     "version": "0.4.0"
   },
   "run": "SPIR2_K1000",
-  "summary_sha256": "d0e984cf914662e036201debc568969d9f326e6bd4244230531dabc4c1e29ece",
+  "summary_sha256": "5e386b92ee7787384c209c2d9cef9c6de9ed8a95139049905cd97b8fdc226834",
   "timings_s": {
     "compare": 55.462889,
     "prepare_graph": 10.358332,

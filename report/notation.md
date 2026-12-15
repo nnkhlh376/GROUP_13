@@ -42,7 +42,7 @@ Bài DPA không trình bày TWO-NN, chỉ trích dẫn [12]. Dòng $\mu_i$, $F(\
 | $a$ | Tham số độ dốc: hiệu chỉnh tuyến tính của $\log\rho$ theo thứ tự láng giềng | $\rho_{\text{eff}} = e^{-F_i + a\,l}$; (S1) | |
 | $\log\rho_i$ | Log mật độ PAk tại hạng $l=0$ | Rút $F_i$ khỏi (S1), rồi tìm $a$ bằng Newton có bảo vệ trên score tách hai phía của hạng trung tâm | `log_rho` |
 | $\varepsilon_i$ | Độ lệch chuẩn (sai số) của $\log\rho_i$ | $\varepsilon_i=\sqrt{\dfrac{4\hat k_i+2}{(\hat k_i-1)\,\hat k_i}}$ (từ ma trận Fisher) | `log_rho_err` |
-| $NN_i$ | Lân cận tối ưu của $i$ | $NN_i=\{j: r_{ij} < r_{i,\hat k_i}\}$ | `neighbors.indices[i, :k_hat[i]]` |
+| $NN_i$ | Lân cận tối ưu của $i$ | Bài báo dùng $r_{ij} < r_{i,\hat k_i}$. DPA trên nhánh chính lấy $\hat k_i$ láng giềng đầu tiên, gồm cả hạng $\hat k_i$. | `neighbors.indices[i, :k_hat[i]]` |
 
 PAk tính thể tích vỏ trong không gian log. Hai bán kính lưu trữ bằng nhau cho vỏ có thể tích bằng 0. Mặc định của `pak_density()` là `k_max=1000` và `D_thr=23.928`. Hàm báo `ValueError` khi `N <= k_max`. Với `5 <= N <= 1000`, truyền `k_max=min(1000, N - 1)` tường minh. Thực nghiệm của đồ án truyền `k_max=1000` tường minh.
 

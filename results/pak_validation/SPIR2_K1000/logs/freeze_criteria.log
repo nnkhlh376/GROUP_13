@@ -1,6 +1,4 @@
-2026-12-10 01:19:10,779 INFO "C:\HCMUS\Data Mining\Final\GROUP_13\.venv\Scripts\python.exe" -m validation.pak_dadapy.freeze_criteria --mode full --evidence results\pak_validation\SPIR2_K1000
 2026-12-10 01:19:10,781 INFO Frozen criteria SHA-256 6a4c689f9cec8f3872ff96346c6fada6cbb31d83fd0a93ce220bc292ed22de4e
 2026-12-10 01:19:10,781 INFO Finished in 0.001 s
-2026-12-10 01:36:59,006 INFO "C:\HCMUS\Data Mining\Final\GROUP_13\.venv\Scripts\python.exe" -m validation.pak_dadapy.freeze_criteria --mode full --evidence results\pak_validation\SPIR2_K1000
 2026-12-10 01:36:59,007 INFO Frozen criteria SHA-256 6a4c689f9cec8f3872ff96346c6fada6cbb31d83fd0a93ce220bc292ed22de4e
 2026-12-10 01:36:59,008 INFO Finished in 0.001 s

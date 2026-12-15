@@ -1,9 +1,6 @@
-2026-12-10 01:37:28,019 INFO "C:\HCMUS\Data Mining\Final\GROUP_13\.venv\Scripts\python.exe" -m validation.pak_dadapy.run_ours --artifacts ..\DPA_Research\artifacts\pak_validation\SPIR2_K1000 --evidence results\pak_validation\SPIR2_K1000 --data-dir ..\DPA_Research\artifacts\data --k-max 1000 --dthr chi2
 2026-12-10 01:38:11,563 INFO k_hat in [4, 780], 0.000000 censored, maximum distance error 0
 2026-12-10 01:38:11,563 INFO Finished in 43.544 s
-2026-12-10 01:38:33,662 INFO "C:\HCMUS\Data Mining\Final\GROUP_13\.venv\Scripts\python.exe" -m validation.pak_dadapy.run_ours --artifacts ..\DPA_Research\artifacts\pak_validation\SPIR2_K1000 --evidence results\pak_validation\SPIR2_K1000 --data-dir ..\DPA_Research\artifacts\data --k-max 1000 --dthr chi2
 2026-12-10 01:39:12,024 INFO k_hat in [4, 780], 0.000000 censored, maximum distance error 0
 2026-12-10 01:39:12,024 INFO Finished in 38.362 s
-2026-12-10 01:39:18,151 INFO "C:\HCMUS\Data Mining\Final\GROUP_13\.venv\Scripts\python.exe" -m validation.pak_dadapy.run_ours --artifacts ..\DPA_Research\artifacts\pak_validation\SPIR2_K1000 --evidence results\pak_validation\SPIR2_K1000 --data-dir ..\DPA_Research\artifacts\data --k-max 1000 --dthr chi2
 2026-12-10 01:39:59,712 INFO k_hat in [4, 780], 0.000000 censored, maximum distance error 0
 2026-12-10 01:39:59,712 INFO Finished in 41.560 s

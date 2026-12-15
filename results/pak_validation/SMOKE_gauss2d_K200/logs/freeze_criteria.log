@@ -1,3 +1,2 @@
-2026-12-10 01:14:55,332 INFO "C:\HCMUS\Data Mining\Final\GROUP_13\.venv\Scripts\python.exe" -m validation.pak_dadapy.freeze_criteria --mode smoke --evidence results\pak_validation\SMOKE_gauss2d_K200
 2026-12-10 01:14:55,334 INFO Frozen criteria SHA-256 6498bff2c5ba821508d28b83f398c7a55bc486a5d2e1a2606b859016ebaa2aca
 2026-12-10 01:14:55,334 INFO Finished in 0.002 s

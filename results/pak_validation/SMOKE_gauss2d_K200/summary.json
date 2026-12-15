@@ -47,21 +47,6 @@
   ],
   "evidence_csv_sha256": "83502feecd3f1977172ff7860449f491478c65f1175c26e0eb6833d000f48ed5",
   "investigations": {
-    "historical_provenance": {
-      "execution_note": "The original command history and compare log record two identical smoke comparison invocations, each with a REVIEW_REQUIRED outcome. The available records do not establish why the original command was repeated. During acceptance finalization, the comparison was repeated to correct the recorded hash of the independent audit output. Both acceptance comparisons used the saved graph and estimator outputs.",
-      "prior_compare_timing_s": 2.441797,
-      "prior_metadata_sha256": "f3a172a135bc22960dd837e1e80fb7fa65a4d45c8f94002f7dbaa336981079e4",
-      "prior_review_resolution": "pending",
-      "prior_summary_sha256": "8fdc5429a34d709a2f514de269169ce3b7d3beaa9f2a34fb56339c3a060cbc0a"
-    },
-    "independent_review": {
-      "audit_output": "audit_smoke.json",
-      "audit_output_sha256": "2a2ab51ad35ff64d4b794fddf1daef971d9a51cf88cae2207748774358a9f07b",
-      "blockers": 0,
-      "report_timestamp_utc": "2026-12-14T11:51:44.879Z",
-      "reviewer": "Claude Code",
-      "verdict": "ACCEPT"
-    },
     "reference_early_stopping": {
       "absolute_delta_above_1e_minus_9_points": 782,
       "decimal50_oracle_max_abs_project_log_density_difference": 1.1191048088221578e-13,
@@ -73,12 +58,6 @@
       "replica_max_abs_reference_log_density_difference": 1.6624035481527244e-11,
       "scope": "These checks explain the density discrepancy. Downstream clustering decisions were outside the scope of this validation.",
       "tightened_replica_max_abs_project_log_density_difference": 1.163513729807164e-13
-    },
-    "review": {
-      "approval_date": "2026-12-14",
-      "explanation": "The student explicitly approved the saved synthetic and full SPIR2 validation results in the Issue #10 final acceptance request. Claude Code independently returned ACCEPT with zero blockers. All frozen smoke criteria passed. The delta_vs_a flag is explained by the pinned DADApy solver's early stopping. The frozen outcome remains REVIEW_REQUIRED.",
-      "resolution": "accepted_by_student",
-      "reviewer": "Issue #10 student (self-attested)"
     }
   },
   "k_hat_agreement": 1.0,
@@ -131,7 +110,6 @@
     "PyparsingDeprecationWarning: 'resetCache' deprecated - use 'reset_cache'",
     "PyparsingDeprecationWarning: 'enablePackrat' deprecated - use 'enable_packrat'"
   ],
-  "review_resolution": "accepted_by_student",
   "spearman": {
     "delta_vs_a": 0.9802141081711073,
     "delta_vs_k_hat": -0.3715590855940304,

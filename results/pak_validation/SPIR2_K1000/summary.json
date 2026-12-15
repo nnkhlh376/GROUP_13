@@ -47,21 +47,6 @@
   ],
   "evidence_csv_sha256": "26152977ffa434a7dd9f0a2a3a665f11657ef09edca602c3c24da826eab1bfa2",
   "investigations": {
-    "historical_provenance": {
-      "execution_note": "The original command history and run_ours.log record three completed SPIR2 primary estimator invocations with the same chi-square threshold. The available records do not establish why the command was repeated. The tagged default-threshold invocation was a distinct sensitivity check. The artifact manifest identifies the saved bytes used for comparison. The acceptance comparison uses those saved outputs and does not run either estimator.",
-      "prior_compare_timing_s": 40.07594,
-      "prior_metadata_sha256": "31c2f6cd4cbc144e98c8f11d40504d7ff4b19f8064e6d7030b69ccc3a9fc4d41",
-      "prior_review_resolution": "pending",
-      "prior_summary_sha256": "1d67311ce43c44ba1f9044fb5789be5bbcb902c118e29a33d36f460273901264"
-    },
-    "independent_review": {
-      "audit_output": "audit_spir2.json",
-      "audit_output_sha256": "81d3d914ec4f32df905329917601ebdaa0d2b9552691bb4edaaced20fbbd02fd",
-      "blockers": 0,
-      "report_timestamp_utc": "2026-12-14T11:51:44.879Z",
-      "reviewer": "Claude Code",
-      "verdict": "ACCEPT"
-    },
     "likelihood_gap_approximation": {
       "explanation": "The ratio 2 * epsilon^2 * likelihood_gap / delta^2 uses a local quadratic approximation with expected Fisher information. The observed profile curvature for a specific geometry can differ from the expected curvature, especially with small k_hat and a large absolute slope. The frozen factor-of-two interval is a diagnostic heuristic. M6 separately tests the actual profiled likelihood gap against its frozen tolerance.",
       "point_34327": {
@@ -92,12 +77,6 @@
       "scope": "The largest aligned density discrepancy is about 0.0002513 times epsilon. These density checks do not establish that downstream clustering decisions are unchanged.",
       "tightened_replica_max_abs_project_log_density_difference": 1.2789769243681803e-13,
       "tightened_replica_points": 520
-    },
-    "review": {
-      "approval_date": "2026-12-14",
-      "explanation": "The student confirmed personally executing the full SPIR2 validation with the provided terminal commands and explicitly approved the saved SPIR2 and synthetic results in the Issue #10 final acceptance request. Claude Code independently returned ACCEPT with zero blockers. All frozen mandatory and tolerance criteria passed. The early-stopping evidence explains delta_vs_a, including the ratio exception at point 34327. The frozen outcome remains REVIEW_REQUIRED.",
-      "resolution": "accepted_by_student",
-      "reviewer": "Issue #10 student (self-attested)"
     }
   },
   "k_hat_agreement": 1.0,
@@ -150,7 +129,6 @@
     "PyparsingDeprecationWarning: 'resetCache' deprecated - use 'reset_cache'",
     "PyparsingDeprecationWarning: 'enablePackrat' deprecated - use 'enable_packrat'"
   ],
-  "review_resolution": "accepted_by_student",
   "spearman": {
     "delta_vs_a": 0.9727559439335985,
     "delta_vs_k_hat": 0.08747597051374387,

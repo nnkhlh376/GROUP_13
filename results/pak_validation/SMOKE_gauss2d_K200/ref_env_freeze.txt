@@ -1,7 +1,7 @@
 colorama==0.4.6
 contourpy==1.4.0
 cycler==0.12.1
-dadapy @ file:///C:/HCMUS/Data%20Mining/Final/DPA_Research/artifacts/ref_pkgs/dadapy-0.4.0.tar.gz#sha256=437d7ae424f1569bbb3e8bb6570871a87e84616987a0ea7c42e0aaed4a93790b
+dadapy @ dadapy-0.4.0.tar.gz#sha256=437d7ae424f1569bbb3e8bb6570871a87e84616987a0ea7c42e0aaed4a93790b
 fonttools==4.69.1
 joblib==1.5.1
 kiwisolver==1.5.1

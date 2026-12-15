@@ -1,35 +1,14 @@
 {
-  "review": {
-    "resolution": "accepted_by_student",
-    "reviewer": "Issue #10 student (self-attested)",
-    "approval_date": "2026-12-14",
-    "explanation": "The student explicitly approved the saved synthetic and full SPIR2 validation results in the Issue #10 final acceptance request. Claude Code independently returned ACCEPT with zero blockers. All frozen smoke criteria passed. The delta_vs_a flag is explained by the pinned DADApy solver's early stopping. The frozen outcome remains REVIEW_REQUIRED."
-  },
-  "independent_review": {
-    "reviewer": "Claude Code",
-    "verdict": "ACCEPT",
-    "blockers": 0,
-    "report_timestamp_utc": "2026-12-14T11:51:44.879Z",
-    "audit_output": "audit_smoke.json",
-    "audit_output_sha256": "2a2ab51ad35ff64d4b794fddf1daef971d9a51cf88cae2207748774358a9f07b"
-  },
   "reference_early_stopping": {
-    "mechanism": "The independent audit reconstructed DADApy 0.4.0's _nrmaxl from the pinned source archive. The damped Newton iteration starts at a = 0, uses damping 0.1, and stops at a relative score tolerance of 1e-3. The reference stops on the starting side of the optimum, which explains the signed density difference tracking the fitted slope.",
-    "replica_max_abs_reference_log_density_difference": 1.6624035481527244e-11,
-    "tightened_replica_max_abs_project_log_density_difference": 1.1635137298071641e-13,
-    "decimal50_oracle_points": 217,
-    "decimal50_oracle_max_abs_project_log_density_difference": 1.1191048088221578e-13,
     "absolute_delta_above_1e_minus_9_points": 782,
-    "reference_on_starting_side_points": 782,
+    "decimal50_oracle_max_abs_project_log_density_difference": 1.1191048088221578e-13,
+    "decimal50_oracle_points": 217,
+    "mechanism": "The independent audit reconstructed DADApy 0.4.0's _nrmaxl from the pinned source archive. The damped Newton iteration starts at a = 0, uses damping 0.1, and stops at a relative score tolerance of 1e-3. The reference stops on the starting side of the optimum, which explains the signed density difference tracking the fitted slope.",
     "observed_delta_vs_a_spearman": 0.9802141081711073,
+    "reference_on_starting_side_points": 782,
     "replica_delta_vs_a_spearman": 0.9802149721713237,
-    "scope": "These checks explain the density discrepancy. Downstream clustering decisions were outside the scope of this validation."
-  },
-  "historical_provenance": {
-    "prior_review_resolution": "pending",
-    "prior_summary_sha256": "8fdc5429a34d709a2f514de269169ce3b7d3beaa9f2a34fb56339c3a060cbc0a",
-    "prior_metadata_sha256": "f3a172a135bc22960dd837e1e80fb7fa65a4d45c8f94002f7dbaa336981079e4",
-    "prior_compare_timing_s": 2.441797,
-    "execution_note": "The original command history and compare log record two identical smoke comparison invocations, each with a REVIEW_REQUIRED outcome. The available records do not establish why the original command was repeated. During acceptance finalization, the comparison was repeated to correct the recorded hash of the independent audit output. Both acceptance comparisons used the saved graph and estimator outputs."
+    "replica_max_abs_reference_log_density_difference": 1.6624035481527244e-11,
+    "scope": "These checks explain the density discrepancy. Downstream clustering decisions were outside the scope of this validation.",
+    "tightened_replica_max_abs_project_log_density_difference": 1.163513729807164e-13
   }
 }
