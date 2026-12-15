@@ -2,14 +2,21 @@
 % Rubric: Cài đặt, tái hiện – 20%.
 % Độ dài: ~2 trang.
 % Checklist (đề §4.3):
-%   [ ] Bảng bài và nhóm, độ lệch tương đối từng chỉ số (Bảng 1).
-%   [ ] Hình 6: NMI theo tham số, 5 bộ x 5 phương pháp.
+%   [x] Bảng bài và nhóm, độ lệch tương đối từng chỉ số (Bảng 1).
+%   Số màu cam (\recheck) sẽ đổi khi sửa Heuristic 2: cập nhật sau khi chạy lại notebook 01, 02.
+%   [x] Hình 6: NMI theo tham số, 5 bộ x 5 phương pháp.
 %   [ ] Hình 1C-1E trên CLUS8 (notebook 05).
 %   [ ] Mọi số liệu lấy từ bản chạy PAk, KHÔNG dùng kết quả kNN tạm thời.
 \subsection{Tái hiện kết quả}\label{sec:reproduction}
 
 \subsubsection{Bảng 1: DPA trên 5 bộ tổng hợp}
-\TODO{Nhận xét \cref{tab:table1}, \cref{fig:table1-nmi}.}
+\Cref{tab:table1} đặt kết quả của nhóm cạnh Bảng~1 của bài. Tại $Z$ tốt nhất, DPA tìm đúng số cụm thật trên cả năm bộ. Ba bộ CLUS8, AGGR và HORSE khớp bài gần như hoàn toàn: $\NMIdpa$ và $\NMIhalo$ lệch dưới $1\%$; khoảng $[Z_{\text{best}}]$ của AGGR và HORSE trùng với bài, còn của CLUS8 chỉ hẹp hơn $0{,}1$ ở đầu dưới. Trên ba bộ này, ACC và ARI đều từ $0{,}996$ trở lên, nghĩa là gần như mọi điểm không phải nhiễu được gán đúng cụm.
+
+Các độ lệch tương đối lớn của FNR ở CLUS8 ($-25{,}3\%$) và AGGR ($+18{,}9\%$) không phản ánh một khác biệt đáng kể. Giá trị gốc của chúng rất nhỏ: chênh lệch tuyệt đối chỉ là $0{,}003$ và $0{,}013$, tức một phần nhỏ của số điểm nhiễu. Vì vậy, với FNR và FPR, nhóm đánh giá theo chênh lệch tuyệt đối thay vì phần trăm.
+
+Hai bộ xoắn ốc là nơi kết quả lệch rõ. DPA vẫn tìm đúng số cụm, và trên SPIR3 $\NMIdpa$ khớp bài ($0{,}996$). Trên SPIR2, $\NMIdpa$ của nhóm là \recheck{$0{,}908$}, thấp hơn bài \recheck{$6\%$}; ACC \recheck{$0{,}986$} và ARI \recheck{$0{,}946$} cho thấy phép chia các điểm không nhiễu vẫn đúng ở phần lớn dữ liệu. Độ lệch chính nằm ở halo. FNR của nhóm bằng $0$, tức halo bao trọn mọi điểm nhiễu thật, nhưng FPR là \recheck{$0{,}130$} trên SPIR2 và \recheck{$0{,}251$} trên SPIR3, so với $0{,}015$ và $0{,}100$ của bài: halo của nhóm lấn vào thân cụm và kéo $\NMIhalo$ xuống \recheck{$0{,}711$} và \recheck{$0{,}653$}. Vì một điểm thuộc halo khi mật độ của nó thấp hơn mật độ yên ngựa của cụm, FPR quá cao cho thấy yên ngựa được ước lượng cao hơn trong bài. Nguyên nhân được phân tích ở \cref{sec:discrepancy}.
+
+\Cref{fig:table1-nmi} cho thấy vai trò của $Z$. Khi $Z$ nhỏ, nhiều đỉnh do dao động thống kê không bị gộp: ở $Z=0{,}5$, số cụm tìm được là $18$ (CLUS8) tới \recheck{$96$} (SPIR2). Tăng $Z$ thì các đỉnh giả lần lượt bị gộp, và số cụm về đúng giá trị thật trong khoảng $Z\approx 2$--$3$. Nếu $Z$ tiếp tục tăng, Heuristic~3 bắt đầu gộp cả các cụm thật: CLUS8 còn $4$ cụm ở $Z=3{,}5$, còn SPIR2 gộp hai nhánh thành một cụm từ \recheck{$Z=3{,}8$}, sớm hơn bài, vì trong bài $[Z_{\text{best}}]$ của SPIR2 kéo dài tới $4{,}0$. Khoảng $[Z_{90\%}]$ của nhóm rộng từ \recheck{$0{,}8$} đơn vị $Z$ (SPIR2) tới $2{,}2$ (CLUS8); của bài là từ $1{,}1$ tới $2{,}9$. Điều này xác nhận nhận định của bài rằng DPA không đòi hỏi chọn $Z$ chính xác: một giá trị $Z$ trong khoảng $2$--$3$ cho kết quả tốt trên phần lớn các bộ.
 
 \begin{table*}[!t]
 \centering
@@ -44,9 +51,39 @@ Bộ & & $[Z_{\text{best}}]$ & $[Z_{90\%}]$ & Số cụm & $\NMIdpa$ & $\NMIhalo
 \figslot{table1_nmi_vs_Z_pak.png}{$\NMIdpa$ và $\NMIhalo$ theo $Z$ trên 5 bộ tổng hợp (mật độ PAk).}{fig:table1-nmi}
 
 \subsubsection{Hình 6: so sánh với các phương pháp khác}
-\TODO{Nhận xét \cref{fig:fig6}.}
+\Cref{fig:fig6} lặp lại thí nghiệm Hình~6 của bài trên năm bộ tổng hợp, và \cref{tab:fig6-best} tóm tắt NMI tốt nhất của mỗi phương pháp. Cần đọc bảng này cùng với độ nhạy theo tham số: giá trị tốt nhất của các phương pháp khác chỉ đạt được khi chọn đúng tham số, và việc chọn đó cần biết nhãn thật.
 
-\figslotwide{fig6_pak.png}{Tái hiện Hình 6: NMI theo tham số của từng phương pháp trên 5 bộ tổng hợp. \TODO{đổi tên file khi chạy lại bằng PAk}}{fig:fig6}
+\begin{table}[!t]
+\centering
+\caption{NMI tốt nhất của mỗi phương pháp trên lưới tham số ở \cref{tab:baselines} (DPA: $\NMIdpa$; HDBSCAN: nhiễu là một nhãn). In đậm: cao nhất mỗi dòng.}\label{tab:fig6-best}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Bộ & DPA & DPC & HDBSCAN & Spectral & BGMM \\
+\midrule
+CLUS8 & \recheck{$\mathbf{0{,}996}$} & $0{,}974$ & $0{,}829$ & $0{,}956$ & $0{,}958$ \\
+SPIR2 & \recheck{$0{,}908$} & $0{,}623$ & $\mathbf{0{,}912}$ & $0{,}392$ & $0{,}369$ \\
+AGGR  & \recheck{$\mathbf{0{,}993}$} & $0{,}920$ & $0{,}809$ & $0{,}845$ & $0{,}811$ \\
+SPIR3 & \recheck{$\mathbf{0{,}996}$} & $0{,}237$ & $0{,}868$ & $0{,}492$ & $0{,}385$ \\
+HORSE & \recheck{$\mathbf{0{,}987}$} & $0{,}890$ & $0{,}850$ & $0{,}712$ & $0{,}588$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{DPA} đạt NMI cao nhất trên bốn bộ; trên SPIR2, NMI tốt nhất của DPA (\recheck{$0{,}908$}) xấp xỉ HDBSCAN ($0{,}912$). Bài nhận định rằng ở $Z=3$, NMI của DPA lớn hơn $0{,}8$ trên mọi bộ ở cả hai cách tính. Với $\NMIdpa$, kết quả của nhóm xác nhận điều này (\recheck{$0{,}853$} tới $0{,}996$). Với $\NMIhalo$ thì không: tại $Z=3$, bốn bộ có $\NMIhalo$ dưới $0{,}8$. Trên CLUS8 (\recheck{$0{,}791$}) và AGGR (\recheck{$0{,}682$}), nguyên nhân là $Z=3$ đã nằm ngoài $[Z_{\text{best}}]$ và một số cụm thật đã bị gộp (còn $5/8$ và $4/7$ cụm). Trên SPIR2 (\recheck{$0{,}711$}) và SPIR3 (\recheck{$0{,}653$}), số cụm vẫn đúng nhưng halo quá rộng, như đã nêu ở trên.
+
+\emph{DPC} cho kết quả tốt trên CLUS8 và AGGR khi chọn đúng số cụm ($0{,}974$ và $0{,}920$), nhưng kém trên hai bộ xoắn ốc ($0{,}623$ và $0{,}237$), đúng như bài mô tả. Theo bài, lý do là phân bố mật độ của các bộ này phức tạp: ngay cả tâm của các cụm thật cũng có $\delta$ nhỏ, nên chúng không nổi bật khi xếp theo $\gamma=\rho\delta$ và bị các điểm khác chiếm chỗ trong danh sách tâm. Ngoài ra, giá trị tốt nhất của DPC thường đạt được ở số cụm bằng hoặc gần số cụm thật (CLUS8: $8$, HORSE: $3$, SPIR2: $2$), một thông tin không có trong bài toán không giám sát.
+
+\emph{HDBSCAN} có NMI tốt nhất từ $0{,}81$ tới $0{,}91$, nhưng phụ thuộc vào \texttt{min\_cluster\_size} một cách không trơn, như bài ghi nhận cho SPIR3 và HORSE. Trên SPIR3, NMI giảm từ $0{,}868$ xuống $0{,}202$ khi tham số tăng từ $20$ lên $30$. Trên HORSE, NMI chỉ khoảng $0{,}12$--$0{,}25$ khi tham số không quá $75$ và nhảy lên $0{,}80$ ở $100$. Nhóm cũng xác nhận nhận định của bài rằng với mọi giá trị của tham số, luôn có ít nhất hai bộ có NMI dưới $0{,}8$.
+
+\emph{Spectral Clustering} có một khác biệt so với bài. Bài báo cáo NMI không giảm khi số cụm lớn và NMI tốt nhất dưới $0{,}8$ trên HORSE, AGGR và CLUS8. Với nhóm, trên CLUS8, AGGR và HORSE, NMI đạt đỉnh ở số cụm gần số cụm thật rồi giảm dần khi số cụm tăng (CLUS8: $0{,}881$ ở $10$ cụm, $0{,}574$ ở $100$ cụm), và NMI tốt nhất của CLUS8 và AGGR là $0{,}956$ và $0{,}845$. Nguyên nhân có thể là ma trận tương đồng: nhóm dùng đồ thị $10$ láng giềng thưa (\cref{sec:setup}), trong khi bài dùng mặc định của \texttt{scikit-learn} là kernel RBF dày. Kết luận chính vẫn giữ nguyên: Spectral thất bại trên hai bộ xoắn ốc (NMI tốt nhất $0{,}392$ và $0{,}492$).
+
+\emph{Bayesian GMM} gần như không đổi theo $\gamma_0$ (NMI thay đổi không quá $0{,}003$ trên mỗi bộ), nhưng thấp nhất trong các phương pháp trên SPIR2 và HORSE, và trên SPIR3 chỉ cao hơn DPC. Cả hai quan sát này đều khớp với bài. Mỗi thành phần Gauss có dạng elip, nên một nhánh xoắn hay một cụm hình dạng phức tạp phải được ghép từ nhiều thành phần, và việc ghép đó không tự động. Trên các bộ này, mô hình dùng đủ $20$ thành phần ở mọi giá trị $\gamma_0$, nên tham số này hầu như không có tác dụng.
+
+Tóm lại, xu hướng chính của Hình~6 được tái hiện: DPA là phương pháp duy nhất có NMI tốt nhất trên $0{,}9$ ở cả năm bộ, không cần biết trước số cụm, và chỉ có một tham số với cùng ý nghĩa thống kê trên mọi bộ dữ liệu.
+
+\figslotwide{fig6_baselines.png}{Tái hiện Hình 6: NMI theo tham số của từng phương pháp trên 5 bộ tổng hợp. (A) DPA, $\NMIdpa$; (B) DPA, $\NMIhalo$; (C) DPC; (D) HDBSCAN, nhiễu là một nhãn; (E) Spectral; (F) Bayesian GMM, trục hoành là $\ln\gamma_0$.}{fig:fig6}
 
 \subsubsection{Hình 1: topography của CLUS8}
 % Trang (B)

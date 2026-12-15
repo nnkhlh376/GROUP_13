@@ -37,6 +37,8 @@
 
 % --- Macro dùng chung -------------------------------------------------------
 \newcommand{\TODO}[1]{\textcolor{red}{[TODO: #1]}}
+% \recheck{số}: số đúng với bản chạy hiện tại nhưng sẽ đổi khi sửa Heuristic 2 (#43); in màu cam để rà lại.
+\newcommand{\recheck}[1]{\textcolor{orange}{#1}}
 % Chèn hình nếu đã có file (../results/ hoặc figures/), nếu chưa thì vẽ khung chờ.
 \newcommand{\figbody}[2]{%
   \IfFileExists{../results/#2}{\includegraphics[width=#1]{#2}}{%
