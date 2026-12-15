@@ -1,0 +1,5 @@
+# Preserve the exact bytes used by validation checksums and historical logs.
+*.json -text
+*.csv -text
+*.txt -text
+*.log -text

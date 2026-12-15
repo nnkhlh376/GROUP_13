@@ -1,0 +1,16 @@
+2026-12-10 01:15:02,748 WARNING PyparsingDeprecationWarning: 'oneOf' deprecated - use 'one_of'
+2026-12-10 01:15:02,748 WARNING PyparsingDeprecationWarning: 'parseString' deprecated - use 'parse_string'
+2026-12-10 01:15:02,748 WARNING PyparsingDeprecationWarning: 'resetCache' deprecated - use 'reset_cache'
+2026-12-10 01:15:02,749 WARNING PyparsingDeprecationWarning: 'parseString' deprecated - use 'parse_string'
+2026-12-10 01:15:02,749 WARNING PyparsingDeprecationWarning: 'resetCache' deprecated - use 'reset_cache'
+2026-12-10 01:15:02,749 WARNING PyparsingDeprecationWarning: 'parseString' deprecated - use 'parse_string'
+2026-12-10 01:15:02,749 WARNING PyparsingDeprecationWarning: 'resetCache' deprecated - use 'reset_cache'
+2026-12-10 01:15:02,749 WARNING PyparsingDeprecationWarning: 'parseString' deprecated - use 'parse_string'
+2026-12-10 01:15:02,749 WARNING PyparsingDeprecationWarning: 'resetCache' deprecated - use 'reset_cache'
+2026-12-10 01:15:02,749 WARNING PyparsingDeprecationWarning: 'parseString' deprecated - use 'parse_string'
+2026-12-10 01:15:02,749 WARNING PyparsingDeprecationWarning: 'resetCache' deprecated - use 'reset_cache'
+2026-12-10 01:15:02,749 WARNING PyparsingDeprecationWarning: 'parseString' deprecated - use 'parse_string'
+2026-12-10 01:15:02,749 WARNING PyparsingDeprecationWarning: 'resetCache' deprecated - use 'reset_cache'
+2026-12-10 01:15:02,749 WARNING PyparsingDeprecationWarning: 'enablePackrat' deprecated - use 'enable_packrat'
+2026-12-10 01:15:03,134 INFO Reference graph equal: True. Reference d=0x1.eea3dbf55def4p+0. Warnings: 14.
+2026-12-10 01:15:03,134 INFO Finished in 2.273 s
