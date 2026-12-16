@@ -1,0 +1,57 @@
+{
+  "comparison_smoke_audit": {
+    "early_stopping_ratio_max": 1.6011959836788983,
+    "early_stopping_ratio_min": 0.6654471438681561,
+    "incomplete_reference_outcome": "FAIL",
+    "secondary_default_threshold_k_hat_changes": 0,
+    "tampered_artifact_rejected": true,
+    "tampered_frozen_criteria_rejected": true,
+    "top_outliers": 20
+  },
+  "project_only_smoke": {
+    "censored_fraction": 0.2455,
+    "d": 2.0,
+    "finite": true,
+    "k_max": 200,
+    "max_k_hat": 200,
+    "min_k_hat": 9,
+    "n": 2000,
+    "seed": 0
+  },
+  "python": "3.11.9",
+  "repo_baseline_commit": "b0c6e62c953076f31f9b96eeaefb28b66dd8af12",
+  "unit_tests": {
+    "baseline_passed": 85,
+    "full_suite_passed": 169,
+    "gaussian_fraction_abs_z_over_3": 0.0016,
+    "gaussian_mean_z": 0.020396401385558965,
+    "gaussian_median_absolute_error": 0.10665483478146065,
+    "gaussian_sd_z": 0.9173538096629312,
+    "issue_9_density_passed": 55,
+    "pak_errors": 0,
+    "pak_failures": 0,
+    "pak_iterations_histogram": [
+      0,
+      0,
+      41,
+      97,
+      96,
+      55,
+      14,
+      1
+    ],
+    "pak_passed": 84,
+    "pak_skipped": 0,
+    "uniform_fraction_censored": 0.6026
+  },
+  "final_acceptance_full_suite": {
+    "date": "2026-12-14",
+    "python": "3.11.9",
+    "environment": "Existing project .venv",
+    "passed": 169,
+    "failed": 0,
+    "skipped": 0,
+    "elapsed_s": 51.59,
+    "fixture_provenance": "The first run had 163 passes and 6 skips because the data-loader fixture downloads were unavailable. The final run populated the existing test fixture directory from the prior integration-run cache. The unmodified data loader verified the dataset checksums while running the full suite."
+  }
+}

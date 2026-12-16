@@ -56,4 +56,4 @@ Mục 5 là bản kiểm tra nhanh chỉ gồm bước chọn k̂ (công thức 
 4. **DPC baseline (#14):** tính δ theo khối 1000 dòng: khoảng 16–26 s, RAM đỉnh khoảng 0,9 GB. Nếu Colab thiếu RAM thì giảm khối xuống 500.
 5. **Spectral (#15):** dùng `affinity="nearest_neighbors"` hoặc `"precomputed_nearest_neighbors"` (ma trận sparse), không dùng `"rbf"` (dense N×N).
 6. **DPA, bước gán nhãn ngoài `k_max` (B):** với `k_max = 1000` trường hợp này hiếm; khi gặp thì truy vấn bổ sung cho riêng các điểm đó, không dùng ma trận N×N.
-7. **Việc kèm theo:** đổi giá trị mặc định `k_max=100` trong `src/density.py` (`pak_density`) và `src/model.py` (`DPA`) thành 1000 khi A cài PAk (#10).
+7. `DPA()` trên nhánh chính dùng mặc định `k_max=1000` và giới hạn số láng giềng theo `min(k_max, N - 1)` trước khi gọi PAk. Khi gọi trực tiếp `pak_density()` với 5 đến 1.000 mẫu, cần truyền `k_max` trong khoảng `[4, N - 1]`.

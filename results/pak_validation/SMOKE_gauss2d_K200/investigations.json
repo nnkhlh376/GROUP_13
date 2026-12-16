@@ -1,0 +1,14 @@
+{
+  "reference_early_stopping": {
+    "absolute_delta_above_1e_minus_9_points": 782,
+    "decimal50_oracle_max_abs_project_log_density_difference": 1.1191048088221578e-13,
+    "decimal50_oracle_points": 217,
+    "mechanism": "The independent audit reconstructed DADApy 0.4.0's _nrmaxl from the pinned source archive. The damped Newton iteration starts at a = 0, uses damping 0.1, and stops at a relative score tolerance of 1e-3. The reference stops on the starting side of the optimum, which explains the signed density difference tracking the fitted slope.",
+    "observed_delta_vs_a_spearman": 0.9802141081711073,
+    "reference_on_starting_side_points": 782,
+    "replica_delta_vs_a_spearman": 0.9802149721713237,
+    "replica_max_abs_reference_log_density_difference": 1.6624035481527244e-11,
+    "scope": "These checks explain the density discrepancy. Downstream clustering decisions were outside the scope of this validation.",
+    "tightened_replica_max_abs_project_log_density_difference": 1.163513729807164e-13
+  }
+}

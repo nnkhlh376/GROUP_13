@@ -1,0 +1,62 @@
+{
+  "D_thr": 23.928126976934827,
+  "M1": {
+    "dataset": "SPIR2",
+    "features": 2,
+    "n": 38358,
+    "sha256": "6468935be3e8831f6a070513ad9bbea6b44475007dd5cb1c5c0bfac72ffdadc4"
+  },
+  "M2": "bitwise graph equality",
+  "M3": "bitwise intrinsic dimension equality",
+  "M4": {
+    "all_finite": true,
+    "epsilon_equation": 25,
+    "max_grad_resid": 1e-08,
+    "roundoff_multiplier": 16,
+    "tol_h": 1e-13
+  },
+  "M5": {
+    "max_abs_median_offset_error": 1e-06
+  },
+  "M6": {
+    "likelihood_tolerance_multiplier": 1e-10
+  },
+  "R1": [
+    "raw offset -log(N)",
+    "recorded reference warnings",
+    "secondary threshold changes"
+  ],
+  "RQ": {
+    "early_stopping_factor": 2,
+    "max_abs_diagnostic_spearman": 0.5
+  },
+  "T1": {
+    "max_abs_delta_k": 1,
+    "max_mismatches": 3,
+    "max_relative_threshold_gap": 1e-06,
+    "min_agreement": 0.9999,
+    "unexplained": 0
+  },
+  "T2": {
+    "max_epsilon_difference": 1e-12
+  },
+  "T3": {
+    "max": 0.005,
+    "median": 1e-06,
+    "p99": 0.0001,
+    "rmse": 0.0001
+  },
+  "T4": {
+    "max_abs_diff_over_epsilon": 0.1
+  },
+  "alpha": 1e-06,
+  "default_D_thr": 23.928,
+  "k_max": 1000,
+  "mode": "full",
+  "outcome_order": [
+    "FAIL",
+    "REVIEW_REQUIRED",
+    "PASS"
+  ],
+  "protocol_version": "PAk_Unified_Academic_Research_V1.3_Final / Section 9"
+}

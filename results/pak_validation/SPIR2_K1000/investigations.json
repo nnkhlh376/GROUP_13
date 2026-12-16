@@ -1,0 +1,33 @@
+{
+  "likelihood_gap_approximation": {
+    "explanation": "The ratio 2 * epsilon^2 * likelihood_gap / delta^2 uses a local quadratic approximation with expected Fisher information. The observed profile curvature for a specific geometry can differ from the expected curvature, especially with small k_hat and a large absolute slope. The frozen factor-of-two interval is a diagnostic heuristic. M6 separately tests the actual profiled likelihood gap against its frozen tolerance.",
+    "point_34327": {
+      "consistent_with_reference_early_stopping": false,
+      "explanation": "The ratio falls below the frozen lower bound of 0.5. The independent replica still reproduces the signed discrepancy within 1.8e-15, and the project value matches the 50-digit oracle at the reported float64 precision. The positive profiled likelihood gap and the independent checks support the early-stopping explanation while the original CSV diagnostic remains False.",
+      "index_base": 0,
+      "k_hat_both": 9,
+      "project_slope": -0.5021359688861871,
+      "reference_aligned_minus_project_log_density": -8.003215127416752e-05,
+      "replica_aligned_minus_project_log_density": -8.003215127239116e-05,
+      "saved_profiled_likelihood_gap": 2.8524558775452056e-09,
+      "saved_ratio": 0.4700792155123171
+    }
+  },
+  "reference_early_stopping": {
+    "absolute_delta_above_1e_minus_9_points": 17516,
+    "decimal50_oracle_max_abs_project_log_density_difference": 1.0302869668521453e-13,
+    "decimal50_oracle_points": 60,
+    "float64_brent_oracle_max_abs_project_log_density_difference": 1.2789769243681803e-13,
+    "float64_brent_oracle_points": 38358,
+    "mechanism": "The independent audit reconstructed DADApy 0.4.0's _nrmaxl from the pinned source archive. The damped Newton iteration starts at a = 0, uses damping 0.1, and stops when max(abs(g_F/F), abs(g_a/a)) reaches 1e-3 or less. The replica's final slope was between zero and the optimum at every point. This shortfall explains why the signed density difference tracks the fitted slope.",
+    "observed_delta_vs_a_spearman": 0.9727559439335985,
+    "reference_on_starting_side_points": 17516,
+    "replica_delta_vs_a_spearman": 0.9727562027524744,
+    "replica_max_abs_reference_log_density_difference": 2.6426860699757526e-11,
+    "replica_median_abs_reference_log_density_difference": 0.0,
+    "replica_points": 38358,
+    "scope": "The largest aligned density discrepancy is about 0.0002513 times epsilon. These density checks do not establish that downstream clustering decisions are unchanged.",
+    "tightened_replica_max_abs_project_log_density_difference": 1.2789769243681803e-13,
+    "tightened_replica_points": 520
+  }
+}
