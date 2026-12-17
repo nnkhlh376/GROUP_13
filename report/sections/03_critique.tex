@@ -8,6 +8,7 @@
 %   [x] Có thể dùng các chỗ chưa rõ trong bài (report/notation.md mục 3).
 % Số liệu: results/table1_sweep_pak.csv (số cụm theo Z), results/digits_sweep.csv,
 % results/exp03/core/{sweep,diagnostics}.csv; quy tắc một ứng viên: bảng tab:border-rule ở 04c.
+% Hạn chế 5: lượt E1 và kiểm tra Z tới 8, results/e1_z_extended.csv (nhánh feat/19-exp03-e1).
 \section{Phân tích phê bình}\label{sec:critique}
 
 \subsection{Điểm mạnh}
@@ -29,7 +30,7 @@
 
 \item \textbf{Chi phí và một tham số ngầm.} Với cài đặt của nhóm, PAk chậm hơn kNN $7$--$8$ lần; tỉ số này phụ thuộc vào vòng lặp Python của nhóm, nên không đại diện cho mọi cài đặt. Bài gọi PAk là không tham số nhưng không nêu $k_{\max}$, trong khi với $k_{\max}=100$ thì $45$--$84\%$ số điểm bị chặn (\cref{sec:setup}).
 
-\item \textbf{Bằng chứng về vai trò của sai số còn thiếu.} Bài khẳng định ghép trực tiếp DPC với PAk là không đủ khi sai số không đều, nhưng không kèm số liệu. Ablation của nhóm cũng chưa trả lời được câu hỏi này, vì nó thay đổi $\khat$ và $\varepsilon$ cùng lúc.
+\item \textbf{Bằng chứng về vai trò của sai số còn thiếu.} Bài khẳng định ghép trực tiếp DPC với PAk là không đủ khi sai số không đều, nhưng không kèm số liệu. Nhóm mới kiểm tra được một phần (\cref{sec:ablation}). Khi giữ mật độ PAk và giảm $\varepsilon_i$ còn khoảng một nửa, khoảng $Z$ cho đúng số cụm dời lên khoảng gấp đôi trên cả năm bộ. Khi số cụm đã đúng, với quy tắc điểm biên của nhóm, $\NMIhalo$ thay đổi không quá $0{,}007$ trên bốn bộ, nhưng tăng từ $0{,}662$ lên $0{,}767$ trên SPIR3. Phép thử này chỉ đổi độ lớn của sai số; $\varepsilon_i$ vẫn không đều giữa các điểm, nên khẳng định của bài vẫn chưa được kiểm chứng trực tiếp.
 \end{enumerate}
 
 \subsection{Giả định và tính thực tế}
@@ -57,11 +58,11 @@ Giả định & Khi bị vi phạm \\
 \end{tabular}
 \end{table}
 
-Từ các điểm trên, nhóm cho rằng DPA hợp nhất với dữ liệu có nhiều điểm, số chiều nội tại không quá khoảng $10$, và khi người dùng cần biết quan hệ giữa các cụm. Với mẫu nhỏ, hoặc khi đã biết số cụm, một phương pháp đơn giản hơn có thể cho kết quả tốt hơn, như Spectral trên Digits (\cref{sec:digits}).
+Từ các điểm trên, nhóm cho rằng DPA phù hợp nhất với dữ liệu có nhiều điểm, số chiều nội tại không quá khoảng $10$, và khi người dùng cần biết quan hệ giữa các cụm. Với mẫu nhỏ, hoặc khi đã biết số cụm, một phương pháp đơn giản hơn có thể cho kết quả tốt hơn, như Spectral trên Digits (\cref{sec:digits}).
 
 \subsection{Hướng phát triển}
 \begin{enumerate}
 \item \textbf{Chọn $Z$ không cần nhãn.} Cách dễ nghĩ tới nhất là lấy số cụm tồn tại trên đoạn $Z$ dài nhất. Nhóm đã thử trên các lưới $Z$ ở \cref{sec:setup}: cách này đúng với SPIR2, SPIR3 và HORSE, nhưng cho $5$ cụm trên CLUS8, $4$ cụm trên AGGR và $3$ cụm trên Digits. Một hướng có cơ sở hơn là mở rộng mô phỏng nhiễu trắng của bài: dùng đúng $\hat d$ và phân phối $\khat$ của dữ liệu đang xét thay cho một $k$ cố định, rồi chọn $Z$ theo tỉ lệ đỉnh giả chấp nhận được.
-\item \textbf{Tách vai trò của $\khat$ và $\varepsilon$.} Giữ mật độ PAk nhưng thay $\varepsilon_i$ bằng một hằng số, và ngược lại, trên nhiều lần lấy mẫu. Thí nghiệm này kiểm tra trực tiếp khẳng định của bài về vai trò của sai số.
+\item \textbf{Kiểm chứng trực tiếp vai trò của sai số không đều.} Giữ mật độ PAk nhưng thay $\varepsilon_i$ bằng một hằng số, rồi so với DPA khi số cụm bằng nhau. Đây là phần mà ablation của nhóm chưa làm. Thí nghiệm nên chạy với cả hai quy tắc điểm biên ở \cref{sec:discrepancy}, vì phép thử về sai số ở \cref{sec:ablation} mới dùng một quy tắc, và trên nhiều lần lấy mẫu, vì mỗi bộ hiện chỉ có một mẫu.
 \item \textbf{Halo theo mức độ.} Thay nhãn có/không bằng đại lượng $(\log\rho_i-\log\rho_{cc'})/(\varepsilon_i+\varepsilon_{cc'})$, với $c'$ là cụm tiếp xúc gần $i$ nhất. Đại lượng này dùng yên ngựa ở gần điểm đang xét, thay vì một ngưỡng chung cho cả cụm.
 \end{enumerate}
