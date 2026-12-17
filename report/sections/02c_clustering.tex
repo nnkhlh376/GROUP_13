@@ -49,7 +49,7 @@ nên yên ngựa càng cao thì hai cụm càng gần. Dendrogram được dựn
 
 \begin{table}[!t]
 \centering
-\caption{Độ phức tạp của DPA theo cài đặt của nhóm, so với DPC và HDBSCAN. Cột cuối: thời gian đo trên CLUS8 ($N=20\,000$, $k_{\max}=1000$) trên máy cá nhân của một thành viên; thời gian tuyệt đối phụ thuộc máy (trên máy chạy EXP03, cả bước \texttt{fit} với PAk mất khoảng $19$\,s).}\label{tab:complexity}
+\caption{Độ phức tạp của DPA theo cài đặt của nhóm, so với DPC và HDBSCAN. Cột cuối: thời gian trên CLUS8 ($N=20\,000$, $k_{\max}=1000$), lấy giá trị nhỏ nhất qua các lần chạy trên máy cá nhân của một thành viên (Intel, 16 luồng). Thời gian tuyệt đối phụ thuộc máy và tải: trên máy này PAk dao động từ $39$ tới $130$\,s; trên máy chạy EXP03 (32 luồng), cả bước \texttt{fit} với PAk mất khoảng $19$\,s.}\label{tab:complexity}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
 \resizebox{\columnwidth}{!}{%
@@ -57,15 +57,15 @@ nên yên ngựa càng cao thì hai cụm càng gần. Dendrogram được dựn
 \toprule
 Bước & Thời gian & Bộ nhớ & CLUS8 \\
 \midrule
-Tìm $k_{\max}$ láng giềng & $\approx O(k_{\max}N\log N)$ & $O(Nk_{\max})$ & $5{,}0$\,s \\
-TWO-NN và PAk & $O(N\bar k\,t)$ & $O(Nk_{\max})$ & $118$\,s \\
-Heuristic 1 & $O(N\bar k+N\log N)$ & $O(N)$ & $0{,}6$\,s \\
-Gán nhãn & $O(Nk_{\max})$ & $O(N)$ & $0{,}5$\,s \\
-Heuristic 2 và yên ngựa & $O(N\bar k+B\log B)$ & $O(B+C^2)$ & $1{,}8$\,s \\
+Tìm $k_{\max}$ láng giềng & $\approx O(k_{\max}N\log N)$ & $O(Nk_{\max})$ & $4{,}7$\,s \\
+TWO-NN và PAk & $O(N\bar k\,t)$ & $O(Nk_{\max})$ & $39$\,s \\
+Heuristic 1 & $O(N\bar k+N\log N)$ & $O(N)$ & $0{,}2$\,s \\
+Gán nhãn & $O(Nk_{\max})$ & $O(N)$ & $0{,}4$\,s \\
+Heuristic 2 và yên ngựa & $O(N\bar k+B\log B)$ & $O(B+C^2)$ & $1{,}0$\,s \\
 Heuristic 3 và halo (mỗi $Z$) & $O(C(N+C\log C))$ & $O(N+C^2)$ & $3$\,ms \\
 \midrule
-DPC & $O(N^2D)$ & $O(N^2)$\,$^\ast$ & $27$\,s \\
-HDBSCAN & $O(N\log N)$ -- $O(N^2)$ & $O(N)$ -- $O(N^2)$ & $5{,}8$\,s \\
+DPC & $O(N^2D)$ & $O(N^2)$\,$^\ast$ & $25$\,s \\
+HDBSCAN & $O(N\log N)$ -- $O(N^2)$ & $O(N)$ -- $O(N^2)$ & $6{,}1$\,s \\
 \bottomrule
 \end{tabular}}
 
@@ -73,6 +73,6 @@ HDBSCAN & $O(N\log N)$ -- $O(N^2)$ & $O(N)$ -- $O(N^2)$ & $5{,}8$\,s \\
 {\scriptsize $t$: số vòng lặp Newton của PAk cho mỗi điểm. $^\ast$Cài đặt của nhóm tính khoảng cách theo khối, nên chỉ cần $O(bN)$ với khối $b$ hàng.}
 \end{table}
 
-Chi phí của DPA tập trung ở hai bước đầu, vốn cũng là phần nặng nhất về bộ nhớ: danh sách $k_{\max}$ láng giềng cần $O(Nk_{\max})$, tức $320$\,MB cho CLUS8. Khi số chiều thấp, tìm láng giềng bằng kd-tree tốn khoảng $O(N\log N)$. Mỗi điểm chỉ dùng $\khat_i$ láng giềng, nên ba heuristic gần như tuyến tính theo $N$. Bài đo được thời gian chạy tăng theo $N\log N$ với $N$ tới $250\,000$ (mục 3.5 của bài); nhóm không lặp lại thí nghiệm này. Trên CLUS8, PAk chiếm khoảng $93\%$ thời gian, vì nhóm cài phép tối ưu cho từng điểm bằng vòng lặp Python. Ba heuristic chỉ mất vài giây. Quét $36$ giá trị $Z$ mất $0{,}1$\,s, nên chi phí chọn $Z$ là không đáng kể.
+Chi phí của DPA tập trung ở hai bước đầu, vốn cũng là phần nặng nhất về bộ nhớ: danh sách $k_{\max}$ láng giềng cần $O(Nk_{\max})$, tức $320$\,MB cho CLUS8. Khi số chiều thấp, tìm láng giềng bằng kd-tree tốn khoảng $O(N\log N)$. Mỗi điểm chỉ dùng $\khat_i$ láng giềng, nên ba heuristic gần như tuyến tính theo $N$. Bài đo được thời gian chạy tăng theo $N\log N$ với $N$ tới $250\,000$ (mục 3.5 của bài); nhóm không lặp lại thí nghiệm này. Trên CLUS8, PAk chiếm khoảng $85\%$ thời gian, vì nhóm cài phép tối ưu cho từng điểm bằng vòng lặp Python. Ba heuristic chỉ mất vài giây. Quét $36$ giá trị $Z$ mất $0{,}1$\,s, nên chi phí chọn $Z$ là không đáng kể.
 
 DPC~\cite{rodriguez2014dpc} cần khoảng cách giữa mọi cặp điểm, tức $O(N^2D)$ thời gian, và phải tính lại $\rho$, $\delta$ mỗi lần đổi $d_c$. HDBSCAN~\cite{campello2013hdbscan} dựng cây khung nhỏ nhất trên khoảng cách mutual reachability, khoảng $O(N\log N)$ với cây kd ở số chiều thấp và tới $O(N^2)$ khi số chiều cao. DPA có cùng bậc với HDBSCAN ở số chiều thấp nhưng hằng số lớn hơn do $k_{\max}$ và PAk; đổi lại, mỗi điểm có sai số mật độ, và đổi $Z$ gần như không tốn chi phí.
