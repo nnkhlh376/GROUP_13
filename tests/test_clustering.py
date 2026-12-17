@@ -203,7 +203,7 @@ def reference_border(density, labels):
         nn = rows[i, : density.k_hat[i]]
         for other in set(labels[nn]) - {labels[i]}:
             j = next(j for j in nn if labels[j] == other)
-            back = [m for m in rows[j] if labels[m] == labels[i]]
+            back = [m for m in rows[j, : density.k_hat[j]] if labels[m] == labels[i]]
             if back and back[0] == i:
                 found.add((i, int(other)))
     return found
@@ -229,6 +229,21 @@ def test_line_border_points():
     border = find_border_points(border_density(), BORDER_LABELS)
     assert border.shape == (2, 2)
     assert pairs(border) == {(2, 1), (3, 0)}
+
+
+def test_border_back_check_uses_k_hat_of_j():
+    """Điều kiện (2) của Heuristic 2 chỉ xét k̂_j láng giềng của j (Algorithm 2, dòng 7).
+
+    i = 0 là điểm của cụm 0 gần j = 1 nhất và j ∈ NN_i, nhưng k̂_j = 2 láng giềng đầu của j
+    (điểm 2, 3) đều thuộc cụm 1, nên i không phải điểm biên, dù xét cả k_max cột thì có.
+    """
+    X = np.array([[0.0], [1.0], [1.5], [1.6]])
+    labels = np.array([0, 1, 1, 1])
+    density = make_density(X, k_max=3, k_hat=[1, 2, 2, 2])
+    assert pairs(find_border_points(density, labels)) == set()
+    # Đối chứng: k̂_j = 3 thì i ∈ NN_j, cả i và j đều là điểm biên.
+    density = make_density(X, k_max=3, k_hat=[1, 3, 2, 2])
+    assert pairs(find_border_points(density, labels)) == {(0, 1), (1, 0)}
 
 
 def test_line_saddles():

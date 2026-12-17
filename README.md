@@ -31,6 +31,8 @@ Mã nguồn của tác giả ([DADApy](https://github.com/sissa-data-science/DAD
 │   ├── metrics.py             # C: độ đo
 │   └── baselines/             # C: DPC, BayesianGMM, Spectral, HDBSCAN
 ├── notebooks/                 # Jupyter .ipynb, mỗi thực nghiệm một notebook (mở thẳng trên Colab)
+├── scripts/                   # chạy và dựng bảng, hình cho EXP03
+├── docs/                      # hướng dẫn chạy EXP03
 ├── tests/
 ├── data/                      # dữ liệu tải về (không commit)
 ├── results/
@@ -41,12 +43,13 @@ Mã nguồn của tác giả ([DADApy](https://github.com/sissa-data-science/DAD
 
 | ID | Nội dung | Notebook | Colab | W&B |
 | --- | --- | --- | --- | --- |
-| EXP01 | Tái hiện Bảng 1 | `01_table1_reproduction.ipynb` | _(link)_ | _(link)_ |
-| EXP02 | Tái hiện Hình 6 (5 bộ tổng hợp) | `02_figure6_reproduction.ipynb` | _(link)_ | _(link)_ |
-| EXP03 | Ablation: PAk so với kNN k cố định | `03_ablation_study.ipynb` | _(link)_ | _(link)_ |
-| EXP04 | Dữ liệu mới: sklearn Digits | `04_new_dataset.ipynb` | _(link)_ | _(link)_ |
+| EXP01 | Tái hiện Bảng 1 | `01_table1_reproduction.ipynb` | [Colab](https://colab.research.google.com/github/nnkhlh376/GROUP_13/blob/main/notebooks/01_table1_reproduction.ipynb) | [EXP01](https://forge.coreweave.com/wandb/nklinh2410-i-h-c-qu-c-gia-tp-hcm/GROUP_13/groups/EXP01) |
+| EXP02 | Tái hiện Hình 6 (5 bộ tổng hợp) | `02_figure6_reproduction.ipynb` | [Colab](https://colab.research.google.com/github/nnkhlh376/GROUP_13/blob/main/notebooks/02_figure6_reproduction.ipynb) | [EXP02](https://forge.coreweave.com/wandb/nklinh2410-i-h-c-qu-c-gia-tp-hcm/GROUP_13/groups/EXP02) |
+| EXP03 | Ablation: PAk so với kNN k cố định | `03_ablation_study.ipynb` | [Colab](https://colab.research.google.com/github/nnkhlh376/GROUP_13/blob/main/notebooks/03_ablation_study.ipynb) | [EXP03](https://forge.coreweave.com/wandb/nklinh2410-i-h-c-qu-c-gia-tp-hcm/GROUP_13/groups/EXP03) |
+| EXP04 | Dữ liệu mới: sklearn Digits | `04_new_dataset.ipynb` | [Colab](https://colab.research.google.com/github/nnkhlh376/GROUP_13/blob/main/notebooks/04_new_dataset.ipynb) | [EXP04](https://forge.coreweave.com/wandb/nklinh2410-i-h-c-qu-c-gia-tp-hcm/GROUP_13/groups/EXP04) |
+| EXP05 | Tái hiện Hình 1C–E (CLUS8: điểm biên, yên ngựa, topography) | `05_figure1_clus8.ipynb` | [Colab](https://colab.research.google.com/github/nnkhlh376/GROUP_13/blob/main/notebooks/05_figure1_clus8.ipynb) | không ghi (chỉ vẽ hình) |
 
-Project W&B của nhóm: https://forge.coreweave.com/wandb/nklinh2410-i-h-c-qu-c-gia-tp-hcm/GROUP_13 (public)
+Project W&B của nhóm: https://forge.coreweave.com/wandb/nklinh2410-i-h-c-qu-c-gia-tp-hcm/GROUP_13 (public). Mỗi thực nghiệm là một group; mỗi run ứng với một (phương pháp, bộ dữ liệu), mỗi giá trị tham số là một step.
 
 ## Dữ liệu
 
@@ -89,6 +92,8 @@ Notebook viết thẳng bằng Jupyter (`.ipynb`) và đăng trên Google Colab.
 Link Colab có dạng `https://colab.research.google.com/github/nnkhlh376/GROUP_13/blob/main/notebooks/<tên>.ipynb` (repo phải public). Commit notebook **kèm output** để mở link là thấy kết quả ngay.
 
 Ô đầu tiên của mọi notebook dùng chung đoạn sau: trên Colab thì clone repo và cài thư viện, trên máy thì thêm thư mục gốc repo vào `sys.path`. Dữ liệu tự tải khi chạy.
+
+EXP03 dùng quy trình này và kiểm tra thêm commit khi chạy thử trên Colab. Xem [hướng dẫn chạy EXP03](docs/EXP03.md) để chạy smoke, xác minh kết quả và chuẩn bị bản nộp.
 
 ```python
 import os, sys

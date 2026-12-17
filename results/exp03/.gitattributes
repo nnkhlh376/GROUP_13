@@ -1,0 +1,4 @@
+# EXP03 manifests verify published artifacts byte for byte on Windows and Colab.
+core/** -text
+e1/** -text
+colab_smoke/** -text

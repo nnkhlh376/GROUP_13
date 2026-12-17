@@ -165,7 +165,8 @@ def find_border_points(density: DensityResult, labels: np.ndarray) -> np.ndarray
     i ∈ c là điểm biên với c' ≠ c nếu:
     (1) trong NN_i = ``neighbors.indices[i, :k_hat[i]]`` có điểm thuộc c'; gọi j là điểm gần i nhất
     trong số đó; và
-    (2) trong các láng giềng của j (cả k_max cột), điểm thuộc c đầu tiên chính là i.
+    (2) trong NN_j = ``neighbors.indices[j, :k_hat[j]]``, điểm thuộc c đầu tiên chính là i
+    (Algorithm 2, dòng 7). NN_j không có điểm nào thuộc c thì i không phải điểm biên.
 
     Một điểm có thể là biên với nhiều cụm. Xem ``report/notation.md`` mục 3, điểm (10), (11).
 
@@ -187,7 +188,8 @@ def find_border_points(density: DensityResult, labels: np.ndarray) -> np.ndarray
                 continue
             # Chỉ xét điểm gần nhất của mỗi cụm khác, kể cả khi kiểm tra ngược thất bại.
             seen.add(other)
-            back = rows[j][labels[rows[j]] == own]
+            nn_j = rows[j, : density.k_hat[j]]
+            back = nn_j[labels[nn_j] == own]
             if len(back) and back[0] == i:
                 found.append((i, other))
 
