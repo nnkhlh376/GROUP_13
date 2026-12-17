@@ -51,6 +51,15 @@ Mã nguồn của tác giả ([DADApy](https://github.com/sissa-data-science/DAD
 
 Project W&B của nhóm: https://forge.coreweave.com/wandb/nklinh2410-i-h-c-qu-c-gia-tp-hcm/GROUP_13 (public). Mỗi thực nghiệm là một group; mỗi run ứng với một (phương pháp, bộ dữ liệu), mỗi giá trị tham số là một step.
 
+**Run chính thức.** Các group W&B còn giữ run cũ. Số liệu trong báo cáo lấy từ các file trong `results/`; các run khớp với chúng là:
+
+| Group | Run chính thức | Run cũ, bỏ qua |
+| --- | --- | --- |
+| EXP01, EXP02, EXP04 | Tạo ngày 17/12/2026 (chạy lại sau khi sửa Heuristic 2 ở #49) | Tạo ngày 15/12/2026, trước khi sửa |
+| EXP03 | 25 run tạo từ 21:34 ngày 17/12/2026 (giờ Việt Nam), ứng với `run_id` `20261217T143410574183Z-8afdc9b-core` trong `results/exp03/core/sweep.csv` | 18 run tạo từ 21:05 đến 21:11 cùng ngày, của lượt chạy đầu bị dừng giữa chừng |
+
+Bảng so sánh quy tắc điểm biên ở mục 04c của báo cáo được tạo bằng `python scripts/border_rule_check.py` (ghi `results/border_rule.csv`, không ghi W&B).
+
 ## Dữ liệu
 
 5 bộ dữ liệu tổng hợp lấy từ DADApy, thư mục `examples/datasets`, cố định ở commit `947c05da90dfcffa8e642bf9ce4a238286ef2edc`. Notebook tự tải dữ liệu khi chạy. Nhãn `-1` là điểm nhiễu.
