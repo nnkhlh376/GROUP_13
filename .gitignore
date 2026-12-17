@@ -15,3 +15,14 @@ __marimo__/
 /De_bai_Clustering_HCMUS.md
 /Kế hoạch đồ án DPA – Phân cụm.md
 /Kế-hoạch-đồ-án-DPA-Phân-cụm.md
+
+# LaTeX (report/): chỉ commit .tex, .bib, hình; Report.pdf ở gốc repo commit khi nộp
+report/*.aux
+report/*.bbl
+report/*.blg
+report/*.log
+report/*.out
+report/*.fls
+report/*.fdb_latexmk
+report/*.synctex.gz
+report/main.pdf
