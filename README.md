@@ -31,6 +31,8 @@ Mã nguồn của tác giả ([DADApy](https://github.com/sissa-data-science/DAD
 │   ├── metrics.py             # C: độ đo
 │   └── baselines/             # C: DPC, BayesianGMM, Spectral, HDBSCAN
 ├── notebooks/                 # Jupyter .ipynb, mỗi thực nghiệm một notebook (mở thẳng trên Colab)
+├── scripts/                   # chạy và dựng bảng, hình cho EXP03
+├── docs/                      # hướng dẫn chạy EXP03
 ├── tests/
 ├── data/                      # dữ liệu tải về (không commit)
 ├── results/
@@ -89,6 +91,8 @@ Notebook viết thẳng bằng Jupyter (`.ipynb`) và đăng trên Google Colab.
 Link Colab có dạng `https://colab.research.google.com/github/nnkhlh376/GROUP_13/blob/main/notebooks/<tên>.ipynb` (repo phải public). Commit notebook **kèm output** để mở link là thấy kết quả ngay.
 
 Ô đầu tiên của mọi notebook dùng chung đoạn sau: trên Colab thì clone repo và cài thư viện, trên máy thì thêm thư mục gốc repo vào `sys.path`. Dữ liệu tự tải khi chạy.
+
+EXP03 dùng quy trình này và kiểm tra thêm commit khi chạy thử trên Colab. Xem [hướng dẫn chạy EXP03](docs/EXP03.md) để chạy smoke, xác minh kết quả và chuẩn bị bản nộp.
 
 ```python
 import os, sys

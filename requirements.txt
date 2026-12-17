@@ -6,3 +6,4 @@ matplotlib>=3.7
 jupyter>=1.0      # viết notebook; CI chạy bằng nbconvert
 wandb>=0.16
 pytest>=7.0
+psutil>=5.9       # EXP03 available RAM and process RSS
