@@ -1,0 +1,525 @@
+{
+  "schema_version": 1,
+  "run_id": "20261217T175336602490Z-b7792e9-e1",
+  "run_kind": "e1",
+  "status": "complete",
+  "started_at": "2026-12-17T17:53:36.604491+00:00",
+  "ended_at": "2026-12-17T17:59:54.847137+00:00",
+  "source": {
+    "commit": "b7792e9d343fc74cd9061bfaaf620f4021afa58b",
+    "branch": "feat/19-exp03-e1",
+    "status": "",
+    "files": {
+      "src/data.py": "bd566fd694a670c7501089d6c3ea93edcef4dd4b615eae69c8d2baa973366d69",
+      "src/density.py": "d06a92e0b6497e9132daa717e94320ef453b335bd544395a1d4af1d2f301bb2a",
+      "src/intrinsic_dimension.py": "8df01fbedeb0d5144b1f9c64217f9b8e7ced3111b3822a5105529a98f343cd3b",
+      "src/clustering.py": "59bd3b1011311c3a8eba6a785cafe3c17d0368ccac431980ca26b0348c613be5",
+      "src/model.py": "181cf5eb11b07571f0199fd7e559a73a6621434b03631f80e0235270fbe3fc9a",
+      "src/metrics.py": "8ed944113225b7a6de053c237a4c0d6f9f57cdd02174fd6f6166f1ba28019435",
+      "requirements.txt": "437c2758e7d110f14819b1baf36a1c08fd225d994aa3922768c467af6a803ff6",
+      "scripts/exp03.py": "58b7b60b8bd2e6cff3a250eb71e6a70de5b811c942a9a2f3bf746ffb882f2f12",
+      "scripts/exp03_report.py": "a1dbe20b3eb7e1741b00e8c231fd5fd19da0b27a5bc9cf5ebe95923f316f9d9d"
+    },
+    "raw_file_sha256": {
+      "src/data.py": "f4427305ee68939200c73216b398aa5ac5ab26feff0b9388e9166a6b4aa4aad5",
+      "src/density.py": "3954616d1c48fda88f289a6e36a7e1ee7c0e689f1640993a2a35c39473018fba",
+      "src/intrinsic_dimension.py": "256fb6139eb482b3eb69d901fdc630c18b2179d2a6739b9c35acacf4c0360dde",
+      "src/clustering.py": "03f936067b49dc29ea3138eef6b32ea798c694ce70999677d37fa99c8c5847dd",
+      "src/model.py": "5a914b612241fb47bbc9e3bbb7d1153ca280c813c1b36e635b264d9e86f4910b",
+      "src/metrics.py": "393a4b15bb41701e2341d5bd4d684d6d1d557136670fd8f39ae8c9bf42ce99f7",
+      "requirements.txt": "9213803460b19e94ee56c390a6b421a281a9a85bb456857e1ddc7b8e719db7f2",
+      "scripts/exp03.py": "9ca6275f075dd85fcaf9ac36a6b6880535f4290c9db0330b4503ac14cffafda0",
+      "scripts/exp03_report.py": "8cee9d7b0b92f20d6ef3ae0802f0aa983c4bf345599b7c25a9b84e2b4eb7bf41"
+    },
+    "source_hash_note": "Cache identity normalizes source CRLF to LF; raw file hashes are recorded separately.",
+    "notebook_code_sha256": "8f63677616cce8c4d9007634870b9090fc88d0d2b946046acf4c13941241ef12",
+    "pr44_head": "28a6d16c020835ab8440612dd6061f98dbd3837d",
+    "pr44_merge": "41398d7437224ceefe72a711c71f5a1704509c25",
+    "pr40_merge": "2d4b6f925fc94a9dcdc734444ceb76dca1da5c34"
+  },
+  "environment": {
+    "python": "3.11.9",
+    "os": "Windows-10-10.0.26300-SP0",
+    "cpu": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+    "logical_cpus": 32,
+    "ram_total_bytes": 16293605376,
+    "ram_available_start_bytes": 5493227520,
+    "libraries": {
+      "numpy": "2.4.6",
+      "scipy": "1.17.1",
+      "scikit-learn": "1.9.1",
+      "matplotlib": "3.11.2",
+      "wandb": "0.31.3",
+      "psutil": "7.2.2"
+    },
+    "rss_note": "Peak RSS is the process-wide high-water mark in MiB. Before/after and maximum sampled RSS are process readings taken during the configuration."
+  },
+  "config": {
+    "datasets": [
+      "CLUS8",
+      "SPIR2",
+      "AGGR",
+      "SPIR3",
+      "HORSE"
+    ],
+    "configurations": [
+      "pak_adaptive_knn",
+      "pak_logrho_eps_knn"
+    ],
+    "Z_grid": [
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      1.0,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5,
+      1.6,
+      1.7,
+      1.8,
+      1.9,
+      2.0,
+      2.1,
+      2.2,
+      2.3,
+      2.4,
+      2.5,
+      2.6,
+      2.7,
+      2.8,
+      2.9,
+      3.0,
+      3.1,
+      3.2,
+      3.3,
+      3.4,
+      3.5,
+      3.6,
+      3.7,
+      3.8,
+      3.9,
+      4.0
+    ],
+    "k_max": 1000,
+    "D_thr": 23.928,
+    "metric": "euclidean",
+    "seed": 0,
+    "expected_rows": 360,
+    "fixed_k": {}
+  },
+  "dataset_files": {
+    "CLUS8": {
+      "upstream_commit": "947c05da90dfcffa8e642bf9ce4a238286ef2edc",
+      "base_url": "https://raw.githubusercontent.com/sissa-data-science/DADApy/947c05da90dfcffa8e642bf9ce4a238286ef2edc/examples/datasets",
+      "files": {
+        "Fig1.dat": "e5bf7448a1ca31a03838b99fe5171ab36c996bf3289ba3aab3d2d5dbb33f38bb",
+        "gt_F1.txt": "aa961a242624e60bd13fb83a34abd978c51a803f45e678b9767c97faafb67e02"
+      }
+    },
+    "SPIR2": {
+      "upstream_commit": "947c05da90dfcffa8e642bf9ce4a238286ef2edc",
+      "base_url": "https://raw.githubusercontent.com/sissa-data-science/DADApy/947c05da90dfcffa8e642bf9ce4a238286ef2edc/examples/datasets",
+      "files": {
+        "Fig2.dat": "6468935be3e8831f6a070513ad9bbea6b44475007dd5cb1c5c0bfac72ffdadc4",
+        "gt_F2.txt": "a34fbd9845aa79c542e87d97107d607a283ea6c34f7b32816869cf11758e41dc"
+      }
+    },
+    "AGGR": {
+      "upstream_commit": "947c05da90dfcffa8e642bf9ce4a238286ef2edc",
+      "base_url": "https://raw.githubusercontent.com/sissa-data-science/DADApy/947c05da90dfcffa8e642bf9ce4a238286ef2edc/examples/datasets",
+      "files": {
+        "FigS2.dat": "b22ac3955a6d6d756384c7a958ffd401bd405887ac23483ef343f62406e3bf1d",
+        "gt_FS2.txt": "6413c7e37a3832ccc3a0733efc765aca36a499b57aa50a00dffb2cc5c4d7c821"
+      }
+    },
+    "SPIR3": {
+      "upstream_commit": "947c05da90dfcffa8e642bf9ce4a238286ef2edc",
+      "base_url": "https://raw.githubusercontent.com/sissa-data-science/DADApy/947c05da90dfcffa8e642bf9ce4a238286ef2edc/examples/datasets",
+      "files": {
+        "FigS3.dat": "2e092b7053469ceadde3d9d03b18de7c7522ffeb69494f4b80fd764ba6dbeb02",
+        "gt_FS3.txt": "0f8284b447505ce85e73e50e9f63a5c657425a364e477e3c9ff2b241324cf1bd"
+      }
+    },
+    "HORSE": {
+      "upstream_commit": "947c05da90dfcffa8e642bf9ce4a238286ef2edc",
+      "base_url": "https://raw.githubusercontent.com/sissa-data-science/DADApy/947c05da90dfcffa8e642bf9ce4a238286ef2edc/examples/datasets",
+      "files": {
+        "FigS4.dat": "3b11158409315541feb99f8412afef8ad7a767c34488d9aa0bb4c4c9422625b6",
+        "gt_FS4.txt": "100a9fc689ed402c53413e6b60b8c3be0b8f2695367127852aa2e829b32869b8"
+      }
+    }
+  },
+  "dataset_identities": {
+    "CLUS8": {
+      "X_sha256": "680ac67b128c4ed885f37ad655f21b343744ee98018292c65411de693ea280c3",
+      "y_sha256": "fcbf0216b90bd6b6c39f56e0178f561f88dbd45202f9c9bb9e3b57a5f70c6155",
+      "graph_indices_sha256": "39553129bc5944c0076e82018b2a21f2ef48f9d6e7d975b78cebac964a5adc5a",
+      "graph_distances_sha256": "3a909eda5f9768b44815a0ff85b7974074eb4553ab0d015ac65ac9eeeb9f0b5c",
+      "d_hex": "0x1.01a31bc6be72fp+1"
+    },
+    "SPIR2": {
+      "X_sha256": "80a229e6b229a1fb8e13d1962ca7993216e6890357ae8248b9207872fb4525b0",
+      "y_sha256": "a6058cbf7c427b2161fd85785c2fb1a52d456e65a35e34a44d1a8d01d9726c75",
+      "graph_indices_sha256": "0eb8d9447be19043c4d3452dd774ba47a5ab5929ba0dcbbc4d085e125fa1f7fb",
+      "graph_distances_sha256": "2ebf599575706673419edd19422d58b96aff9647128c10c1f2863b91da4db804",
+      "d_hex": "0x1.031b8cdce1f54p+1"
+    },
+    "AGGR": {
+      "X_sha256": "8bcab5361498c87035a93f5ee3edc82e61e82105fa15ef345b770eea0d44040d",
+      "y_sha256": "99a5a3b942eed8b1cd50be037b924c4036ae551cb1540562672e19af014c4ad9",
+      "graph_indices_sha256": "ae63a728cf339eca5645405890ae349a46fe2aca5ae70ee383e084bbfc95b5bd",
+      "graph_distances_sha256": "4bb482b5220aa47b0559014c075e9bbce4f0071f0b15c7e968a2403fc42390e6",
+      "d_hex": "0x1.fe71e96c57667p+0"
+    },
+    "SPIR3": {
+      "X_sha256": "17d9bcb01e074416d4a14ec0bc8a7727b2efd60b72028133b193eef204cad6b2",
+      "y_sha256": "37d8c722e710ffc89cec36f2c8c748f5912570c07653cf0aa8a73c5a0a4ecc5c",
+      "graph_indices_sha256": "1cda56475d4f39869a99c66f11d2d344b2e936837b20568df329a96488b59a8b",
+      "graph_distances_sha256": "40d332e202b6aa2b6edd619b5637452a10288e71e1b0a26ba56b8cd3b1d0d0da",
+      "d_hex": "0x1.03801e3eb12a0p+1"
+    },
+    "HORSE": {
+      "X_sha256": "e062aaadf0af372bff57faaf537aa1d9b57d269c5d682a23d12b398d702ef32b",
+      "y_sha256": "30c5fd9269035195dfc3cda82af4394d37fbf3e9e2d023c7d6e8f4c46181daaa",
+      "graph_indices_sha256": "f3ef7b6ac153e73e1161c3cededfcfe329ff78834eef35124a2d029c8d321ef0",
+      "graph_distances_sha256": "6ea4bfc89aa0299d6729012c2e80ddc313719fb0eda564754b1feef32bf1d8ea",
+      "d_hex": "0x1.004853fe60ad7p+1"
+    }
+  },
+  "cache_key": "2eb7c5c5e1be3f20b4cb2c47f354a3348cb954ced6703675a2050f45fe57a48b",
+  "required_checks": [
+    "C1",
+    "C10",
+    "C11",
+    "C12",
+    "C2",
+    "C3",
+    "C4",
+    "C6",
+    "C8",
+    "C9"
+  ],
+  "applicable_checks": [
+    "C1",
+    "C10",
+    "C11",
+    "C12",
+    "C2",
+    "C3",
+    "C4",
+    "C6",
+    "C8",
+    "C9"
+  ],
+  "checks": {
+    "C1": {
+      "status": "PASS",
+      "reason": "SPIR2 reproduced the team-confirmed preflight",
+      "confirmation_url": "https://github.com/nnkhlh376/GROUP_13/issues/16#issuecomment-7805397104",
+      "confirmation": {
+        "confirmation_url": "https://github.com/nnkhlh376/GROUP_13/issues/16#issuecomment-7805397104",
+        "preflight_run_id": "20261217T134323590688Z-8afdc9b-smoke",
+        "source_commit": "8afdc9b570d9a9fdda724fddc3705173d25e0e75",
+        "confirmed_by": "nnkhlh376"
+      },
+      "preflight": {
+        "Z": 2.9,
+        "n_clusters": 2,
+        "NMI_dpa": 0.9659208682132547,
+        "NMI_halo": 0.7194462934050727,
+        "Zbest": [
+          2.9,
+          3.0,
+          3.1,
+          3.2,
+          3.3,
+          3.4,
+          3.5,
+          3.6,
+          3.7
+        ],
+        "two_cluster_Z": [
+          2.9,
+          3.0,
+          3.1,
+          3.2,
+          3.3,
+          3.4,
+          3.5,
+          3.6,
+          3.7
+        ],
+        "cluster_counts": {
+          "0.5": 99,
+          "0.6": 84,
+          "0.7": 78,
+          "0.8": 68,
+          "0.9": 62,
+          "1.0": 56,
+          "1.1": 45,
+          "1.2": 38,
+          "1.3": 31,
+          "1.4": 28,
+          "1.5": 26,
+          "1.6": 22,
+          "1.7": 19,
+          "1.8": 15,
+          "1.9": 9,
+          "2.0": 6,
+          "2.1": 6,
+          "2.2": 6,
+          "2.3": 5,
+          "2.4": 5,
+          "2.5": 5,
+          "2.6": 4,
+          "2.7": 4,
+          "2.8": 3,
+          "2.9": 2,
+          "3.0": 2,
+          "3.1": 2,
+          "3.2": 2,
+          "3.3": 2,
+          "3.4": 2,
+          "3.5": 2,
+          "3.6": 2,
+          "3.7": 2,
+          "3.8": 1,
+          "3.9": 1,
+          "4.0": 1
+        },
+        "paper": {
+          "NMI_dpa": 0.966,
+          "NMI_halo": 0.929
+        },
+        "deviations_pct": {
+          "NMI_dpa": -0.008191696350438362,
+          "NMI_halo": -22.55691136651532
+        }
+      }
+    },
+    "C2": {
+      "status": "PASS",
+      "reason": "Complete matrix of 360 unique rows"
+    },
+    "C3": {
+      "status": "PASS",
+      "reason": "Metrics, cluster counts and halo-label consistency passed"
+    },
+    "C4": {
+      "status": "PASS",
+      "reason": "X, y, neighbour distances and indices, and intrinsic dimension match"
+    },
+    "C5": {
+      "status": "SKIPPED",
+      "reason": "Outside e1 protocol"
+    },
+    "C6": {
+      "status": "PASS",
+      "reason": "PAk density, adaptive-neighbour bounds and uncertainty match"
+    },
+    "C8": {
+      "status": "PASS",
+      "reason": "Verified S0 and S1 independently reproduced both label arrays",
+      "smoke_run_ids": [
+        "20261217T134236011166Z-8afdc9b-ci",
+        "20261217T134323590688Z-8afdc9b-smoke"
+      ]
+    },
+    "C9": {
+      "status": "PASS",
+      "reason": "All datasets matched PAk DPA labels before and after E1"
+    },
+    "C10": {
+      "status": "PASS",
+      "reason": "All graph, fit and sweep allocation estimates fit available RAM"
+    },
+    "C11": {
+      "status": "PASS",
+      "reason": "Density and centre counts match probe and fit"
+    },
+    "C12": {
+      "status": "PASS",
+      "reason": "Complete bundle verified against its original run kind"
+    }
+  },
+  "outputs": {
+    "03_ablation_study_e1_executed.ipynb": {
+      "sha256": "e7d7943e86ae3cb3cd2ade8934e757e7e2c03ed96fc35350b8a630d1bcc82e42",
+      "bytes": 1744561
+    },
+    "checks.json": {
+      "sha256": "8babd8e28d6337823b270fa8f483edadae246fcc4aff4f937062e1f936e6b8c1",
+      "bytes": 2999
+    },
+    "diagnostics.csv": {
+      "sha256": "001c0793f056800b91dee3e53f9f84dacb739f6991cb0125af6f1c65ecd4b72b",
+      "bytes": 9289,
+      "rows": 10
+    },
+    "distributions.npz": {
+      "sha256": "8c85496cfa7ea56ccb5184287172fd1fe4eea75bb5855382c30eca37e8039265",
+      "bytes": 2708599
+    },
+    "figures/F1_metrics.png": {
+      "sha256": "0b1626ff8ad06172ab4643efdb878d91c0085cc4928f4c253668fb754aa9c95c",
+      "bytes": 301884
+    },
+    "figures/F2_cluster_counts.png": {
+      "sha256": "44ee20e34299186b17efc48497d16427a041a79366861b9c9dcb4534f8e41643",
+      "bytes": 163790
+    },
+    "figures/F3_threshold.png": {
+      "sha256": "ba886674869c38c2dff33af839cf6c762d33c54494d85c220b4f1b7563f5fc93",
+      "bytes": 141951
+    },
+    "figures/F4_density.png": {
+      "sha256": "2765f736198f399b336e96b2594dc3027025000393866ef22e5858b3cca639b9",
+      "bytes": 300921
+    },
+    "figures/F5_zcrit.png": {
+      "sha256": "7b3e7e632358da4de0070c9df3e7bd60cff9bb72d907019015f8df7712b57d2b",
+      "bytes": 126674
+    },
+    "figures/F6_cost.png": {
+      "sha256": "de9a9346d927c6e0be412a634c632945e116eacf6d95cf2afa4be23938fca3fb",
+      "bytes": 203779
+    },
+    "summary.md": {
+      "sha256": "a146ad0ee3d562230cae5a5d2523b2a0f41f8009b994fc67602553d4aa1f3e9c",
+      "bytes": 2221
+    },
+    "sweep.csv": {
+      "sha256": "dc742b49375272e18f196f8d0145fcae72c9cfebb86f8708e42e062db2fbd4c0",
+      "bytes": 134366,
+      "rows": 360
+    }
+  },
+  "wandb_runs": [
+    {
+      "dataset": "CLUS8",
+      "config": "pak_adaptive_knn",
+      "mode": "online",
+      "id": "sqyktay5",
+      "url": "https://forge.coreweave.com/wandb/nklinh2410-i-h-c-qu-c-gia-tp-hcm/GROUP_13/runs/sqyktay5"
+    },
+    {
+      "dataset": "CLUS8",
+      "config": "pak_logrho_eps_knn",
+      "mode": "online",
+      "id": "3x23rrg4",
+      "url": "https://forge.coreweave.com/wandb/nklinh2410-i-h-c-qu-c-gia-tp-hcm/GROUP_13/runs/3x23rrg4"
+    },
+    {
+      "dataset": "SPIR2",
+      "config": "pak_adaptive_knn",
+      "mode": "online",
+      "id": "idg8hdgc",
+      "url": "https://forge.coreweave.com/wandb/nklinh2410-i-h-c-qu-c-gia-tp-hcm/GROUP_13/runs/idg8hdgc"
+    },
+    {
+      "dataset": "SPIR2",
+      "config": "pak_logrho_eps_knn",
+      "mode": "online",
+      "id": "xcqedrgw",
+      "url": "https://forge.coreweave.com/wandb/nklinh2410-i-h-c-qu-c-gia-tp-hcm/GROUP_13/runs/xcqedrgw"
+    },
+    {
+      "dataset": "AGGR",
+      "config": "pak_adaptive_knn",
+      "mode": "online",
+      "id": "gk4yq0nk",
+      "url": "https://forge.coreweave.com/wandb/nklinh2410-i-h-c-qu-c-gia-tp-hcm/GROUP_13/runs/gk4yq0nk"
+    },
+    {
+      "dataset": "AGGR",
+      "config": "pak_logrho_eps_knn",
+      "mode": "online",
+      "id": "kevo6a8w",
+      "url": "https://forge.coreweave.com/wandb/nklinh2410-i-h-c-qu-c-gia-tp-hcm/GROUP_13/runs/kevo6a8w"
+    },
+    {
+      "dataset": "SPIR3",
+      "config": "pak_adaptive_knn",
+      "mode": "online",
+      "id": "2cwchq9m",
+      "url": "https://forge.coreweave.com/wandb/nklinh2410-i-h-c-qu-c-gia-tp-hcm/GROUP_13/runs/2cwchq9m"
+    },
+    {
+      "dataset": "SPIR3",
+      "config": "pak_logrho_eps_knn",
+      "mode": "online",
+      "id": "44snuzu5",
+      "url": "https://forge.coreweave.com/wandb/nklinh2410-i-h-c-qu-c-gia-tp-hcm/GROUP_13/runs/44snuzu5"
+    },
+    {
+      "dataset": "HORSE",
+      "config": "pak_adaptive_knn",
+      "mode": "online",
+      "id": "yrm8dvmw",
+      "url": "https://forge.coreweave.com/wandb/nklinh2410-i-h-c-qu-c-gia-tp-hcm/GROUP_13/runs/yrm8dvmw"
+    },
+    {
+      "dataset": "HORSE",
+      "config": "pak_logrho_eps_knn",
+      "mode": "online",
+      "id": "zxa4vxk1",
+      "url": "https://forge.coreweave.com/wandb/nklinh2410-i-h-c-qu-c-gia-tp-hcm/GROUP_13/runs/zxa4vxk1"
+    }
+  ],
+  "parent_core": {
+    "run_id": "20261217T143410574183Z-8afdc9b-core",
+    "cache_key": "db226769cd570dcb53f435f4987d95f3401a0910791b1cfbc337039bb62faa0c",
+    "outputs": {
+      "checks.json": {
+        "sha256": "4a52bb37187c33ef82c63795e102d0d03f3caf00bf7b486de28ad5f0c5b36b22",
+        "bytes": 2998
+      },
+      "diagnostics.csv": {
+        "sha256": "519bd6b71df7fe09be2090396bfbcd51de7c1d08e4a938154a58d2cea062120b",
+        "bytes": 21757,
+        "rows": 25
+      },
+      "distributions.npz": {
+        "sha256": "8d76aeb9726d2b65efa1c211d1f8997a5835e286e7d182d2a03755467df5e8f4",
+        "bytes": 5507240
+      },
+      "figures/F1_metrics.png": {
+        "sha256": "12b9998c6478145b1572e56a55bbe158e98de4fc7fafa1bb8fc0b75ae5802b9e",
+        "bytes": 577435
+      },
+      "figures/F2_cluster_counts.png": {
+        "sha256": "1aebe851f7ae7bc462e9df3e0db27428c5908481749f91eec1aefce427f21b02",
+        "bytes": 215035
+      },
+      "figures/F3_threshold.png": {
+        "sha256": "1233a8707772071223b43671987c4ff77f3966605f1bcad0962505f2a3834356",
+        "bytes": 209103
+      },
+      "figures/F4_density.png": {
+        "sha256": "2d70303d5920047476e44565775cfd3f659f1689f39cbd32a7aff385bff242e1",
+        "bytes": 303000
+      },
+      "figures/F5_zcrit.png": {
+        "sha256": "5fb369266cd855eafcd60b2b8f908cd7315e38c1409594605ecf7c1a3ace09a6",
+        "bytes": 194720
+      },
+      "figures/F6_cost.png": {
+        "sha256": "053144d4c3650ec55facc46bfe349d44742876789e35006c24972bc9a03730cc",
+        "bytes": 170792
+      },
+      "summary.md": {
+        "sha256": "1de2ba4a93e4438812b9e08bc43b465f3e23a192b6191f26d7267f053226c449",
+        "bytes": 12110
+      },
+      "sweep.csv": {
+        "sha256": "49718245801e32863c0b7da3e1a82a138623cc99b8537fb30fbea9cb453739c6",
+        "bytes": 325643,
+        "rows": 900
+      }
+    }
+  }
+}
