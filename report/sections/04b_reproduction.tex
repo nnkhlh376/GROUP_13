@@ -5,7 +5,7 @@
 %   [x] Bảng bài và nhóm, độ lệch tương đối từng chỉ số (Bảng 1).
 %   Số đã cập nhật sau khi sửa Heuristic 2 (#49, #50).
 %   [x] Hình 6: NMI theo tham số, 5 bộ x 5 phương pháp.
-%   [ ] Hình 1C-1E trên CLUS8 (notebook 05).
+%   [x] Hình 1C-1E trên CLUS8 (notebook 05).
 %   [ ] Mọi số liệu lấy từ bản chạy PAk, KHÔNG dùng kết quả kNN tạm thời.
 \subsection{Tái hiện kết quả}\label{sec:reproduction}
 
@@ -87,6 +87,12 @@ Tóm lại, xu hướng chính của Hình~6 được tái hiện: DPA là phư�
 
 \subsubsection{Hình 1: topography của CLUS8}
 % Trang (B)
-\TODO{Nhận xét \cref{fig:fig1}: điểm biên, yên ngựa, dendrogram.}
+% Số lấy từ notebook 05 (PAk, k_max = 1000, Z = 1,5) với Heuristic 2 đã sửa (k̂_j);
+% bản trước khi sửa: 783 điểm biên, 65 yên ngựa, dendrogram giống hệt.
+\Cref{fig:fig1} lặp lại Hình~1C--1E của bài trên CLUS8 với $Z=1{,}5$. Heuristic~1 cho $26$ cụm sơ bộ, Heuristic~2 tìm được $776$ điểm biên và $60$ yên ngựa (\cref{fig:fig1}, trái). Điểm biên tạo thành những đường mảnh dọc ranh giới giữa các cụm tiếp xúc. Phần lớn yên ngựa nằm rải rác trong nền nhiễu, giữa các cụm sơ bộ sinh ra do dao động mật độ, và sẽ bị Heuristic~3 gộp. Về định tính, kết quả giống Hình~1C của bài.
+
+Sau khi gộp (\cref{fig:fig1}, giữa), tám cụm thật được tìm lại đủ, kể cả cụm chữ thập và khối lớn mật độ thấp bên trái. Halo chiếm $34\%$ số điểm, gồm gần như toàn bộ nền nhiễu. Khác với bài, ở $Z=1{,}5$ nhóm có thêm một cụm $69$ điểm nhiễu ở góc dưới bên trái: đỉnh của nó cao hơn yên ngựa $0{,}706$, chỉ vừa vượt ngưỡng $Z(\varepsilon_c+\varepsilon_{cc'})=0{,}705$. Từ $Z=1{,}6$ cụm này bị gộp, nên $[Z_{\text{best}}]$ của nhóm bắt đầu từ $1{,}6$ thay vì $1{,}5$ (\cref{tab:table1}).
+
+Dendrogram (\cref{fig:fig1}, phải) cho thấy cấu trúc thứ bậc mà một phân hoạch phẳng không có. Ba khối đặc ở góc dưới bên phải (cụm $0$, $2$, $3$) nối nhau ở các yên ngựa cao ($\log\rho$ từ $4{,}5$ tới $5{,}1$), rồi mới nối với cụm $6$ ở $4{,}1$. Hai khối phía trên (cụm $4$, $5$) nối ở $4{,}9$, rồi nối với cụm chữ thập ở $4{,}2$. Hai nhóm này gặp nhau ở $3{,}1$, cụm $7$ nối vào ở $3{,}0$, và cụm nhiễu thừa ở $0{,}95$. Nhánh càng cao thì đỉnh càng chắc chắn, và bề rộng của nhánh tỉ lệ với số điểm. Cấu trúc này khớp với Hình~1E của bài.
 
 \figslotwide{fig1_clus8_pak.png}{Tái hiện Hình 1C--1E trên CLUS8: điểm biên và yên ngựa, nhãn cuối, dendrogram.}{fig:fig1}
