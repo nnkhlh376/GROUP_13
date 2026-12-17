@@ -21,5 +21,5 @@ Hai thí nghiệm mở rộng làm rõ phạm vi của các kết luận này. A
 \item Chạy lại toàn bộ thực nghiệm với quy tắc điểm biên một ứng viên, để có một bản cài đặt khớp với kết quả của bài, đồng thời đo xem quy tắc này thay đổi kết quả ablation và Digits ra sao.
 \item Tái hiện thí nghiệm MNIST trên một tập con, với khoảng cách Euclid và với một cài đặt khoảng cách tangent, để tách ảnh hưởng của độ đo khoảng cách khỏi ảnh hưởng của DPA.
 \item Kiểm chứng giả thuyết về Spectral Clustering bằng cách chạy kernel RBF trên một tập con đủ nhỏ.
-\item Giảm chi phí của PAk, ví dụ song song hoá kiểm định tỉ số hợp lý theo từng điểm, và tìm một cách chọn $Z$ không cần nhãn, ví dụ dựa trên độ ổn định của số cụm theo $Z$.
+\item Giảm chi phí của PAk, ví dụ song song hoá kiểm định tỉ số hợp lý theo từng điểm, và tìm một cách chọn $Z$ không cần nhãn. Lấy số cụm tồn tại trên đoạn $Z$ dài nhất là chưa đủ, vì cách này cho số cụm sai trên CLUS8, AGGR và Digits (mục Phân tích phê bình). Một hướng có cơ sở hơn là hiệu chuẩn $Z$ bằng mô phỏng nhiễu trắng với đúng $\hat d$ và phân phối $\khat$ của dữ liệu đang xét.
 \end{itemize}
