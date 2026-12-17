@@ -1,21 +1,72 @@
 % Người viết: Long (A). Rubric: Phê bình – 15%.
 % Độ dài: ~1,5 trang.
 % Checklist (đề §3.3):
-%   [ ] >= 3 điểm mạnh, mỗi điểm có căn cứ (số liệu, hình, lập luận).
-%   [ ] >= 2 hạn chế.
-%   [ ] Giả định về dữ liệu và tính thực tế (mật độ gần như không đổi cục bộ, đa tạp, ...).
-%   [ ] >= 2 hướng phát triển.
-%   [ ] Có thể dùng các chỗ chưa rõ trong bài (report/notation.md mục 3).
+%   [x] >= 3 điểm mạnh, mỗi điểm có căn cứ (số liệu, hình, lập luận).
+%   [x] >= 2 hạn chế.
+%   [x] Giả định về dữ liệu và tính thực tế (mật độ gần như không đổi cục bộ, đa tạp, ...).
+%   [x] >= 2 hướng phát triển.
+%   [x] Có thể dùng các chỗ chưa rõ trong bài (report/notation.md mục 3).
+% Số liệu: results/table1_sweep_pak.csv (số cụm theo Z), results/digits_sweep.csv,
+% results/exp03/core/{sweep,diagnostics}.csv; quy tắc một ứng viên: bảng tab:border-rule ở 04c.
 \section{Phân tích phê bình}\label{sec:critique}
 
+Mục này tách ba loại căn cứ. \emph{Kiểm chứng} là điều nhóm đã đo, có số liệu trong báo cáo hoặc trong thư mục \texttt{results/}. \emph{Theo bài} là kết quả bài công bố mà nhóm không chạy lại. \emph{Nhận định} là suy luận của nhóm, chưa có thí nghiệm riêng để xác nhận.
+
 \subsection{Điểm mạnh}
-\TODO{>= 3 điểm mạnh có căn cứ.}
+\begin{enumerate}
+\item \textbf{Không phải chọn số láng giềng.} \emph{Kiểm chứng:} trên riêng CLUS8, $\khat_i$ trải từ $9$ tới giới hạn $1000$, tức vùng mật độ gần đều có kích thước rất khác nhau giữa các điểm. Trong ablation (\cref{tab:ablation}), kNN với $k=5$ sai số cụm trên cả năm bộ, và $k$ cho $\NMIhalo$ cao nhất là $50$ trên ba bộ nhưng là $10$ trên hai bộ xoắn ốc. PAk đạt $\NMIdpa$ trung bình $0{,}988$ mà không cần chọn $k$. \emph{Nhận định:} lợi ích nằm ở việc bỏ được một tham số phụ thuộc dữ liệu, không nằm ở độ chính xác, vì $k=20$ và $k=50$ cho $\NMIdpa$ tương đương.
+
+\item \textbf{Tự tìm tâm cụm.} \emph{Kiểm chứng:} Heuristic~1 cho $26$--$138$ tâm sơ bộ, và Heuristic~3 gộp về đúng số cụm trên cả năm bộ tại $Z$ tốt nhất (\cref{tab:table1}). DPC, dù được chọn số cụm bằng nhãn thật, chỉ đạt NMI $0{,}623$ và $0{,}237$ trên SPIR2 và SPIR3, so với $0{,}966$ và $0{,}996$ của DPA (\cref{tab:fig6-best}). \emph{Nhận định:} điểm mới đáng giá nhất của bài là đưa sai số $\varepsilon$ vào quyết định giữ hay gộp một đỉnh, thay cho việc nhìn decision graph. Tuy vậy, DPC ở đây còn khác DPA ở cách ước lượng mật độ, nên chênh lệch trên không chỉ do cách chọn tâm.
+
+\item \textbf{Khảo sát tham số gần như miễn phí.} \emph{Kiểm chứng:} $Z$ chỉ tác động lên bước gộp, nên quét $36$ giá trị $Z$ mất dưới $0{,}5$ giây, so với $18{,}6$--$40{,}3$ giây cho một lần khớp mô hình. Khoảng $[Z_{90\%}]$ rộng từ $0{,}8$ tới $2{,}2$ đơn vị. \emph{Nhận định:} người dùng có thể xem cả chuỗi phân hoạch theo $Z$ cùng dendrogram, thay vì tin vào một kết quả duy nhất.
+
+\item \textbf{Đo mật độ theo số chiều nội tại.} \emph{Kiểm chứng:} trên Digits, $\hat d\approx8{,}9$ dù $D=64$, và DPA tìm ra mười cụm ở $Z=1{,}4$ với NMI $0{,}830$ mà không cần giảm chiều (\cref{sec:digits}). Kết quả này vẫn thấp hơn Spectral ($0{,}882$) và Bayesian GMM trên t-SNE ($0{,}905$) khi mọi phương pháp được chọn tham số bằng nhãn.
+\end{enumerate}
 
 \subsection{Hạn chế}
-\TODO{>= 2 hạn chế.}
+\begin{enumerate}
+\item \textbf{$Z$ vẫn phải chọn, và giá trị tốt thay đổi theo dữ liệu.} \emph{Kiểm chứng:} trong lưới $Z$ của nhóm, không giá trị nào cho đúng số cụm trên quá ba trong năm bộ. Khoảng $[Z_{\text{best}}]$ của CLUS8 và SPIR2 rời nhau, ở cả kết quả của nhóm lẫn của bài (\cref{tab:table1}). Ở $Z=3$, giá trị bài dùng khi nhận xét chung cho mọi bộ, DPA chỉ tìm được $5/8$ cụm của CLUS8 và $4/7$ cụm của AGGR. \emph{Theo bài:} $Z$ nên chọn chủ yếu theo $d$, dựa trên mô phỏng nhiễu trắng. Nhưng năm bộ ở đây đều có $d\approx2$ mà khoảng $Z$ tốt vẫn khác nhau. Cũng trong mô phỏng đó, $Z=1{,}5$ loại khoảng $96\%$ đỉnh giả khi $k=10$, $d=2$ nhưng chỉ $79\%$ khi $k=50$, $d=8$. \emph{Nhận định:} $Z$ là một thang so sánh hợp lý nhưng chưa phải mức ý nghĩa đã hiệu chuẩn. Nó cộng thẳng hai sai số thay vì cộng phương sai, và đỉnh lẫn yên ngựa đều là các cực trị được chọn từ dữ liệu. Vì thế, cách gọi ``không giám sát hoàn toàn'' là hơi mạnh.
+
+\item \textbf{Halo kém ổn định và được mô tả chưa nhất quán.} \emph{Kiểm chứng:} lời văn của bài đặt ngưỡng halo ở yên ngựa cao nhất, còn Algorithm~3 ghi thấp nhất; hai cách cho kết quả khác hẳn nhau (\cref{sec:discrepancy}). Chỉ đổi cách chọn điểm biên đã đưa FPR của halo trên SPIR2 từ $0{,}130$ về $0{,}015$ (\cref{tab:border-rule}), trong khi số cụm vẫn đúng. Trên Digits, bộ dữ liệu không có nhiễu, halo chiếm $59\%$ số điểm ở $Z=1{,}4$. \emph{Nhận định:} nguyên nhân chung là cả cụm dùng một ngưỡng do một yên ngựa quyết định. Chỉ cần một yên ngựa cao là nhiều điểm ở phía xa của cụm cũng bị coi là kém tin cậy. Halo nên được đọc là ``điểm thấp hơn chỗ tiếp xúc với cụm khác'', không phải là nhiễu.
+
+\item \textbf{Yếu dần khi số chiều nội tại cao và ít mẫu.} \emph{Kiểm chứng:} với $1\,797$ điểm của Digits, trung vị $\khat$ là $18$ và trung vị $\varepsilon$ là $0{,}49$, so với $136$ và $0{,}17$ trên CLUS8. Các đỉnh thật vì thế bị gộp sớm: ở $Z=3$ chỉ còn $5$ cụm. \emph{Theo bài:} PAk không còn hoạt động tốt khi $d$ vượt khoảng $10$--$20$.
+
+\item \textbf{Chi phí và một tham số ngầm.} \emph{Kiểm chứng:} với cài đặt của nhóm, PAk chậm hơn kNN $7$--$8$ lần. Bài gọi PAk là không tham số nhưng không nêu $k_{\max}$; nếu chọn $k_{\max}=100$ thì $45$--$84\%$ số điểm bị chặn (\cref{sec:setup}). Tỉ số $7$--$8$ lần phụ thuộc vào vòng lặp Python của nhóm, nên không đại diện cho mọi cài đặt.
+
+\item \textbf{Bằng chứng thực nghiệm của bài còn thiếu.} \emph{Nhận định}, từ việc đọc bài: năm bộ tổng hợp, nơi nhãn thật suy ra từ hàm mật độ, đều hai chiều; Bảng~1 của bài không kèm độ dao động giữa các lần lấy mẫu. Bài khẳng định ghép trực tiếp DPC với PAk là không đủ khi sai số không đều, nhưng không kèm số liệu. Ablation của nhóm cũng chưa trả lời được câu hỏi này, vì nó thay đổi $\khat$ và $\varepsilon$ cùng lúc.
+\end{enumerate}
 
 \subsection{Giả định và tính thực tế}
-\TODO{Giả định về dữ liệu.}
+\Cref{tab:assumptions} liệt kê các giả định mà DPA dựa vào. Bài nêu rõ ba giả định: các điểm độc lập, phân phối liên tục và khoảng cách là một metric. Hai giả định còn lại đến từ PAk và TWO-NN. Giả định về mật độ gần như không đổi được xử lý tốt nhất: PAk tự kiểm tra nó tại từng điểm và thu nhỏ vùng láng giềng khi nó sai. Trên năm bộ tổng hợp, kiểm định dừng trước hạng $1000$ ở ít nhất $99{,}2\%$ số điểm, tức vùng đồng đều hiếm khi trải rộng tới $1000$ láng giềng. Phương pháp không tự kiểm tra các giả định còn lại, nên người dùng phải xem xét chúng trước khi áp dụng.
+
+\begin{table}[!t]
+\centering
+\caption{Giả định của DPA và tình huống dễ vi phạm. KC: nhóm đã kiểm chứng; NĐ: nhận định.}\label{tab:assumptions}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{0.27\columnwidth}p{0.61\columnwidth}l@{}}
+\toprule
+Giả định & Khi bị vi phạm & \\
+\midrule
+\raggedright Log mật độ không đổi hoặc tuyến tính theo hạng trong $NN_i$ & $\khat_i$ bị thu nhỏ và $\varepsilon_i$ tăng; trung vị $\khat$ là $94$ trên SPIR3 so với $163$ trên AGGR & KC \\
+\addlinespace[2pt]
+\raggedright Mật độ liên tục, không có điểm trùng & Dữ liệu rời rạc hoặc làm tròn tạo khoảng cách bằng $0$; code của nhóm báo lỗi & KC \\
+\addlinespace[2pt]
+\raggedright Một số chiều $d$ chung cho mọi vùng & Vùng có số chiều khác $\hat d$ bị đo sai thang thể tích, có thể đổi thứ tự các đỉnh & NĐ \\
+\addlinespace[2pt]
+\raggedright Các điểm được lấy mẫu độc lập & Chuỗi thời gian, như quỹ đạo phân tử trong tài liệu bổ sung của bài: số điểm hiệu dụng nhỏ hơn $N$, nên $\varepsilon_i$ bị đánh giá thấp & NĐ \\
+\addlinespace[2pt]
+\raggedright Khoảng cách phản ánh đúng sự giống nhau & Độ đo không phù hợp làm sai cả láng giềng, $\hat d$ và mật độ & NĐ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Nhận định:} DPA hợp nhất với dữ liệu có nhiều điểm, số chiều nội tại không quá khoảng $10$, và khi người dùng cần biết quan hệ giữa các cụm. Với mẫu nhỏ, hoặc khi đã biết số cụm, một phương pháp đơn giản hơn có thể cho kết quả tốt hơn, như Spectral trên Digits.
 
 \subsection{Hướng phát triển}
-\TODO{>= 2 hướng.}
+\begin{enumerate}
+\item \textbf{Chọn $Z$ không cần nhãn.} Cách dễ nghĩ tới nhất là lấy số cụm tồn tại trên đoạn $Z$ dài nhất. \emph{Kiểm chứng:} trên lưới của nhóm, cách này đúng với SPIR2, SPIR3 và HORSE, nhưng cho $5$ cụm trên CLUS8, $4$ cụm trên AGGR và $3$ cụm trên Digits. Một hướng có cơ sở hơn là mở rộng mô phỏng nhiễu trắng của bài: dùng đúng $\hat d$ và phân phối $\khat$ của dữ liệu đang xét thay cho một $k$ cố định, rồi chọn $Z$ theo tỉ lệ đỉnh giả chấp nhận được.
+\item \textbf{Tách vai trò của $\khat$ và $\varepsilon$.} Giữ mật độ PAk nhưng thay $\varepsilon_i$ bằng một hằng số, và ngược lại, trên nhiều lần lấy mẫu. Thí nghiệm này kiểm tra trực tiếp khẳng định của bài về vai trò của sai số.
+\item \textbf{Halo theo mức độ.} Thay nhãn có/không bằng đại lượng $(\log\rho_i-\log\rho_{cc'})/(\varepsilon_i+\varepsilon_{cc'})$, với $c'$ là cụm tiếp xúc gần $i$ nhất. Đại lượng này dùng yên ngựa ở gần điểm đang xét, thay vì một ngưỡng chung cho cả cụm.
+\item \textbf{Giảm chi phí.} Trung vị $\khat$ chỉ là $94$--$163$, nên đồ thị $1000$ láng giềng phần lớn không được dùng tới. Có thể bắt đầu với $k_{\max}$ nhỏ và chỉ tìm thêm láng giềng khi kiểm định chưa bác bỏ, để bỏ luôn tham số ngầm $k_{\max}$.
+\end{enumerate}

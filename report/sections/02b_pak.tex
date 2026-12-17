@@ -1,15 +1,70 @@
 % Người viết: Long (A). Rubric: Phương pháp – 20%.
 % Độ dài: ~1,5 trang.
 % Checklist (đề §3.2):
-%   [ ] Mục đích và lý do của PAk so với kNN k cố định.
-%   [ ] Chọn k_hat bằng kiểm định likelihood ratio: D_k, D_thr = 23,928 (p = 1e-6).
-%   [ ] Log-likelihood (S1) theo (F, a); cách nhóm giải (rút F, Newton có bảo vệ theo a).
-%   [ ] Sai số eps_i từ ma trận Fisher.
-%   [ ] Công thức đánh số, giải thích mọi ký hiệu; dẫn [rodriguez2018pak].
+%   [x] Mục đích và lý do của PAk so với kNN k cố định.
+%   [x] Chọn k_hat bằng kiểm định likelihood ratio: D_k, D_thr = 23,928 (p = 1e-6).
+%   [x] Log-likelihood (S1) theo (F, a); cách nhóm giải (rút F, Newton có bảo vệ theo a).
+%   [x] Sai số eps_i từ ma trận Fisher.
+%   [x] Công thức đánh số, giải thích mọi ký hiệu; dẫn [rodriguez2018pak].
+% Ký hiệu theo bảng ở 02a. Dùng log rho_i thay cho -F_i của bài, vì F đã là hàm phân phối ở 02a.
 \subsection{Ước lượng mật độ PAk}\label{sec:pak}
 
+Mọi bước phân cụm của DPA đều dựa trên mật độ, nên bước này phải trả về cả ước lượng $\log\rho_i$ lẫn độ tin cậy $\varepsilon_i$ của nó. PAk (\emph{Point Adaptive k-nearest neighbor})~\cite{rodriguez2018pak} làm việc đó bằng cách mở rộng ước lượng kNN.
+
+\emph{Điểm xuất phát: kNN.} Gọi $v_{i,l}=V_{i,l}-V_{i,l-1}$ là thể tích vỏ cầu giữa láng giềng thứ $l-1$ và thứ $l$ của $i$, với $V_{i,0}=0$. Như ở \cref{sec:twonn}, nếu mật độ quanh $i$ không đổi thì các $v_{i,l}$ độc lập và cùng phân phối mũ với tham số $\rho_i$. Log-likelihood của $k$ vỏ đầu tiên là
+\begin{equation}
+\mathcal{L}_{i,k}(\rho_i)=\sum_{l=1}^{k}\log\bigl(\rho_i e^{-\rho_i v_{i,l}}\bigr)=k\log\rho_i-\rho_i V_{i,k},
+\label{eq:pak-knn}
+\end{equation}
+và đạt cực đại tại $\rho_i=k/V_{i,k}$, tức ước lượng kNN quen thuộc, với sai số của $\log\rho_i$ xấp xỉ $1/\sqrt{k}$. Ở đây $\rho_i$ là số điểm trên một đơn vị thể tích. Nhóm không chia cho $N$, vì hằng số $\log N$ không ảnh hưởng tới các phép so sánh ở những bước sau.
+
+\emph{Vì sao không dùng một $k$ cố định.} Tăng $k$ làm giảm phương sai, nhưng hình cầu lớn dần và mật độ bên trong không còn đều, nên ước lượng bị chệch. Điểm cân bằng phụ thuộc vào vị trí: trong lòng một cụm rộng có thể dùng hàng trăm láng giềng, còn ở sườn dốc hay trên một nhánh xoắn hẹp thì ít hơn nhiều. Với một $k$ chung, mọi điểm còn nhận cùng một sai số. PAk tìm riêng cho mỗi điểm số láng giềng $\khat_i$ lớn nhất mà dữ liệu chưa bác bỏ giả thuyết mật độ không đổi, rồi hiệu chỉnh phần biến thiên còn lại.
+
 \subsubsection{Chọn số láng giềng $\khat_i$}
-\TODO{Kiểm định likelihood ratio, công thức $D_k$, ngưỡng $D_{thr}$.}
+\emph{Kiểm định.} Xét $k$ tăng dần và gọi $j$ là láng giềng thứ $k$ của $i$. Ta hỏi mật độ quanh $i$ và quanh $j$ có bằng nhau không, dựa trên $k-1$ vỏ cầu đầu tiên của mỗi điểm. Mô hình thứ nhất dùng chung một mật độ cho hai điểm, có cực đại tại $2(k-1)/(V_{i,k-1}+V_{j,k-1})$. Mô hình thứ hai cho mỗi điểm một mật độ riêng, $(k-1)/V_{i,k-1}$ và $(k-1)/V_{j,k-1}$. Thay vào \cref{eq:pak-knn}, hai lần hiệu log-likelihood cực đại của mô hình thứ hai và mô hình thứ nhất là
+\begin{equation}
+D_k=2(k-1)\log\frac{\bigl(V_{i,k-1}+V_{j,k-1}\bigr)^2}{4\,V_{i,k-1}V_{j,k-1}}\;\ge 0 .
+\label{eq:pak-dk}
+\end{equation}
+$D_k=0$ khi hai thể tích bằng nhau và tăng khi chúng chênh lệch. Hai mô hình hơn kém nhau một tham số. Vì vậy, nếu mật độ thật sự bằng nhau và hai tập vỏ cầu độc lập, $D_k$ xấp xỉ phân phối $\chi^2$ một bậc tự do, và ngưỡng $D_{\mathrm{thr}}=23{,}928$ của bài ứng với giá trị $p=10^{-6}$. Thực tế hai hình cầu thường chồng lấn và kiểm định được lặp lại qua nhiều $k$, nên theo nhóm, $10^{-6}$ chỉ là mức danh nghĩa. Số láng giềng được chọn là hạng cuối cùng trước lần bác bỏ đầu tiên:
+\begin{equation}
+\khat_i=\min\bigl\{k\in[4,k_{\max}]: D_k\ge D_{\mathrm{thr}}\bigr\}-1,
+\label{eq:pak-khat}
+\end{equation}
+và $\khat_i=k_{\max}$ nếu không hạng nào bị bác bỏ. Kiểm định bắt đầu từ $k=4$ nên $\khat_i\ge 3$. Độ nhạy của kiểm định tăng theo $k$: từ \cref{eq:pak-dk}, muốn bị bác bỏ ở hạng $k=10$ thì hai thể tích phải chênh nhau khoảng $13$ lần, ở $k=100$ khoảng $2$ lần, còn ở $k=1000$ chỉ khoảng $1{,}24$ lần. Vì vậy, ở $\khat_i$ cỡ một trăm, mật độ trong vùng được chọn vẫn có thể thay đổi đáng kể mà chưa bị phát hiện. Đây là lý do cần bước hiệu chỉnh dưới đây.
+
+\emph{Cài đặt của nhóm.} Trong số chiều cao, $r^d$ dễ tràn số. Đặt $t=d\log(r_{i,k-1}/r_{j,k-1})$, \cref{eq:pak-dk} trở thành
+\begin{equation}
+D_k=4(k-1)\log\cosh(t/2),
+\label{eq:pak-cosh}
+\end{equation}
+chỉ cần tỉ số hai bán kính và không cần $\omega_d$. Nhóm kiểm định đồng thời mọi điểm chưa bị bác bỏ ở từng hạng $k$. Khác với bài: giả mã trong tài liệu bổ sung dừng trước khi xét hạng $k_{\max}$ và khi đó trả về $k_{\max}-2$; nhóm xét cả hạng này và trả về $k_{\max}$. Khác biệt này chỉ chạm tới các điểm bị chặn ở $k_{\max}$, không quá $0{,}8\%$ mỗi bộ tổng hợp (\cref{sec:setup}).
 
 \subsubsection{Cực đại likelihood}
-\TODO{Công thức (S1), cách giải, sai số $\varepsilon_i$.}
+\emph{Mô hình có độ dốc.} Vì $\khat_i$ được đẩy tới sát chỗ giả thuyết bị bác bỏ, mật độ ở rìa vùng láng giềng có thể đã khác mật độ tại $i$. PAk thêm một tham số $a$ để log mật độ thay đổi tuyến tính theo hạng: vỏ thứ $l$ có mật độ $\rho_i e^{al}$. Log-likelihood, công thức (S1) của bài, trở thành
+\begin{equation}
+\mathcal{L}_i(\log\rho_i,a)=\khat_i\log\rho_i+a\,\frac{\khat_i(\khat_i+1)}{2}-\sum_{l=1}^{\khat_i}v_{i,l}\,\rho_i e^{al}.
+\label{eq:pak-s1}
+\end{equation}
+Bài viết theo $F_i=-\log\rho_i$; nhóm viết thẳng theo $\log\rho_i$ để không trùng với hàm phân phối $F(\mu)$ ở \cref{eq:twonn-cdf}. Giá trị $\log\rho_i$ làm cực đại \cref{eq:pak-s1} là mật độ ngoại suy về hạng $l=0$, tức tại chính điểm $i$. Khi $a=0$, ta trở lại kNN với $k=\khat_i$.
+
+\emph{Cách nhóm giải.} Bài giải đồng thời hai ẩn bằng Newton--Raphson có hệ số giảm bước, xuất phát từ nghiệm kNN với $a=0$ và dừng khi gradient dưới $10^{-3}$. Nhóm đưa về một ẩn. Cho đạo hàm theo $\log\rho_i$ bằng $0$, ta có
+\begin{equation}
+\rho_i(a)=\khat_i\Big/\sum_{l=1}^{\khat_i}v_{i,l}\,e^{al}.
+\label{eq:pak-rho}
+\end{equation}
+Thay vào đạo hàm theo $a$, điều kiện cực đại là $\sum_l (l-\bar l)\,v_{i,l}e^{al}=0$, với $\bar l=(\khat_i+1)/2$ là hạng trung tâm. Tách các vỏ nằm trên và dưới $\bar l$ rồi lấy logarit, nhóm giải
+\begin{equation}
+h(a)=\log\sum_{l>\bar l}(l-\bar l)v_{i,l}e^{al}-\log\sum_{l<\bar l}(\bar l-l)v_{i,l}e^{al}=0 .
+\label{eq:pak-h}
+\end{equation}
+Đạo hàm $h'(a)$ là hiệu giữa hạng trung bình có trọng số của nhóm vỏ trên và của nhóm vỏ dưới, nên luôn dương và bị chặn hai phía bởi các hiệu hạng nhỏ nhất và lớn nhất. Do đó $h$ tăng ngặt, nghiệm là duy nhất, và $h(0)$ cùng hai chặn này cho ngay một khoảng chứa nghiệm. Nhóm chạy Newton trên $h$; bước nào ra khỏi khoảng thì thay bằng chia đôi. Vòng lặp dừng khi $|h|$ dưới $10^{-13}$ cộng sai số làm tròn, sau đó $\log\rho_i$ tính từ \cref{eq:pak-rho}. Các tổng được tính trong không gian log. Nghiệm hữu hạn chỉ tồn tại khi cả hai phía của $\bar l$ có vỏ khác rỗng. Nếu dữ liệu có điểm trùng tọa độ hoặc thiếu nghiệm hữu hạn, hàm \texttt{pak\_density} (tệp \texttt{src/density.py}) báo lỗi thay vì trả về một giá trị tùy ý; bài không bàn trường hợp này.
+
+\emph{Sai số.} Dưới mô hình ở \cref{eq:pak-s1}, $\mathbb{E}[v_{i,l}]=1/(\rho_i e^{al})$, nên ma trận thông tin Fisher theo $(\log\rho_i,a)$ chỉ phụ thuộc vào $\khat_i$. Phần tử đầu của ma trận nghịch đảo cho phương sai tiệm cận của $\log\rho_i$:
+\begin{equation}
+\varepsilon_i^2=\Biggl[\begin{pmatrix}\khat_i & \sum_l l\\[2pt] \sum_l l & \sum_l l^2\end{pmatrix}^{-1}\Biggr]_{11}\!=\frac{4\khat_i+2}{(\khat_i-1)\,\khat_i},
+\label{eq:pak-eps}
+\end{equation}
+trong đó các tổng chạy từ $l=1$ tới $\khat_i$. Với $\khat_i$ lớn, $\varepsilon_i\approx 2/\sqrt{\khat_i}$, gấp đôi sai số của kNN có cùng số láng giềng: đây là giá phải trả cho tham số $a$. Chẳng hạn, trung vị $\khat=136$ trên CLUS8 cho $\varepsilon\approx0{,}17$, còn lớn hơn mức $0{,}14$ của kNN với $k=50$. \Cref{eq:pak-eps} coi $\khat_i$ là cho trước nên không tính phần bất định do việc chọn $\khat_i$ từ dữ liệu.
+
+\emph{Kiểm chứng.} Trên toàn bộ SPIR2, $\khat_i$ và $\varepsilon_i$ của nhóm trùng với DADApy; $\log\rho_i$ lệch không quá $2{,}0\times10^{-4}$, do điều kiện dừng khác nhau (\cref{sec:discrepancy}). Bộ giải của nhóm cần nhiều nhất năm vòng lặp cho mỗi điểm.
