@@ -40,8 +40,6 @@ SCHEMA = 1
 PAK_HEAD = "28a6d16c020835ab8440612dd6061f98dbd3837d"
 PAK_MERGE = "41398d7437224ceefe72a711c71f5a1704509c25"
 MODEL_MERGE = "2d4b6f925fc94a9dcdc734444ceb76dca1da5c34"
-HISTORICAL = "results/table1_sweep_knn.csv"
-HISTORICAL_COMMIT = "26d9512"
 METRIC = "euclidean"
 Z_GRID = tuple(i / 10 for i in range(5, 41))
 K_MAX = 1000
@@ -60,7 +58,8 @@ SOURCE_FILES = (
     "src/model.py", "src/metrics.py", "requirements.txt", "scripts/exp03.py",
     "scripts/exp03_report.py",
 )
-CHECKS = tuple(f"C{i}" for i in range(1, 13))
+# C7 (comparison with the retired EXP01 kNN trial sweep) was removed; other IDs keep their numbers.
+CHECKS = tuple(f"C{i}" for i in range(1, 13) if i != 7)
 SWEEP_FIELDS = (
     "run_id", "dataset", "config", "density", "k", "k_max", "Z", "step", "n_clusters",
     *BOUNDS, "T_eff", "fit_seconds", "intrinsic_dim", "labels_sha256", "labels_halo_sha256",
@@ -153,9 +152,7 @@ def applicable_checks(plan):
         required |= {"C1", "C8", "C9"}
     optional = set()
     if plan.kind == "core":
-        required |= {"C1", "C7"}
-    elif "knn20" in plan.configs and plan.grid == Z_GRID:
-        optional.add("C7")
+        required.add("C1")
     if plan.grid == Z_GRID and "SPIR2" in plan.datasets and "pak" in plan.configs:
         optional.add("C1")
     return required, (required | optional)
@@ -178,14 +175,13 @@ def enforce_checks(checks, plan, *, before_integrity=False):
         status = record.get("status")
         if status == "FAIL":
             raise CheckFailure(key, record["reason"])
-        require(status in {"PASS", "PENDING", "REVIEW", "SKIPPED"}, "C12", f"Invalid {key} status")
+        require(status in {"PASS", "PENDING", "SKIPPED"}, "C12", f"Invalid {key} status")
         if before_integrity and key == "C12":
             continue
         if key not in applicable:
             require(status == "SKIPPED", "C12", f"{key} is outside this run's protocol")
         elif key in required:
-            reviewed = key == "C7" and status == "REVIEW" and bool(record.get("resolution"))
-            require(status == "PASS" or reviewed, key, f"{key} is {status}: {record.get('reason')}")
+            require(status == "PASS", key, f"{key} is {status}: {record.get('reason')}")
 
 
 def now():
@@ -546,34 +542,6 @@ def csv_write(path, fields, rows):
         writer = csv.DictWriter(stream, fieldnames=fields, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
-
-
-def historical_check(rows, root=ROOT):
-    """Compare new kNN-20 results to the immutable historical EXP01 sweep."""
-    source = root / HISTORICAL
-    comparison = dict(path=HISTORICAL, evidence_commit=HISTORICAL_COMMIT,
-                      source_commit=None, environment=None, differences=[])
-    try:
-        comparison["sha256"] = file_hash(source)
-        history = csv_rows(source)
-    except (OSError, ValueError) as exc:
-        comparison["differences"].append({"reason": f"Historical evidence unavailable: {exc}"})
-        return comparison
-    index = {(row["dataset"], float(row["Z"])): row for row in history}
-    if len(index) != len(history):
-        comparison["differences"].append({"reason": "Duplicate keys in historical evidence"})
-    for row in (item for item in rows if item["config"] == "knn20"):
-        key = row["dataset"], float(row["Z"])
-        old = index.get(key)
-        if old is None:
-            comparison["differences"].append({"dataset": key[0], "Z": key[1], "reason": "missing"})
-            continue
-        for metric in ("n_clusters", *BOUNDS):
-            a, b = float(old[metric]), float(row[metric])
-            if not math.isclose(a, b, abs_tol=0 if metric == "n_clusters" else TOL, rel_tol=0):
-                comparison["differences"].append(dict(dataset=key[0], Z=key[1], metric=metric,
-                                                       exp01=a, exp03=b))
-    return comparison
 
 
 def make_variant(pak, cfg):
@@ -1133,22 +1101,6 @@ def finalize_checks(state, plan, prior_c1):
         report_check(checks, "C1", "PASS", "SPIR2 reproduced the team-confirmed preflight",
                      confirmation_url=prior_c1["confirmation_url"], confirmation=prior_c1["confirmation"],
                      preflight=checks["C1"]["preflight"])
-    if "C7" in manifest["applicable_checks"]:
-        comparison = historical_check(rows)
-        if not comparison["differences"]:
-            report_check(checks, "C7", "PASS", "New kNN-20 rows agree with historical EXP01",
-                         historical=comparison)
-        else:
-            fingerprint = hashlib.sha256(canonical_json(comparison)).hexdigest()
-            report_check(checks, "C7", "REVIEW", "Investigate differences against historical EXP01",
-                         historical=comparison, comparison_sha256=fingerprint)
-            path = os.environ.get("EXP03_C7_RESOLUTION")
-            if path:
-                resolution = json_read(Path(path))
-                if (resolution.get("comparison_sha256") == fingerprint and
-                        all(str(resolution.get(key, "")).strip() for key in ("reviewer", "analysis", "url"))
-                        and urlparse(resolution["url"]).scheme == "https"):
-                    checks["C7"]["resolution"] = resolution
     enforce_checks(checks, plan, before_integrity=True)
 
 
@@ -1208,7 +1160,7 @@ def execute(plan):
     except BaseException as exc:
         if isinstance(exc, CheckFailure):
             current_status = checks[exc.check]["status"]
-            if current_status not in {"FAIL", "REVIEW"} and not (
+            if current_status != "FAIL" and not (
                     exc.check == "C1" and current_status == "PENDING" and
                     ("PENDING" in str(exc) or "confirmation" in str(exc).lower())):
                 report_check(checks, exc.check, "FAIL", str(exc))

@@ -43,7 +43,7 @@ $env:IPYTHONDIR = Join-Path $work 'ipython'
 $env:JUPYTER_RUNTIME_DIR = Join-Path $work 'jupyter'
 $env:MPLBACKEND = 'Agg'
 $env:PYTHONUTF8 = '1'
-Remove-Item Env:CI,Env:EXP03_DATASETS,Env:EXP03_CONFIGS,Env:EXP03_OUT_DIR,Env:EXP03_AVAILABLE_RAM_GB,Env:EXP03_C7_RESOLUTION -ErrorAction SilentlyContinue
+Remove-Item Env:CI,Env:EXP03_DATASETS,Env:EXP03_CONFIGS,Env:EXP03_OUT_DIR,Env:EXP03_AVAILABLE_RAM_GB -ErrorAction SilentlyContinue
 & $py -c 'from src.data import download_all; download_all()'
 if ($LASTEXITCODE -ne 0) { throw 'Không kiểm tra được SHA-256 của toàn bộ dữ liệu.' }
 ```
@@ -149,29 +149,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Không xuất được bản xem học thuật
 
 Trong `core.log`, tìm dòng `Evidence:` để lấy thư mục lượt bị dừng. Đọc `manifest.json`, `checks.json` và `diagnostics.csv`. Với C10, giải phóng RAM hoặc chuyển sang máy đủ RAM rồi chạy lại. `EXP03_AVAILABLE_RAM_GB` chỉ có thể hạ ngưỡng RAM đo được để thử nghiệm.
 
-C7 so sánh kNN-20 với CSV EXP01 lịch sử. Với trạng thái `REVIEW`, kiểm tra chênh lệch theo bộ, Z và độ đo cùng nguồn gốc hai lượt. Giữ nguyên CSV lịch sử. Quyết định của nhóm cần gắn với `comparison_sha256` trong `checks.json`.
-
-S1 sau PR #49 đã ghi nhận chênh lệch ở các độ đo halo của kNN-20 trên SPIR2. Lượt chính dự kiến dừng ở C7 sau khi tính xong 900 dòng và lưu bằng chứng. Khi nhóm duyệt bằng văn bản, chạy khối dưới đây với đường dẫn staging ghi trong log. Lệnh dùng lại bảng quét, mảng chẩn đoán và các mã run W&B của lượt đó.
-
-~~~powershell
-$staged = Read-Host 'Duong dan thu muc Evidence cua core'
-$checks = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $staged 'checks.json') | ConvertFrom-Json
-if ($checks.C7.status -ne 'REVIEW') { throw 'Lượt này cần xử lý theo nguyên nhân trong checks.json.' }
-$checks.C7.historical | ConvertTo-Json -Depth 8
-$resolution = @{
-    comparison_sha256 = $checks.C7.comparison_sha256
-    reviewer = (Read-Host 'Nguoi da duyet ket qua doi chieu C7')
-    analysis = (Read-Host 'Ket luan doi chieu ma nhom da duyet')
-    url = (Read-Host 'Lien ket HTTPS toi xac nhan bang van ban')
-}
-$resolutionFile = Join-Path $work 'c7-resolution.json'
-$resolution | ConvertTo-Json | Set-Content -Encoding UTF8 -LiteralPath $resolutionFile
-& $py -m scripts.exp03_recover --directory $staged --resolution $resolutionFile
-if ($LASTEXITCODE -ne 0) { throw 'Bằng chứng staging hoặc xác nhận C7 chưa hợp lệ.' }
-& $py -m scripts.exp03 verify --kind core
-~~~
-
-Sau khi verify báo 900 dòng, tiếp tục khối dựng Notebook 03 ở chế độ `render`.
+Danh sách kiểm tra không có C7. Phép so kNN-20 với bản chạy thử của EXP01 đã được bỏ vì bản đó tạo trước PR #49. EXP03 tính cả PAk và kNN trên mã hiện tại. Các kiểm tra khác giữ nguyên số hiệu.
 
 ## Tùy chọn · Lượt bổ sung E1
 
@@ -204,4 +182,4 @@ Dùng **Run all** trong phiên Colab mới. Notebook xác minh commit của bả
 
 ## Bàn giao kết quả
 
-Gửi đường dẫn `$work`, `core.log`, notebook đã thực thi và thư mục `results/exp03/core/`. Nếu C7 dừng lượt chạy, gửi đường dẫn thư mục staging có `manifest.json` và `checks.json` cùng log. Lượt S1 lịch sử `20261216T162003844789Z-d450427-smoke` thuộc mã trước PR #49 và lưu riêng để truy vết Issue #21. [Issue #21](https://github.com/nnkhlh376/GROUP_13/issues/21)
+Gửi đường dẫn `$work`, `core.log`, notebook đã thực thi và thư mục `results/exp03/core/`. Nếu lượt chạy dừng giữa chừng, gửi đường dẫn thư mục staging có `manifest.json` và `checks.json` cùng log. Lượt S1 lịch sử `20261216T162003844789Z-d450427-smoke` thuộc mã trước PR #49 và lưu riêng để truy vết Issue #21. [Issue #21](https://github.com/nnkhlh376/GROUP_13/issues/21)

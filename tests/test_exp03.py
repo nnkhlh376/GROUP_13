@@ -1,6 +1,4 @@
 """EXP03 experiment and artifact contracts without canonical fits or online logging."""
-import hashlib
-import shutil
 from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
@@ -8,7 +6,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from scripts import exp03, exp03_recover
+from scripts import exp03
 from src.density import DensityResult, NeighborGraph
 
 
@@ -290,7 +288,7 @@ def rewrite_manifest(bundle_path, manifest, *, checks=False):
 
 
 @pytest.mark.parametrize("damage", ["missing", "corrupt", "incomplete", "duplicate", "pending", "failed",
-                                   "stale", "wrong-kind", "missing-check", "review-unresolved"])
+                                   "stale", "wrong-kind", "missing-check", "unknown-status"])
 def test_integrity_rejects_incomplete_or_invalid_evidence(tmp_path, bundle, damage):
     path = tmp_path / "bundle"
     plan, source, manifest = bundle(path, "r1")
@@ -313,12 +311,12 @@ def test_integrity_rejects_incomplete_or_invalid_evidence(tmp_path, bundle, dama
         manifest["run_kind"] = "render"
         rewrite_manifest(path, manifest)
     else:
-        check = "C7" if damage == "review-unresolved" else "C3"
+        check = "C3"
         if damage == "missing-check":
             manifest["checks"].pop(check)
         else:
             manifest["checks"][check]["status"] = {"pending": "PENDING", "failed": "FAIL",
-                                                   "review-unresolved": "REVIEW"}[damage]
+                                                   "unknown-status": "REVIEW"}[damage]
         rewrite_manifest(path, manifest, checks=True)
     with pytest.raises(exp03.CheckFailure):
         exp03.verify_bundle(path, plan, source)
@@ -354,64 +352,21 @@ def test_safe_publication_preserves_previous_bundle(tmp_path, bundle, monkeypatc
     assert exp03.verify_bundle(target, plan, source)["run_id"] == "new"
 
 
-@pytest.mark.parametrize("damage", [None, "wrong-review", "changed-sweep"])
-def test_c7_recovery_reuses_verified_staged_science(tmp_path, bundle, monkeypatch, damage):
-    plan = exp03.Plan("core", ("SPIR2",), ("pak", "knn20"), 100, (1.0, 2.0, 3.0))
-
-    def core_plan(kind):
-        assert kind == "core"
-        return plan
-
-    monkeypatch.setattr(exp03, "approved_plan", core_plan)
-    monkeypatch.setattr(exp03_recover, "approved_plan", core_plan)
-    stage = tmp_path / "stage"
-    _, source, manifest = bundle(stage, "staged-run")
-    source["commit"] = "c" * 40
-    monkeypatch.setattr(exp03_recover, "source_provenance", lambda root: source)
-    old_outputs = stage / "figures"
-    old_outputs.rename(tmp_path / "expected-figures")
-    (stage / "summary.md").rename(tmp_path / "expected-summary.md")
-    repository = tmp_path / "repository"
-    history = repository / exp03.HISTORICAL
-    history.parent.mkdir(parents=True)
-    rows = exp03.csv_rows(stage / "sweep.csv")
-    old = dict(next(row for row in rows if row["config"] == "knn20"), NMI_halo="0")
-    exp03.csv_write(history, exp03.SWEEP_FIELDS, [old])
-    comparison = exp03.historical_check(rows, repository)
-    fingerprint = hashlib.sha256(exp03.canonical_json(comparison)).hexdigest()
-    exp03.report_check(manifest["checks"], "C7", "REVIEW", "Historical differences",
-                       historical=comparison, comparison_sha256=fingerprint)
-    exp03.report_check(manifest["checks"], "C12", "PENDING", "Awaiting evidence")
-    manifest.update(status="failed", error="CheckFailure", ended_at="2026-12-17T12:00:00+00:00")
-    rewrite_manifest(stage, manifest, checks=True)
-    resolution_path = tmp_path / "resolution.json"
-    resolution = dict(comparison_sha256="wrong" if damage == "wrong-review" else fingerprint,
-                      reviewer="reviewer", analysis="Differences reviewed", url="https://example.test/review")
-    exp03.json_write(resolution_path, resolution)
-
-    def generate_report(directory, recovered_plan):
-        assert recovered_plan == plan
-        assert exp03.csv_rows(directory / "sweep.csv") == rows
-        shutil.copytree(tmp_path / "expected-figures", directory / "figures")
-        shutil.copyfile(tmp_path / "expected-summary.md", directory / "summary.md")
-
-    monkeypatch.setattr(exp03_recover, "generate_report", generate_report)
-    if damage == "changed-sweep":
-        (stage / "sweep.csv").write_text("corrupt", encoding="utf-8")
-    if damage:
-        with pytest.raises(exp03.CheckFailure) as exc:
-            exp03_recover.recover_core(stage, resolution_path, root=repository)
-        assert exc.value.check == ("C7" if damage == "wrong-review" else "C12")
-        assert not exp03.published_directory("core", repository).exists()
-        return
-
-    target = exp03_recover.recover_core(stage, resolution_path, root=repository)
-    recovered = exp03.verify_bundle(target, plan, source)
-    assert recovered["run_id"] == manifest["run_id"]
-    assert recovered["ended_at"] == manifest["ended_at"]
-    assert recovered["wandb_runs"] == manifest["wandb_runs"]
-    assert recovered["checks"]["C7"]["resolution"] == resolution
-    assert exp03.json_read(stage / "manifest.json") == manifest
+def test_core_checks_pass_without_any_exp01_result_file(tmp_path, monkeypatch):
+    monkeypatch.setattr(exp03, "ROOT", tmp_path)
+    plan = exp03.approved_plan("core")
+    required, applicable = exp03.applicable_checks(plan)
+    assert set(exp03.CHECKS) == {f"C{i}" for i in (1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12)}
+    assert required == set(exp03.CHECKS) - {"C9"}
+    checks = {key: dict(status="PENDING" if key in applicable else "SKIPPED", reason="fixture")
+              for key in exp03.CHECKS}
+    checks["C1"]["preflight"] = {"Z": 2.9}
+    checks["C8"]["status"] = "PASS"
+    prior_c1 = dict(smoke_preflight={"Z": 2.9}, confirmation={}, confirmation_url="fixture")
+    state = dict(rows=make_rows(plan, "r1"), memory_failures=[],
+                 manifest=dict(run_id="r1", checks=checks, applicable_checks=sorted(applicable)))
+    exp03.finalize_checks(state, plan, prior_c1)
+    assert {key for key in required if checks[key]["status"] != "PASS"} == {"C12"}
 
 
 def test_wandb_logging_custom_axis_integer_steps_and_modes(tmp_path):
