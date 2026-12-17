@@ -3,7 +3,7 @@
 % Độ dài: ~2 trang.
 % Checklist (đề §4.3):
 %   [x] Bảng bài và nhóm, độ lệch tương đối từng chỉ số (Bảng 1).
-%   Số màu cam (\recheck) sẽ đổi khi sửa Heuristic 2: cập nhật sau khi chạy lại notebook 01, 02.
+%   Số đã cập nhật sau khi sửa Heuristic 2 (#49, #50).
 %   [x] Hình 6: NMI theo tham số, 5 bộ x 5 phương pháp.
 %   [ ] Hình 1C-1E trên CLUS8 (notebook 05).
 %   [ ] Mọi số liệu lấy từ bản chạy PAk, KHÔNG dùng kết quả kNN tạm thời.
@@ -14,9 +14,9 @@
 
 Các độ lệch tương đối lớn của FNR ở CLUS8 ($-25{,}3\%$) và AGGR ($+18{,}9\%$) không phản ánh một khác biệt đáng kể. Giá trị gốc của chúng rất nhỏ: chênh lệch tuyệt đối chỉ là $0{,}003$ và $0{,}013$, tức một phần nhỏ của số điểm nhiễu. Vì vậy, với FNR và FPR, nhóm đánh giá theo chênh lệch tuyệt đối thay vì phần trăm.
 
-Hai bộ xoắn ốc là nơi kết quả lệch rõ. DPA vẫn tìm đúng số cụm, và trên SPIR3 $\NMIdpa$ khớp bài ($0{,}996$). Trên SPIR2, $\NMIdpa$ của nhóm là \recheck{$0{,}908$}, thấp hơn bài \recheck{$6\%$}; ACC \recheck{$0{,}986$} và ARI \recheck{$0{,}946$} cho thấy phép chia các điểm không nhiễu vẫn đúng ở phần lớn dữ liệu. Độ lệch chính nằm ở halo. FNR của nhóm bằng $0$, tức halo bao trọn mọi điểm nhiễu thật, nhưng FPR là \recheck{$0{,}130$} trên SPIR2 và \recheck{$0{,}251$} trên SPIR3, so với $0{,}015$ và $0{,}100$ của bài: halo của nhóm lấn vào thân cụm và kéo $\NMIhalo$ xuống \recheck{$0{,}711$} và \recheck{$0{,}653$}. Vì một điểm thuộc halo khi mật độ của nó thấp hơn mật độ yên ngựa của cụm, FPR quá cao cho thấy yên ngựa được ước lượng cao hơn trong bài. Nguyên nhân được phân tích ở \cref{sec:discrepancy}.
+Hai bộ xoắn ốc là nơi kết quả lệch rõ. DPA vẫn tìm đúng số cụm, và $\NMIdpa$ khớp bài trên cả hai bộ ($0{,}966$ và $0{,}996$; ACC và ARI từ $0{,}984$ trở lên), nên phép chia các điểm không nhiễu là đúng. Độ lệch nằm ở halo. FNR của nhóm bằng $0$, tức halo bao trọn mọi điểm nhiễu thật, nhưng FPR là $0{,}130$ trên SPIR2 và $0{,}244$ trên SPIR3, so với $0{,}015$ và $0{,}100$ của bài: halo của nhóm lấn vào thân cụm và kéo $\NMIhalo$ xuống $0{,}719$ và $0{,}662$. Vì một điểm thuộc halo khi mật độ của nó thấp hơn mật độ yên ngựa của cụm, FPR quá cao cho thấy yên ngựa được ước lượng cao hơn trong bài. Nguyên nhân được phân tích ở \cref{sec:discrepancy}.
 
-\Cref{fig:table1-nmi} cho thấy vai trò của $Z$. Khi $Z$ nhỏ, nhiều đỉnh do dao động thống kê không bị gộp: ở $Z=0{,}5$, số cụm tìm được là $18$ (CLUS8) tới \recheck{$96$} (SPIR2). Tăng $Z$ thì các đỉnh giả lần lượt bị gộp, và số cụm về đúng giá trị thật trong khoảng $Z\approx 2$--$3$. Nếu $Z$ tiếp tục tăng, Heuristic~3 bắt đầu gộp cả các cụm thật: CLUS8 còn $4$ cụm ở $Z=3{,}5$, còn SPIR2 gộp hai nhánh thành một cụm từ \recheck{$Z=3{,}8$}, sớm hơn bài, vì trong bài $[Z_{\text{best}}]$ của SPIR2 kéo dài tới $4{,}0$. Khoảng $[Z_{90\%}]$ của nhóm rộng từ \recheck{$0{,}8$} đơn vị $Z$ (SPIR2) tới $2{,}2$ (CLUS8); của bài là từ $1{,}1$ tới $2{,}9$. Điều này xác nhận nhận định của bài rằng DPA không đòi hỏi chọn $Z$ chính xác: một giá trị $Z$ trong khoảng $2$--$3$ cho kết quả tốt trên phần lớn các bộ.
+\Cref{fig:table1-nmi} cho thấy vai trò của $Z$. Khi $Z$ nhỏ, nhiều đỉnh do dao động thống kê không bị gộp: ở $Z=0{,}5$, số cụm tìm được là $18$ (CLUS8) tới $99$ (SPIR2). Tăng $Z$ thì các đỉnh giả lần lượt bị gộp, và số cụm về đúng giá trị thật trong khoảng $Z\approx 2$--$3$. Nếu $Z$ tiếp tục tăng, Heuristic~3 bắt đầu gộp cả các cụm thật: CLUS8 còn $4$ cụm ở $Z=3{,}5$, còn SPIR2 gộp hai nhánh thành một cụm từ $Z=3{,}8$, sớm hơn bài, vì trong bài $[Z_{\text{best}}]$ của SPIR2 kéo dài tới $4{,}0$. Khoảng $[Z_{90\%}]$ của nhóm rộng từ $0{,}8$ đơn vị $Z$ (SPIR2) tới $2{,}2$ (CLUS8); của bài là từ $1{,}1$ tới $2{,}9$. Điều này xác nhận nhận định của bài rằng DPA không đòi hỏi chọn $Z$ chính xác: một giá trị $Z$ trong khoảng $2$--$3$ cho kết quả tốt trên phần lớn các bộ.
 
 \begin{table*}[!t]
 \centering
@@ -30,16 +30,16 @@ Bộ & & $[Z_{\text{best}}]$ & $[Z_{90\%}]$ & Số cụm & $\NMIdpa$ & $\NMIhalo
  & lệch & & & 0 & 0.0\% & $-$0.6\% & $-$25.3\% & $+$4.7\% & & \\
 \midrule
 \multirow{3}{*}{SPIR2} & bài & [2.9, 4.0] & [2.9, 4.0] & 2 & 0.966 & 0.929 & 0.002 & 0.015 & -- & -- \\
- & nhóm & [2.9, 3.7] & [2.9, 3.7] & 2 & 0.908 & 0.711 & 0.000 & 0.130 & 0.986 & 0.946 \\
- & lệch & & & 0 & $-$6.0\% & $-$23.4\% & $-$90.7\% & $+$769.7\% & & \\
+ & nhóm & [2.9, 3.7] & [2.9, 3.7] & 2 & 0.966 & 0.719 & 0.000 & 0.130 & 0.996 & 0.984 \\
+ & lệch & & & 0 & 0.0\% & $-$22.6\% & $-$90.7\% & $+$769.7\% & & \\
 \midrule
 \multirow{3}{*}{AGGR} & bài & [2.0, 2.5] & [1.6, 2.8] & 7 & 0.994 & 0.844 & 0.070 & 0.053 & -- & -- \\
  & nhóm & [2.0, 2.5] & [1.6, 2.8] & 7 & 0.993 & 0.837 & 0.083 & 0.052 & 0.998 & 0.996 \\
  & lệch & & & 0 & $-$0.1\% & $-$0.9\% & $+$18.9\% & $-$1.5\% & & \\
 \midrule
 \multirow{3}{*}{SPIR3} & bài & [2.5, 3.6] & [2.5, 3.6] & 3 & 0.996 & 0.809 & 0.000 & 0.100 & -- & -- \\
- & nhóm & [2.7, 4.0] & [2.4, 4.0] & 3 & 0.996 & 0.653 & 0.000 & 0.251 & 1.000 & 0.999 \\
- & lệch & & & 0 & 0.0\% & $-$19.3\% & 0.000$^\dagger$ & $+$150.7\% & & \\
+ & nhóm & [2.7, 4.0] & [2.4, 4.0] & 3 & 0.996 & 0.662 & 0.000 & 0.244 & 1.000 & 0.999 \\
+ & lệch & & & 0 & 0.0\% & $-$18.2\% & 0.000$^\dagger$ & $+$143.7\% & & \\
 \midrule
 \multirow{3}{*}{HORSE} & bài & [2.6, 4.0] & [2.6, 4.0] & 3 & 0.987 & 0.832 & 0.077 & 0.036 & -- & -- \\
  & nhóm & [2.6, 4.0] & [2.6, 4.0] & 3 & 0.987 & 0.831 & 0.078 & 0.036 & 0.998 & 0.996 \\
@@ -62,16 +62,16 @@ Bộ & & $[Z_{\text{best}}]$ & $[Z_{90\%}]$ & Số cụm & $\NMIdpa$ & $\NMIhalo
 \toprule
 Bộ & DPA & DPC & HDBSCAN & Spectral & BGMM \\
 \midrule
-CLUS8 & \recheck{$\mathbf{0{,}996}$} & $0{,}974$ & $0{,}829$ & $0{,}956$ & $0{,}958$ \\
-SPIR2 & \recheck{$0{,}908$} & $0{,}623$ & $\mathbf{0{,}912}$ & $0{,}392$ & $0{,}369$ \\
-AGGR  & \recheck{$\mathbf{0{,}993}$} & $0{,}920$ & $0{,}809$ & $0{,}845$ & $0{,}811$ \\
-SPIR3 & \recheck{$\mathbf{0{,}996}$} & $0{,}237$ & $0{,}868$ & $0{,}492$ & $0{,}385$ \\
-HORSE & \recheck{$\mathbf{0{,}987}$} & $0{,}890$ & $0{,}850$ & $0{,}712$ & $0{,}588$ \\
+CLUS8 & $\mathbf{0{,}996}$ & $0{,}974$ & $0{,}829$ & $0{,}956$ & $0{,}958$ \\
+SPIR2 & $\mathbf{0{,}966}$ & $0{,}623$ & $0{,}912$ & $0{,}392$ & $0{,}369$ \\
+AGGR  & $\mathbf{0{,}993}$ & $0{,}920$ & $0{,}809$ & $0{,}845$ & $0{,}811$ \\
+SPIR3 & $\mathbf{0{,}996}$ & $0{,}237$ & $0{,}868$ & $0{,}492$ & $0{,}385$ \\
+HORSE & $\mathbf{0{,}987}$ & $0{,}890$ & $0{,}850$ & $0{,}712$ & $0{,}588$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\emph{DPA} đạt NMI cao nhất trên bốn bộ; trên SPIR2, NMI tốt nhất của DPA (\recheck{$0{,}908$}) xấp xỉ HDBSCAN ($0{,}912$). Bài nhận định rằng ở $Z=3$, NMI của DPA lớn hơn $0{,}8$ trên mọi bộ ở cả hai cách tính. Với $\NMIdpa$, kết quả của nhóm xác nhận điều này (\recheck{$0{,}853$} tới $0{,}996$). Với $\NMIhalo$ thì không: tại $Z=3$, bốn bộ có $\NMIhalo$ dưới $0{,}8$. Trên CLUS8 (\recheck{$0{,}791$}) và AGGR (\recheck{$0{,}682$}), nguyên nhân là $Z=3$ đã nằm ngoài $[Z_{\text{best}}]$ và một số cụm thật đã bị gộp (còn $5/8$ và $4/7$ cụm). Trên SPIR2 (\recheck{$0{,}711$}) và SPIR3 (\recheck{$0{,}653$}), số cụm vẫn đúng nhưng halo quá rộng, như đã nêu ở trên.
+\emph{DPA} đạt NMI cao nhất trên cả năm bộ; trên SPIR2, nơi HDBSCAN gần nhất, NMI tốt nhất của DPA là $0{,}966$ so với $0{,}912$. Bài nhận định rằng ở $Z=3$, NMI của DPA lớn hơn $0{,}8$ trên mọi bộ ở cả hai cách tính. Với $\NMIdpa$, kết quả của nhóm xác nhận điều này ($0{,}853$ tới $0{,}996$). Với $\NMIhalo$ thì không: tại $Z=3$, bốn bộ có $\NMIhalo$ dưới $0{,}8$. Trên CLUS8 ($0{,}791$) và AGGR ($0{,}682$), nguyên nhân là $Z=3$ đã nằm ngoài $[Z_{\text{best}}]$ và một số cụm thật đã bị gộp (còn $5/8$ và $4/7$ cụm). Trên SPIR2 ($0{,}719$) và SPIR3 ($0{,}662$), số cụm vẫn đúng nhưng halo quá rộng, như đã nêu ở trên.
 
 \emph{DPC} cho kết quả tốt trên CLUS8 và AGGR khi chọn đúng số cụm ($0{,}974$ và $0{,}920$), nhưng kém trên hai bộ xoắn ốc ($0{,}623$ và $0{,}237$), đúng như bài mô tả. Theo bài, lý do là phân bố mật độ của các bộ này phức tạp: ngay cả tâm của các cụm thật cũng có $\delta$ nhỏ, nên chúng không nổi bật khi xếp theo $\gamma=\rho\delta$ và bị các điểm khác chiếm chỗ trong danh sách tâm. Ngoài ra, giá trị tốt nhất của DPC thường đạt được ở số cụm bằng hoặc gần số cụm thật (CLUS8: $8$, HORSE: $3$, SPIR2: $2$), một thông tin không có trong bài toán không giám sát.
 
