@@ -1,12 +1,13 @@
 % Người viết: Linh (C). Viết CUỐI CÙNG, sau khi có số liệu PAk.
 % Độ dài: ~nửa trang. Đề §5: paper, phương pháp, kết quả.
 % Checklist:
-%   [ ] Paper: d'Errico và cộng sự, Information Sciences 2021 [derrico2021dpa].
-%   [ ] Phương pháp: TWO-NN -> PAk -> tìm đỉnh, yên ngựa, gộp theo Z, halo.
-%   [ ] Phạm vi tái hiện: Bảng 1, Hình 6 (5 bộ tổng hợp), Hình 1; không làm MNIST và PUA.
-%   [ ] Kết quả chính (số), ablation, Digits.
+%   [x] Paper: d'Errico và cộng sự, Information Sciences 2021 [derrico2021dpa].
+%   [x] Phương pháp: TWO-NN -> PAk -> tìm đỉnh, yên ngựa, gộp theo Z, halo.
+%   [x] Phạm vi tái hiện: Bảng 1, Hình 6 (5 bộ tổng hợp), Hình 1; không làm MNIST và PUA.
+%   [x] Kết quả chính (số), ablation, Digits.
+% Số ablation lấy từ results/exp03/core/sweep.csv (#52); chỉnh lại nếu 04d đổi cách tóm tắt.
 \begin{abstract}
-\TODO{Tóm tắt khoảng nửa trang.}
+Density Peaks Advanced (DPA) của d'Errico và cộng sự~\cite{derrico2021dpa} là một thuật toán phân cụm dựa trên đỉnh mật độ, hoàn toàn không giám sát. Số chiều nội tại được ước lượng bằng TWO-NN; mật độ và sai số của nó được ước lượng bằng PAk với vùng lân cận thích nghi cho từng điểm; hai đỉnh mật độ được gộp khi chênh lệch giữa đỉnh và yên ngựa nối chúng không có ý nghĩa thống kê ở mức $Z$. Nhóm tự cài đặt lại toàn bộ thuật toán và tái hiện Bảng~1, phần dữ liệu tổng hợp của Hình~6 và Hình~1 của bài. Trên năm bộ dữ liệu tổng hợp, DPA tìm đúng số cụm và $\NMIdpa$ khớp bài trên cả năm bộ; trên CLUS8, AGGR và HORSE, $\NMIhalo$ lệch không quá $1\%$. Trên hai bộ xoắn ốc, halo của nhóm rộng hơn bài (tỉ lệ dương tính giả $0{,}130$ và $0{,}244$ so với $0{,}015$ và $0{,}100$). Nhóm chỉ ra nguyên nhân là định nghĩa điểm biên trong văn bản của bài khác với trong mã của tác giả; theo cách của mã, $\NMIhalo$, tỉ lệ âm tính giả và dương tính giả của SPIR2 trùng với bài. Khi so với DPC, Spectral Clustering, Bayesian GMM và HDBSCAN, DPA là phương pháp duy nhất có NMI tốt nhất trên $0{,}9$ ở cả năm bộ. Ablation thay PAk bằng mật độ kNN với $k$ cố định cho thấy PAk phân cụm tốt ngang kNN với $k$ chọn phù hợp ($k=20$, $50$) mà không cần chọn $k$, nhưng chậm hơn $7$--$8$ lần; với $k=5$, không bộ nào tìm đúng số cụm. Trên bộ chữ số viết tay Digits ($64$ chiều), DPA tìm đúng mười cụm ở $Z=1{,}4$ với NMI $0{,}830$, cao hơn DPC nhưng thấp hơn Spectral Clustering và Bayesian GMM trên t-SNE khi hai phương pháp này được chọn tham số bằng nhãn.
 \end{abstract}
 
 \begin{IEEEkeywords}

@@ -1,12 +1,25 @@
 % Người viết: Linh (C). Độ dài: ~0,5 trang.
-% Checklist (đề §5): kết luận, khó khăn, hướng mở.
+% Checklist (đề §5): kết luận, khó khăn, hướng mở. [x] cả ba.
+% Số ablation lấy từ results/exp03/core/sweep.csv (#52); chỉnh lại nếu 04d đổi cách tóm tắt.
 \section{Kết luận}\label{sec:conclusion}
 
 \subsection{Kết luận}
-\TODO{Tóm lại mức độ tái hiện được.}
+Nhóm tái hiện được các kết luận chính của bài trên dữ liệu tổng hợp. Ở Bảng~1, DPA tìm đúng số cụm và $\NMIdpa$ khớp bài trên cả năm bộ; trên CLUS8, AGGR và HORSE, mọi chỉ số đều gần bài và khoảng $[Z_{\text{best}}]$ trùng hoặc gần như trùng (\cref{tab:table1}). Sai lệch đáng kể duy nhất là halo quá rộng trên hai bộ xoắn ốc, và nhóm đã xác định nguyên nhân: văn bản của bài định nghĩa điểm biên theo từng cặp cụm, còn mã của tác giả chỉ xét một ứng viên cho mỗi điểm (\cref{sec:discrepancy}). Ở Hình~6, các nhận định định tính của bài đứng vững: DPC thất bại trên hai bộ xoắn ốc, HDBSCAN phụ thuộc vào tham số một cách không trơn, và DPA là phương pháp duy nhất có NMI tốt nhất trên $0{,}9$ ở cả năm bộ. Nhận định ``ở $Z=3$, NMI của DPA lớn hơn $0{,}8$ trên mọi bộ'' đúng với $\NMIdpa$ nhưng không đúng với $\NMIhalo$ (\cref{sec:reproduction}).
+
+Hai thí nghiệm mở rộng làm rõ phạm vi của các kết luận này. Ablation (\cref{sec:ablation}) cho thấy lợi ích của PAk nằm ở chỗ không phải chọn $k$: kNN với $k=20$ hoặc $50$ cho $\NMIdpa$ ngang PAk, nhưng $k=5$ sai số cụm trên mọi bộ và $k=10$ chỉ đúng ba trên năm bộ, trong khi chi phí của PAk lớn hơn $7$--$8$ lần. Trên Digits (\cref{sec:digits}), DPA dùng được trực tiếp trên dữ liệu $64$ chiều và tìm đúng mười cụm, nhưng cần $Z$ nhỏ hơn dữ liệu hai chiều, vì với ít điểm trên một đa tạp khoảng $9$ chiều, PAk chỉ dùng được ít láng giềng và sai số mật độ lớn gần gấp ba.
 
 \subsection{Khó khăn}
-\TODO{Chỗ bài chưa rõ, chi phí tính toán, ...}
+\begin{itemize}
+\item \emph{Mô tả thuật toán không nhất quán.} Điều kiện halo viết là yên ngựa cao nhất trong văn bản nhưng thấp nhất trong Algorithm~3; tiêu chí~2 của Heuristic~2 xét cả cụm trong văn bản nhưng chỉ $\khat_j$ láng giềng trong pseudocode; định nghĩa điểm biên của cả hai khác với mã của tác giả. Nhóm phải thử từng cách hiểu và đối chiếu với DADApy, và ghi lại mọi lựa chọn trong \texttt{report/notation.md}.
+\item \emph{Tham số không được nêu}, như $k_{\max}$ của PAk, ma trận tương đồng của Spectral Clustering và số thành phần của Bayesian GMM (\cref{sec:discrepancy}).
+\item \emph{Lỗi khó phát hiện.} Lỗi ở tiêu chí~2 của Heuristic~2 chỉ làm SPIR2 lệch $6\%$ và không làm sai số cụm; nhóm chỉ tìm ra khi so từng bước trung gian (điểm biên, yên ngựa) thay vì chỉ so NMI cuối cùng.
+\item \emph{Chi phí và dữ liệu.} Đồ thị $1\,000$ láng giềng của SPIR2 cần khoảng $1{,}2$~GB RAM, và mỗi lần khớp DPA với PAk mất $18$--$40$ giây, so với $2$--$5$ giây với kNN. MNIST đòi hỏi khoảng cách tangent, không có trong các thư viện được phép, và dữ liệu PUA không được công bố, nên nhóm thay bằng Digits (\cref{sec:setup}).
+\end{itemize}
 
 \subsection{Hướng mở}
-\TODO{Việc chưa làm được, hướng tiếp theo.}
+\begin{itemize}
+\item Chạy lại toàn bộ thực nghiệm với quy tắc điểm biên một ứng viên, để có một bản cài đặt khớp với kết quả của bài, đồng thời đo xem quy tắc này thay đổi kết quả ablation và Digits ra sao.
+\item Tái hiện thí nghiệm MNIST trên một tập con, với khoảng cách Euclid và với một cài đặt khoảng cách tangent, để tách ảnh hưởng của độ đo khoảng cách khỏi ảnh hưởng của DPA.
+\item Kiểm chứng giả thuyết về Spectral Clustering bằng cách chạy kernel RBF trên một tập con đủ nhỏ.
+\item Giảm chi phí của PAk, ví dụ song song hoá kiểm định tỉ số hợp lý theo từng điểm, và tìm một cách chọn $Z$ không cần nhãn, ví dụ dựa trên độ ổn định của số cụm theo $Z$.
+\end{itemize}
