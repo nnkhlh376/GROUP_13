@@ -46,11 +46,13 @@ Tỉ lệ điểm có k̂ ≥ k_max, tức bị cắt nếu chỉ lưu k_max lá
 RAM đỉnh đo bằng `tracemalloc` (chỉ tính mảng numpy, không tính bộ nhớ nội bộ của KD-tree, cỡ O(N·D)).
 RAM đỉnh của kNN gấp khoảng 2 lần kích thước kết quả, do các mảng tạm bên trong sklearn (kết quả tính theo từng khối rồi ghép lại, nên lúc ghép có hai bản cùng tồn tại). Cột thừa của chính điểm đó chỉ chiếm 1/(k_max + 1) và `dist[:, 1:]` là view, không sao chép.
 
+Với d̂ từ TWO-NN như pipeline (d̂ từ 1,99 đến 2,03), trung vị k̂ là 136 / 122 / 163 / 94 / 147 và tỉ lệ k̂ ≥ 100 là 66,4% / 64,0% / 83,5% / 45,0% / 71,7% (cùng thứ tự bảng); tỉ lệ = 1000 không đổi. Báo cáo dùng các số này.
+
 Mục 5 là bản kiểm tra nhanh chỉ gồm bước chọn k̂ (công thức (2), d = 2, k̂ = k − 1 với k là bước đầu tiên có D_k > D_thr), không phải PAk đầy đủ; A cần xác nhận lại bằng `pak_density`.
 
 ## Kết luận
 
-1. **`k_max` mặc định = 1000, không phải 100.** Với 100, 47–83% số điểm có k̂ bị cắt (trung vị k̂ từ 96 đến 162), làm sai mật độ, sai số ε và kéo theo kết quả phân cụm. Với 1000, số điểm bị cắt ≤ 0,8% (AGGR), các bộ khác ≤ 0,1%. Bài báo và SI không cho giá trị `k_max` cụ thể.
+1. **`k_max` mặc định = 1000, không phải 100.** Với 100, 45–84% số điểm có k̂ bị cắt (trung vị k̂ từ 94 đến 163, tính với d̂ của pipeline), làm sai mật độ, sai số ε và kéo theo kết quả phân cụm. Với 1000, số điểm bị cắt ≤ 0,8% (AGGR), các bộ khác ≤ 0,1%. Bài báo và SI không cho giá trị `k_max` cụ thể.
 2. **Chi phí của `k_max = 1000` chấp nhận được:** khoảng 11 s và 1,2 GB RAM đỉnh trên SPIR2 (kết quả lưu 585 MB), vừa với Colab miễn phí khoảng 12 GB. `compute_neighbors` không cần tính theo khối.
 3. **Không bao giờ tạo ma trận khoảng cách N×N** (11 GB, vượt RAM Colab). Áp dụng cho mọi module và baseline.
 4. **DPC baseline (#14):** tính δ theo khối 1000 dòng: khoảng 16–26 s, RAM đỉnh khoảng 0,9 GB. Nếu Colab thiếu RAM thì giảm khối xuống 500.

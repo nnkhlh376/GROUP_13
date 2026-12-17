@@ -1,0 +1,131 @@
+{
+  "C1": {
+    "status": "PASS",
+    "reason": "SPIR2 reproduced the team-confirmed preflight",
+    "confirmation_url": "https://github.com/nnkhlh376/GROUP_13/issues/16#issuecomment-7805397104",
+    "confirmation": {
+      "confirmation_url": "https://github.com/nnkhlh376/GROUP_13/issues/16#issuecomment-7805397104",
+      "preflight_run_id": "20261217T134323590688Z-8afdc9b-smoke",
+      "source_commit": "8afdc9b570d9a9fdda724fddc3705173d25e0e75",
+      "confirmed_by": "nnkhlh376"
+    },
+    "preflight": {
+      "Z": 2.9,
+      "n_clusters": 2,
+      "NMI_dpa": 0.9659208682132547,
+      "NMI_halo": 0.7194462934050727,
+      "Zbest": [
+        2.9,
+        3.0,
+        3.1,
+        3.2,
+        3.3,
+        3.4,
+        3.5,
+        3.6,
+        3.7
+      ],
+      "two_cluster_Z": [
+        2.9,
+        3.0,
+        3.1,
+        3.2,
+        3.3,
+        3.4,
+        3.5,
+        3.6,
+        3.7
+      ],
+      "cluster_counts": {
+        "0.5": 99,
+        "0.6": 84,
+        "0.7": 78,
+        "0.8": 68,
+        "0.9": 62,
+        "1.0": 56,
+        "1.1": 45,
+        "1.2": 38,
+        "1.3": 31,
+        "1.4": 28,
+        "1.5": 26,
+        "1.6": 22,
+        "1.7": 19,
+        "1.8": 15,
+        "1.9": 9,
+        "2.0": 6,
+        "2.1": 6,
+        "2.2": 6,
+        "2.3": 5,
+        "2.4": 5,
+        "2.5": 5,
+        "2.6": 4,
+        "2.7": 4,
+        "2.8": 3,
+        "2.9": 2,
+        "3.0": 2,
+        "3.1": 2,
+        "3.2": 2,
+        "3.3": 2,
+        "3.4": 2,
+        "3.5": 2,
+        "3.6": 2,
+        "3.7": 2,
+        "3.8": 1,
+        "3.9": 1,
+        "4.0": 1
+      },
+      "paper": {
+        "NMI_dpa": 0.966,
+        "NMI_halo": 0.929
+      },
+      "deviations_pct": {
+        "NMI_dpa": -0.008191696350438362,
+        "NMI_halo": -22.55691136651532
+      }
+    }
+  },
+  "C2": {
+    "status": "PASS",
+    "reason": "Complete matrix of 900 unique rows"
+  },
+  "C3": {
+    "status": "PASS",
+    "reason": "Metrics, cluster counts and halo-label consistency passed"
+  },
+  "C4": {
+    "status": "PASS",
+    "reason": "X, y, neighbour distances and indices, and intrinsic dimension match"
+  },
+  "C5": {
+    "status": "PASS",
+    "reason": "Fixed-k density method, k̂ and standard error match"
+  },
+  "C6": {
+    "status": "PASS",
+    "reason": "PAk density, adaptive-neighbour bounds and uncertainty match"
+  },
+  "C8": {
+    "status": "PASS",
+    "reason": "Verified S0 and S1 independently reproduced both label arrays",
+    "smoke_run_ids": [
+      "20261217T134236011166Z-8afdc9b-ci",
+      "20261217T134323590688Z-8afdc9b-smoke"
+    ]
+  },
+  "C9": {
+    "status": "SKIPPED",
+    "reason": "Outside core protocol"
+  },
+  "C10": {
+    "status": "PASS",
+    "reason": "All graph, fit and sweep allocation estimates fit available RAM"
+  },
+  "C11": {
+    "status": "PASS",
+    "reason": "Density and centre counts match probe and fit"
+  },
+  "C12": {
+    "status": "PASS",
+    "reason": "Complete bundle verified against its original run kind"
+  }
+}

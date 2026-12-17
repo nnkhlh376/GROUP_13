@@ -1,9 +1,61 @@
-% Người viết: Long (A) + Linh (C), issue #21. Rubric: Sai lệch, ablation – 15%.
-% Độ dài: ~1 trang.
+% Người viết: Linh (C) + Long (A), issue #21. Rubric: Sai lệch, ablation – 15%.
+% Linh viết khung và các mục dưới đây; Long bổ sung chi tiết PAk (mục Mật độ PAk) nếu cần.
 % Checklist (đề §4.3):
-%   [ ] Nguyên nhân sai lệch: tham số, phiên bản thư viện, khởi tạo; đối chiếu mã gốc (DADApy, CHỈ đối chiếu).
-%   [ ] PAk so với DADApy: k_hat khớp 100%, sai khác log rho (results/pak_validation/).
-%   [ ] Chỗ bài chưa rõ và cách nhóm chọn (report/notation.md mục 3: halo min/max, ...).
-%   [ ] Quy ước độ đo khác bài (HDBSCAN noise, ...).
+%   [x] Nguyên nhân sai lệch: tham số, phiên bản thư viện, khởi tạo; đối chiếu mã gốc (DADApy, CHỈ đối chiếu).
+%   [x] PAk so với DADApy: k_hat khớp 100%, sai khác log rho (results/pak_validation/).
+%   [x] Chỗ bài chưa rõ và cách nhóm chọn (report/notation.md mục 3: halo min/max, ...).
+%   [x] Quy ước độ đo khác bài (HDBSCAN noise, ...).
+% Số liệu kiểm chứng: script thử trong bộ nhớ (không sửa src/), chạy trên main sau #49.
 \subsection{Phân tích sai lệch}\label{sec:discrepancy}
-\TODO{Nguyên nhân sai lệch của từng chỉ số trong \cref{tab:table1} và \cref{fig:fig6}.}
+
+Sau khi sửa lỗi ở Heuristic~2 (mục dưới), $\NMIdpa$ của nhóm khớp bài trên cả năm bộ, và trên CLUS8, AGGR, HORSE, NMI lệch không quá $1\%$, FNR và FPR lệch không quá $0{,}013$ tuyệt đối (\cref{tab:table1}). Sai lệch còn lại tập trung ở halo của hai bộ xoắn ốc. Mục này lần lượt xét các nguồn sai lệch theo thứ tự của pipeline. Mã DADApy~\cite{glielmo2022dadapy} của tác giả chỉ được dùng để đối chiếu, không được gọi trong code của nhóm.
+
+\subsubsection{Mật độ PAk}
+Mật độ là đầu vào của mọi bước sau, nên nhóm kiểm tra nó trước. Trên toàn bộ $38\,358$ điểm của SPIR2 với $k_{\max}=1000$, cùng đồ thị láng giềng và cùng $\hat d$, $\khat_i$ của nhóm trùng với DADApy~0.4.0 ở $100\%$ số điểm. Sau khi cộng $\log N$ vào mật độ của DADApy cho cùng chuẩn hoá, chênh lệch $\log\rho$ lớn nhất là $2{,}0\times10^{-4}$ và không quá $2{,}5\times10^{-4}\,\varepsilon_i$. Chênh lệch nhỏ này đến từ bộ tối ưu của DADApy: phép lặp Newton dừng sớm khi gradient tương đối xuống dưới $10^{-3}$, nên độ dốc $a$ chưa tới điểm tối ưu (tương quan Spearman giữa chênh lệch và $a$ là $0{,}97$). Bộ giải của nhóm khớp với lời giải chính xác tới $10^{-13}$. Sai số $\varepsilon_i$ của hai bên trùng nhau, và làm tròn $D_{\mathrm{thr}}$ thành $23{,}928$ không đổi $\khat$ của điểm nào. Vì vậy, trên SPIR2, mật độ khó có thể là nguồn của sai lệch; nhóm chưa đối chiếu trực tiếp với DADApy trên bốn bộ còn lại. Chi tiết ở \texttt{results/pak\_validation/}.
+
+\subsubsection{Lỗi ở tiêu chí~2 của Heuristic~2}
+Bản cài đặt đầu tiên, khi kiểm tra ngược ``$i$ có phải điểm gần $j$ nhất trong cụm $c$ không'', duyệt cả $k_{\max}$ láng giềng của $j$, trong khi Algorithm~2 (dòng~7) chỉ duyệt $\khat_j$ láng giềng. Với $k_{\max}=1000$ trong khi trung vị $\khat$ chỉ từ $94$ tới $163$, bản cũ chấp nhận cả những cặp $(i,j)$ mà $i$ nằm ngoài vùng mật độ không đổi quanh $j$, nên tìm ra một tập điểm biên và yên ngựa khác. Trên SPIR2, $\NMIdpa$ chỉ đạt $0{,}908$, thấp hơn bài $6\%$, dù số cụm vẫn đúng. Sau khi sửa, $\NMIdpa$ của SPIR2 là $0{,}966$, đúng bằng bài. Ở bốn bộ còn lại $\NMIdpa$ không đổi; $\NMIhalo$ của SPIR3 tăng nhẹ từ $0{,}653$ lên $0{,}662$. Trên Digits, kết quả tốt nhất chuyển từ $17$ cụm ($Z=0{,}5$, NMI $0{,}826$) sang đúng mười cụm ($Z=1{,}4$, NMI $0{,}830$).
+
+\subsubsection{Điểm biên: mỗi cặp cụm hay một ứng viên}
+Sau khi sửa lỗi trên, halo của hai bộ xoắn ốc vẫn quá rộng: FPR là $0{,}130$ (SPIR2) và $0{,}244$ (SPIR3), so với $0{,}015$ và $0{,}100$ của bài. Nhóm tìm được nguyên nhân ở cách đọc Heuristic~2. Văn bản và Algorithm~2 định nghĩa điểm biên theo \emph{từng cặp} cụm $(c,c')$: với mỗi cụm $c'\neq c$, $j$ là điểm gần $i$ nhất \emph{thuộc $c'$} trong $\khat_i$ láng giềng. Code của nhóm làm đúng như vậy, nên một điểm $i$ có thể là điểm biên với nhiều cụm. Mã DADApy lại chỉ xét \emph{một} ứng viên: láng giềng gần $i$ nhất không thuộc $c$, bất kể nó thuộc cụm nào. Theo cách này, nếu giữa $i$ và cụm $c'$ có một cụm thứ ba $c''$ gần hơn, $i$ không được coi là điểm biên với $c'$.
+
+Nhóm thử quy tắc một ứng viên bằng cách thay hàm tìm điểm biên ngay trong bộ nhớ, giữ nguyên mọi bước khác. Kết quả ở \cref{tab:border-rule}. Với quy tắc này, SPIR2 khớp bài ở mọi đại lượng nhóm đã đo: $[Z_{\text{best}}]=[2{,}9;\,4{,}0]$, số cụm, $\NMIdpa$, $\NMIhalo$, FNR và FPR. Trên SPIR3 và CLUS8, $\NMIhalo$, FNR và FPR lệch không quá $0{,}004$ (riêng $[Z_{\text{best}}]$ của SPIR3 là $[2{,}7;\,3{,}6]$ so với $[2{,}5;\,3{,}6]$); AGGR và HORSE không đổi. Như vậy, rất có thể kết quả trong bài được tạo bằng quy tắc một ứng viên của DADApy, không phải quy tắc theo cặp như văn bản mô tả.
+
+\begin{table}[!t]
+\centering
+\caption{$\NMIhalo$ và $\mathrm{FPR}_{\mathrm{halo}}$ tại $Z_{\text{best}}$ theo hai cách đọc Heuristic~2. Cặp: điểm biên theo từng cặp cụm (văn bản, code của nhóm). 1~ƯV: một ứng viên (DADApy).}\label{tab:border-rule}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{$\NMIhalo$} & \multicolumn{3}{c}{$\mathrm{FPR}_{\mathrm{halo}}$} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Bộ & Cặp & 1~ƯV & Bài & Cặp & 1~ƯV & Bài \\
+\midrule
+CLUS8 & $0{,}836$ & $0{,}840$ & $0{,}841$ & $0{,}116$ & $0{,}111$ & $0{,}111$ \\
+SPIR2 & $0{,}719$ & $0{,}929$ & $0{,}929$ & $0{,}130$ & $0{,}015$ & $0{,}015$ \\
+AGGR  & $0{,}837$ & $0{,}837$ & $0{,}844$ & $0{,}052$ & $0{,}052$ & $0{,}053$ \\
+SPIR3 & $0{,}662$ & $0{,}805$ & $0{,}809$ & $0{,}244$ & $0{,}102$ & $0{,}100$ \\
+HORSE & $0{,}831$ & $0{,}831$ & $0{,}832$ & $0{,}036$ & $0{,}036$ & $0{,}036$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Số đo trên SPIR2 ở $Z=3$ cho thấy quy tắc theo cặp tạo ra nhiều điểm biên hơn ($3\,068$ so với $2\,803$) và nhiều cặp cụm sơ bộ tiếp xúc hơn ($314$ so với $280$). Tập cặp của quy tắc một ứng viên nằm trọn trong tập cặp của quy tắc theo cặp; $34$ cặp chỉ có ở quy tắc theo cặp là những cặp mà với mọi điểm biên $i$, luôn có một điểm của cụm thứ ba gần $i$ hơn. Sau khi gộp thành hai nhánh, yên ngựa giữa hai nhánh là yên ngựa cao nhất trong các cặp đã gộp, nên càng nhiều điểm biên thì yên ngựa này càng cao: $\log\rho$ tại yên ngựa là $10{,}77$ theo quy tắc theo cặp và $8{,}94$ theo quy tắc một ứng viên, trong khi đỉnh của hai nhánh có $\log\rho$ khoảng $12{,}5$. Một điểm thuộc halo khi mật độ của nó thấp hơn yên ngựa này, nên yên ngựa cao hơn $1{,}8$ đơn vị $\log\rho$ đưa một phần lớn thân nhánh vào halo. SPIR3 cho hình ảnh tương tự ($233$ so với $195$ cặp; yên ngựa cao nhất $3{,}41$ so với $2{,}84$). Trên CLUS8, AGGR và HORSE, kết quả gần như không đổi. Trên Digits, quy tắc một ứng viên cho NMI tốt nhất cao hơn ($0{,}858$ với $16$ cụm ở $Z=0{,}8$), nhưng ở đúng mười cụm ($Z=1{,}8$) NMI chỉ là $0{,}796$, thấp hơn $0{,}830$ của quy tắc theo cặp, nên trên dữ liệu này không quy tắc nào tốt hơn hẳn.
+
+Nhóm giữ quy tắc theo cặp cho mọi kết quả chính trong báo cáo, vì đây là định nghĩa trong văn bản và pseudocode của bài, và ghi nhận quy tắc một ứng viên như cách giải thích sai lệch. Mã DADApy còn một khác biệt nhỏ: khi kiểm tra ngược, nó duyệt tới $k_{\max}$ láng giềng của $j$ chứ không dừng ở $\khat_j$; với quy tắc một ứng viên, hai cách này cho kết quả trùng nhau trên cả năm bộ.
+
+\subsubsection{Điều kiện halo: yên ngựa cao nhất hay thấp nhất}
+Mục~2.1.4 của bài định nghĩa halo là các điểm có mật độ thấp hơn yên ngựa \emph{cao nhất} giữa cụm của nó và các cụm khác, trong khi Algorithm~3 viết yên ngựa \emph{thấp nhất}. DADApy dùng yên ngựa cao nhất, và nhóm cũng vậy. Nhóm đã thử cách thứ hai. Với yên ngựa thấp nhất, halo hẹp lại: FPR gần $0$ nhưng FNR tăng mạnh ($0{,}718$ trên CLUS8, $0{,}658$ trên AGGR, $0{,}326$ trên HORSE), vì nhiễu nền nằm giữa các cụm không còn bị đánh dấu. $\NMIhalo$ tốt nhất giảm còn $0{,}767$, $0{,}651$ và $0{,}727$ trên ba bộ này, xa bài hơn nhiều. Trên hai bộ xoắn ốc, $\NMIhalo$ tốt nhất của cách này cao hơn ($0{,}843$ trên SPIR2, $0{,}768$ trên SPIR3), nhưng đạt được khi số cụm sai: SPIR2 ở $Z=2{,}8$ với ba cụm, SPIR3 ở $Z=2{,}4$ với bốn cụm. Khi số cụm đúng, $\NMIhalo$ của SPIR2 vẫn là $0{,}719$, vì hai cụm chỉ có một yên ngựa nên yên ngựa cao nhất và thấp nhất trùng nhau; SPIR3 tăng từ $0{,}662$ lên $0{,}763$, vẫn thấp hơn $0{,}809$ của bài. Như vậy, đổi định nghĩa halo không sửa được sai lệch trên xoắn ốc; sai lệch này đến từ quy tắc điểm biên ở mục trên. Kết luận: Algorithm~3 ghi sai, và văn bản là đúng.
+
+\subsubsection{Tham số bài không nêu}
+Một số lựa chọn không có trong bài và tài liệu bổ sung; nhóm chọn như sau và ghi rõ trong \cref{sec:setup}.
+\begin{itemize}
+\item $k_{\max}$ của PAk: nhóm dùng $1000$ để gần như không điểm nào bị chặn ở $k_{\max}$ (không quá $0{,}8\%$). Với $k_{\max}=100$, $45$--$84\%$ số điểm bị chặn và cả mật độ lẫn sai số đều bị lệch.
+\item Spectral Clustering: bài giữ các tham số khác ở giá trị mặc định, tức kernel RBF dày. Ma trận này cần khoảng $11$~GB với SPIR2, nên nhóm dùng đồ thị $10$ láng giềng thưa. Đây là nguyên nhân có thể của khác biệt về hình dạng đường NMI theo số cụm ở \cref{fig:fig6}; nhóm chưa kiểm chứng trên một tập con nhỏ.
+\item Bayesian GMM: số thành phần tối đa không được nêu (mặc định của \texttt{scikit-learn} là $1$, không có ý nghĩa ở đây); nhóm dùng $20$.
+\item Phiên bản thư viện: bài dùng \texttt{hdbscan} riêng, nhóm dùng bản trong \texttt{scikit-learn}~1.6.0 theo yêu cầu đồ án. Mọi bước ngẫu nhiên đều cố định \texttt{random\_state}, nên khởi tạo không phải nguồn sai lệch.
+\end{itemize}
+
+\subsubsection{Quy ước độ đo}
+Bài không báo cáo ACC và ARI; nhóm bổ sung để có ít nhất ba độ đo. Với HDBSCAN trên dữ liệu tổng hợp, bài không nói rõ cách xử lý nhãn nhiễu; nhóm coi nhiễu là một nhãn, theo câu ``in analogy to HDBSCAN'' ở mục~3.4. Cuối cùng, các độ lệch tương đối lớn ở FNR và FPR (như $-25{,}3\%$ của FNR trên CLUS8) đến từ mẫu số rất nhỏ; nhóm đánh giá hai chỉ số này theo chênh lệch tuyệt đối.
