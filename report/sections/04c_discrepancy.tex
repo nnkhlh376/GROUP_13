@@ -22,15 +22,15 @@ Bài mô tả halo theo hai cách khác nhau. Lời văn ở mục 2.1.4 viết 
 \toprule
 Bộ & Bài & Max (nhóm dùng) & Min của cụm & Min toàn cục \\
 \midrule
-CLUS8 & $0{,}841$ & \recheck{$\mathbf{0{,}836}$} & \recheck{$0{,}767$} & \recheck{$0{,}753$} \\
-SPIR2 & $0{,}929$ & \recheck{$0{,}719$} & \recheck{$0{,}843$ (3)} & \recheck{$0{,}855$ (3)} \\
-AGGR  & $0{,}844$ & \recheck{$\mathbf{0{,}837}$} & \recheck{$0{,}651$} & \recheck{$0{,}604$} \\
-SPIR3 & $0{,}809$ & \recheck{$0{,}662$} & \recheck{$0{,}768$ (4)} & \recheck{$0{,}790$ (4)} \\
-HORSE & $0{,}832$ & \recheck{$\mathbf{0{,}831}$} & \recheck{$0{,}727$} & \recheck{$0{,}682$} \\
+CLUS8 & $0{,}841$ & $\mathbf{0{,}836}$ & $0{,}767$ & $0{,}753$ \\
+SPIR2 & $0{,}929$ & $0{,}719$ & $0{,}843$ (3) & $0{,}855$ (3) \\
+AGGR  & $0{,}844$ & $\mathbf{0{,}837}$ & $0{,}651$ & $0{,}604$ \\
+SPIR3 & $0{,}809$ & $0{,}662$ & $0{,}768$ (4) & $0{,}790$ (4) \\
+HORSE & $0{,}832$ & $\mathbf{0{,}831}$ & $0{,}727$ & $0{,}682$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Với ngưỡng cao nhất, $\NMIhalo$ của CLUS8, AGGR và HORSE lệch bài dưới $1\%$. Ngưỡng thấp nhất làm halo hẹp lại nhiều. Trên CLUS8, halo giảm từ \recheck{$34\%$} xuống \recheck{$7\%$} số điểm, trong khi nhiễu thật chiếm $26\%$; trên AGGR, từ \recheck{$40\%$} xuống \recheck{$14\%$}, so với $41\%$ nhiễu thật. Phần lớn nhiễu khi đó được tính là lõi của cụm, và $\NMIhalo$ giảm $0{,}07$--$0{,}19$.
+Với ngưỡng cao nhất, $\NMIhalo$ của CLUS8, AGGR và HORSE lệch bài dưới $1\%$. Ngưỡng thấp nhất làm halo hẹp lại nhiều. Trên CLUS8, halo giảm từ $34\%$ xuống $7\%$ số điểm, trong khi nhiễu thật chiếm $26\%$; trên AGGR, từ $40\%$ xuống $14\%$, so với $41\%$ nhiễu thật. Phần lớn nhiễu khi đó được tính là lõi của cụm, và $\NMIhalo$ giảm $0{,}07$--$0{,}19$.
 
-Trên hai bộ xoắn ốc, kết quả ngược lại: ngưỡng thấp nhất cho $\NMIhalo$ cao hơn. Tuy vậy, giá trị đó chỉ đạt ở những $Z$ mà DPA cho sai số cụm (\recheck{$3$} thay vì $2$ trên SPIR2, \recheck{$4$} thay vì $3$ trên SPIR3). Vì vậy, ngưỡng thấp nhất không giải thích được kết quả của bài trên SPIR2 và SPIR3, vì bài có đúng số cụm tại $[Z_{\text{best}}]$. Không cách hiểu nào khớp với bài trên cả năm bộ. Ngưỡng cao nhất khớp trên ba bộ, nên nhóm coi dòng~14 của Algorithm~3 là chỗ viết lệch của mã giả. Halo quá rộng trên SPIR2 và SPIR3 (FPR$_{\text{halo}}$ cao) vẫn là một sai lệch chưa giải thích được.
+Trên hai bộ xoắn ốc, kết quả ngược lại: ngưỡng thấp nhất cho $\NMIhalo$ cao hơn. Tuy vậy, giá trị đó chỉ đạt ở những $Z$ mà DPA cho sai số cụm ($3$ thay vì $2$ trên SPIR2, $4$ thay vì $3$ trên SPIR3). Vì vậy, ngưỡng thấp nhất không giải thích được kết quả của bài trên SPIR2 và SPIR3, vì bài có đúng số cụm tại $[Z_{\text{best}}]$. Không cách hiểu nào khớp với bài trên cả năm bộ. Ngưỡng cao nhất khớp trên ba bộ, nên nhóm coi dòng~14 của Algorithm~3 là chỗ viết lệch của mã giả. Halo quá rộng trên SPIR2 và SPIR3 (FPR$_{\text{halo}}$ cao) vẫn là một sai lệch chưa giải thích được.
