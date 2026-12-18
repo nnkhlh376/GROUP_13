@@ -36,7 +36,7 @@ kNN $k=50$ & $5/5$ & $0{,}986$ & $0{,}835$ & $0{,}820$ & $35{,}6\%$ \\
 
 \begin{table}[!t]
 \centering
-\caption{$\NMIhalo$ khi số cụm đúng, với quy tắc điểm biên của nhóm. Trong mỗi ô, giá trị như nhau ở mọi $Z$ cho đúng số cụm.}\label{tab:halo-e1}
+\caption{$\NMIhalo$ khi số cụm đúng, với quy tắc điểm biên của nhóm. Trong mỗi ô, giá trị như nhau ở mọi $Z$ cho đúng số cụm. $^\dagger$V2 chỉ đúng số cụm khi $Z>4$; số lấy từ kiểm tra bổ sung với $Z$ tới $8$ (\texttt{results/\allowbreak e1\_z\_extended.csv}), không có trên W\&B.}\label{tab:halo-e1}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lccccc@{}}
@@ -53,13 +53,10 @@ SPIR3 & $0{,}662$ & $0{,}767^\dagger$ & $0{,}657$ & $0{,}848$ & $0{,}772$ \\
 HORSE & $0{,}831$ & $0{,}831^\dagger$ & $0{,}857$ & $0{,}798$ & $0{,}839$ \\
 \bottomrule
 \end{tabular}
-
-\smallskip
-\parbox{\columnwidth}{$^\dagger$ V2 chỉ đúng số cụm khi $Z>4$. Số lấy từ kiểm tra bổ sung với $Z$ tới $8$, nằm ngoài $360$ tổ hợp và không có trên W\&B; kết quả ở \texttt{results/\allowbreak e1\_z\_extended.csv}.}
 \end{table}
 
-\emph{Halo: do sai số hay do mật độ?} $\NMIhalo$ của PAk thấp hơn $k=50$ trên cả năm bộ, và thấp hơn $k=20$ nhiều nhất trên SPIR2 và SPIR3 (\cref{tab:halo-e1}), nơi $\mathrm{FPR}_{\mathrm{halo}}$ là $0{,}130$ và $0{,}244$. Cặp PAk--V2 chỉ khác nhau ở sai số. Vì $\varepsilon_i$ của V2 bằng khoảng một nửa của PAk, V2 ở mức $Z$ gần giống PAk ở mức $Z/2$: trong lưới tới $4{,}0$, V2 chỉ đạt đúng số cụm trên CLUS8 và AGGR. Vì vậy, nhóm so các cấu hình khi chúng cùng cho đúng số cụm, không so ở cùng $Z$. Trên CLUS8, SPIR2, AGGR và HORSE, đổi sai số làm $\NMIhalo$ thay đổi không quá $0{,}007$. Ngược lại, khi giữ $\khat_i$ và sai số nhưng đổi mật độ (V2 sang V1), $\NMIhalo$ tăng trên cả bốn bộ, mạnh nhất trên SPIR2, từ $0{,}719$ lên $0{,}923$. Vậy với quy tắc điểm biên của nhóm, halo của PAk trên bốn bộ này kém hơn V1 do giá trị $\log\rho$, không phải do $\varepsilon$. SPIR3 thì khác: giảm sai số nâng $\NMIhalo$ lên $0{,}767$, còn đổi tiếp mật độ lại đưa về $0{,}657$. Ở bộ này sai số có ảnh hưởng, nhưng hai yếu tố tương tác với nhau nên thí nghiệm chưa tách được đóng góp của từng yếu tố.
+\emph{Halo: do sai số hay do mật độ?} $\NMIhalo$ của PAk thấp hơn $k=50$ trên cả năm bộ, và thấp hơn $k=20$ nhiều nhất trên SPIR2 và SPIR3 (\cref{tab:halo-e1}). Cặp PAk--V2 chỉ khác nhau ở sai số. Vì $\varepsilon_i$ của V2 bằng khoảng một nửa của PAk, V2 ở mức $Z$ gần giống PAk ở mức $Z/2$, nên nhóm so các cấu hình khi chúng cùng cho đúng số cụm, không so ở cùng $Z$. Trên CLUS8, SPIR2, AGGR và HORSE, đổi sai số làm $\NMIhalo$ thay đổi không quá $0{,}007$. Ngược lại, đổi mật độ (V2 sang V1) làm $\NMIhalo$ tăng trên cả bốn bộ, mạnh nhất trên SPIR2, từ $0{,}719$ lên $0{,}923$. Vậy với quy tắc điểm biên theo cặp của nhóm, halo của PAk trên bốn bộ này kém hơn V1 do giá trị $\log\rho$, không phải do $\varepsilon$. Trên SPIR3, giảm sai số nâng $\NMIhalo$ lên $0{,}767$, còn đổi tiếp mật độ lại đưa về $0{,}657$. Hai yếu tố tương tác với nhau, nên thí nghiệm chưa tách được đóng góp của từng yếu tố trên bộ này.
 
-Kết luận này không mâu thuẫn với nguyên nhân Heuristic~2 ở \cref{sec:discrepancy}: ở đây nhóm đổi mật độ và giữ quy tắc theo từng cặp cụm, còn ở đó nhóm giữ PAk và đổi quy tắc. Với quy tắc một ứng viên của DADApy, $\NMIhalo$ của PAk là $0{,}929$ trên SPIR2 và $0{,}805$ trên SPIR3, gần $k=20$ hơn nhiều ($0{,}930$ và $0{,}848$). Trên SPIR2, đổi một trong hai yếu tố đều đưa $\NMIhalo$ lên trên $0{,}92$, nên giá trị $0{,}719$ đến từ việc kết hợp mật độ PAk với quy tắc theo cặp. Nhóm chưa chạy V1 và V2 với quy tắc một ứng viên, nên chưa biết kết luận về mật độ có còn đúng với quy tắc đó không.
+Kết quả này không mâu thuẫn với \cref{sec:discrepancy}, nơi nhóm giữ PAk và đổi quy tắc điểm biên. Với quy tắc một ứng viên, $\NMIhalo$ của PAk là $0{,}929$ trên SPIR2 và $0{,}805$ trên SPIR3. Nhóm chưa chạy V1 và V2 với quy tắc một ứng viên, nên chưa biết kết luận về mật độ có còn đúng với quy tắc đó không.
 
-\emph{Chi phí.} PAk cần $18{,}6$--$40{,}3$ giây để khớp mô hình trên mỗi bộ, so với $2{,}4$--$5{,}1$ giây của kNN, tức chậm hơn khoảng $7$--$8$ lần. Mật độ chỉ tính một lần cho mọi $Z$, và quét cả lưới với PAk mất dưới $0{,}5$ giây.
+\emph{Chi phí.} PAk cần $18{,}6$--$40{,}3$ giây để khớp mô hình trên mỗi bộ, so với $2{,}4$--$5{,}1$ giây của kNN, tức chậm hơn khoảng $7$--$8$ lần. Thời gian quét $Z$ không đáng kể (\cref{sec:critique}).

@@ -1,0 +1,25 @@
+% Phụ lục: không tính vào giới hạn trang. Chuyển từ mục Giả định của 03 (Long).
+\section{Giả định của DPA}\label{app:assumptions}
+Bài nêu rõ ba giả định: các điểm độc lập, phân phối liên tục và khoảng cách là một metric. Hai giả định còn lại đến từ PAk và TWO-NN. \Cref{tab:assumptions} nêu hệ quả khi từng giả định bị vi phạm. Với điểm trùng, code của nhóm báo lỗi.
+
+\begin{table}[!htb]
+\centering
+\caption{Giả định của DPA và hệ quả khi bị vi phạm.}\label{tab:assumptions}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{0.32\columnwidth}p{0.64\columnwidth}@{}}
+\toprule
+Giả định & Khi bị vi phạm \\
+\midrule
+\raggedright Log mật độ không đổi hoặc tuyến tính theo hạng trong $NN_i$ & $\khat_i$ bị thu nhỏ và $\varepsilon_i$ tăng \\
+\addlinespace[2pt]
+\raggedright Mật độ liên tục, không có điểm trùng & Dữ liệu rời rạc hoặc làm tròn tạo khoảng cách bằng $0$, trái với phân phối mũ của thể tích vỏ cầu \\
+\addlinespace[2pt]
+\raggedright Một số chiều $d$ chung cho mọi vùng & Vùng có số chiều khác $\hat d$ bị đo sai thang thể tích, có thể đổi thứ tự các đỉnh \\
+\addlinespace[2pt]
+\raggedright Các điểm được lấy mẫu độc lập & Chuỗi thời gian, như quỹ đạo phân tử trong tài liệu bổ sung của bài: số điểm hiệu dụng nhỏ hơn $N$, nên $\varepsilon_i$ bị đánh giá thấp \\
+\addlinespace[2pt]
+\raggedright Khoảng cách phản ánh đúng sự giống nhau & Độ đo không phù hợp làm sai cả láng giềng, $\hat d$ và mật độ \\
+\bottomrule
+\end{tabular}
+\end{table}
