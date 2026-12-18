@@ -4,7 +4,7 @@
 %   [x] Vì sao chọn Digits [alpaydin1998digits]: gần thí nghiệm MNIST của bài, 64 chiều.
 %   [x] Giao thức: gán đa số, BayesianGMM trên t-SNE [vandermaaten2008tsne] như bài.
 %   [x] NMI/ARI/ACC của DPA và 4 baseline.
-%   [ ] Các chữ số bị lẫn (Trang).
+%   [x] Các chữ số bị lẫn (Trang).
 %   [x] Phân tích khả năng tổng quát hoá.
 % Số của DPA đã cập nhật sau khi sửa Heuristic 2 (#49, #50).
 \subsection{Dữ liệu mới: Digits}\label{sec:digits}
@@ -50,7 +50,19 @@ HDBSCAN & $40$ & 7 & $0{,}971$ & $0{,}940$ & $0{,}965$ & $0{,}971$ & 34\% \\
 
 \subsubsection{Các chữ số bị lẫn}
 % Trang (B)
-\TODO{Phân tích \cref{fig:digits-confusion}: các cặp chữ số bị gộp hoặc lẫn (5 và 9, 1 và 8, ...), cụm không ghép được với chữ số nào, ảnh trung bình của cụm; giải thích bằng hình dạng nét chữ.}
+% Số lấy từ DPA với PAk, k_max = 1000, Heuristic 2 đã sửa (#49): NMI tốt nhất ở Z = 1,4, đúng 10 cụm,
+% NMI 0,830; số khớp hình digits_confusion.png của #50.
+\Cref{fig:digits-confusion} là ma trận nhầm lẫn của DPA tại cấu hình có NMI cao nhất ($Z=1{,}4$, $10$ cụm, mỗi cụm được ghép với một chữ số bằng thuật toán Hungarian). Bốn chữ số $0$, $2$, $4$, $6$ có cụm riêng gần như thuần: mỗi cụm chứa từ $83\%$ (số $4$) tới $100\%$ (số $0$) số ảnh của chữ số đó, và không quá $2$ ảnh của chữ số khác. Chữ số $3$ được tìm lại đủ ($182/183$ ảnh), nhưng cụm của nó nhận thêm $60$ ảnh số $8$. Các lỗi còn lại thuộc ba kiểu, và đều giải thích được bằng hình dạng nét chữ ở độ phân giải $8\times8$.
+
+\emph{Chữ số $1$ bị tách theo kiểu viết.} $92$ ảnh số $1$ viết thẳng nằm chung cụm với số $8$. $63$ ảnh có nét móc ở đầu nằm chung cụm với $28$ ảnh số $4$ và $10$ ảnh số $2$. $27$ ảnh có chân ngang ở đáy tạo thành một cụm riêng và thuần, nhưng vì chỉ có mười cụm nên phép ghép Hungarian gán cụm này cho chữ số $9$. Đây là ba kiểu viết khác nhau rõ, nên với khoảng cách Euclid trên điểm ảnh, việc tách thành ba cụm là hợp lý.
+
+\emph{Số $8$ không có cụm riêng.} $107$ ảnh số $8$ nằm chung cụm với $92$ ảnh số $1$ thẳng, $60$ ảnh vào cụm của số $3$, và $98\%$ ảnh số $8$ thuộc halo. Đỉnh của cụm chung là đỉnh cao nhất của cả bộ dữ liệu, nhưng do các ảnh số $1$ tạo nên. Ở $8\times8$ điểm ảnh, số $8$ và số $1$ thẳng cùng dồn mực ở các cột giữa, còn số $8$ và số $3$ cùng có hai vòng cong bên phải. Vì vậy, ngay ở bước gán nhãn, trước Heuristic~3, ảnh số $8$ đã đi theo những điểm cao hơn của hai lớp này, và đổi $Z$ không tách được số $8$ ra.
+
+\emph{Số $5$ và số $9$ bị gộp.} Một cụm chứa $181/182$ ảnh số $5$ và $143$ ảnh số $9$. Hai chữ số này chủ yếu khác nhau ở nửa trên bên trái khép kín (số $9$) hay mở (số $5$), và ở độ phân giải này khác biệt đó chỉ thể hiện qua vài điểm ảnh. $30$ ảnh số $9$ có thân thẳng rơi vào cụm của số $7$.
+
+\emph{Độ ổn định theo thứ tự dữ liệu.} Giá trị điểm ảnh là số nguyên từ $0$ tới $16$, nên nhiều cặp ảnh có khoảng cách bằng nhau: $83\%$ số ảnh có ít nhất hai láng giềng cách đều trong $40$ láng giềng đầu. Thứ tự của các láng giềng này phụ thuộc vào thứ tự dữ liệu, và ảnh hưởng tới $\khat$, Heuristic~1 và Heuristic~2. Trên chín hoán vị ngẫu nhiên của dữ liệu, $Z$ tốt nhất luôn là $1{,}4$ với đúng $10$ cụm, còn NMI là $0{,}830$ hoặc $0{,}845$; hai kết quả chỉ khác nhau ở $60$ ảnh số $8$. Cấu trúc cụm vì vậy ổn định, và NMI nên được đọc với sai khác khoảng $\pm0{,}01$.
+
+Tóm lại, lỗi của DPA trên Digits tập trung ở những chữ số giống nhau theo khoảng cách Euclid trên điểm ảnh và ở những chữ số có nhiều kiểu viết. Đây cũng là lý do bài dùng khoảng cách tangent~\cite{simard1993tangent} cho MNIST.
 
 \figslot{digits_confusion.png}{Ma trận nhầm lẫn của DPA trên Digits (hàng: chữ số thật; cột: cụm DPA, ghép với chữ số bằng Hungarian) và ảnh trung bình của mỗi cụm.}{fig:digits-confusion}
 
