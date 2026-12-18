@@ -49,7 +49,7 @@ Mã nguồn của tác giả ([DADApy](https://github.com/sissa-data-science/DAD
 | EXP04 | Dữ liệu mới: sklearn Digits | `04_new_dataset.ipynb` | [Colab](https://colab.research.google.com/github/nnkhlh376/GROUP_13/blob/main/notebooks/04_new_dataset.ipynb) | [EXP04](https://forge.coreweave.com/wandb/nklinh2410-i-h-c-qu-c-gia-tp-hcm/GROUP_13/workspace?nw=udh8j0rm64i) |
 | EXP05 | Tái hiện Hình 1C–E (CLUS8: điểm biên, yên ngựa, topography) | `05_figure1_clus8.ipynb` | [Colab](https://colab.research.google.com/github/nnkhlh376/GROUP_13/blob/main/notebooks/05_figure1_clus8.ipynb) | không ghi (chỉ vẽ hình) |
 
-Project W&B của nhóm: https://forge.coreweave.com/wandb/nklinh2410-i-h-c-qu-c-gia-tp-hcm/GROUP_13 (public). Biểu đồ của mọi thực nghiệm xem ở view [GROUP_13 – thực nghiệm](https://forge.coreweave.com/wandb/nklinh2410-i-h-c-qu-c-gia-tp-hcm/GROUP_13/workspace?nw=udh8j0rm64i); các link W&B trong bảng trên đều mở view này, tên run bắt đầu bằng mã thực nghiệm (EXP01…EXP04) hoặc lọc theo cột Group. Mỗi thực nghiệm là một group; mỗi run ứng với một (phương pháp, bộ dữ liệu), mỗi giá trị tham số là một step.
+Project W&B của nhóm: https://forge.coreweave.com/wandb/nklinh2410-i-h-c-qu-c-gia-tp-hcm/GROUP_13 (public). Biểu đồ của mọi thực nghiệm xem ở view [GROUP_13 – thực nghiệm](https://forge.coreweave.com/wandb/nklinh2410-i-h-c-qu-c-gia-tp-hcm/GROUP_13/workspace?nw=udh8j0rm64i); các link W&B trong bảng trên đều mở view này, muốn xem riêng một thực nghiệm thì lọc theo cột Group (EXP01…EXP04). Mỗi thực nghiệm là một group; mỗi run ứng với một (phương pháp, bộ dữ liệu), mỗi giá trị tham số là một step.
 
 **Run chính thức.** Các group W&B còn giữ run cũ. Số liệu trong báo cáo lấy từ các file trong `results/`; các run khớp với chúng là:
 
