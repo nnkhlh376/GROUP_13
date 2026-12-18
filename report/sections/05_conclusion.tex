@@ -1,12 +1,23 @@
 % Người viết: Linh (C). Độ dài: ~0,5 trang.
-% Checklist (đề §5): kết luận, khó khăn, hướng mở.
+% Checklist (đề §5): kết luận, khó khăn, hướng mở. [x] cả ba.
+% Số ablation lấy từ results/exp03/core/sweep.csv (#52) và results/exp03/e1/, results/e1_z_extended.csv (E1, #59).
 \section{Kết luận}\label{sec:conclusion}
 
 \subsection{Kết luận}
-\TODO{Tóm lại mức độ tái hiện được.}
+Nhóm tái hiện được các kết luận chính của bài trên dữ liệu tổng hợp. Ở Bảng~1, tại $Z$ tốt nhất (chọn theo nhãn), DPA tìm đúng số cụm và $\NMIdpa$ khớp bài trên cả năm bộ (\cref{tab:table1}); sai lệch đáng kể duy nhất là halo quá rộng trên hai bộ xoắn ốc. Khi dùng quy tắc điểm biên một ứng viên của mã tác giả và đặt thêm $d=2$, $[Z_{\text{best}}]$, số cụm, FNR và FPR khớp Bảng~1 trên cả năm bộ; với quy tắc này, nếu bỏ nhiễu thật và giữ halo làm một nhãn, nhận định ``ở $Z=3$, NMI lớn hơn $0{,}8$ trên mọi bộ'' của Hình~6B của bài cũng đúng (\cref{sec:discrepancy}). Ở Hình~6 của bài, DPA là phương pháp duy nhất có NMI tốt nhất trên $0{,}9$ ở cả năm bộ.
+
+Hai thí nghiệm mở rộng làm rõ phạm vi của các kết luận này. Ablation (\cref{sec:ablation}) cho thấy lợi ích của PAk nằm ở chỗ không phải chọn $k$: kNN với $k=20$ hoặc $50$ cho $\NMIdpa$ ngang PAk, nhưng $k=5$ sai số cụm trên mọi bộ và $k=10$ chỉ đúng ba trên năm bộ, trong khi chi phí của PAk lớn hơn $7$--$8$ lần. Hai biến thể bổ sung, cùng dùng $\khat_i$ của PAk, tách mật độ khỏi sai số (với quy tắc theo cặp; phép thử chỉ đổi độ lớn sai số): đổi sai số gần như không làm đổi $\NMIhalo$ trên bốn bộ, còn đổi sang mật độ kNN với cùng $\khat_i$ làm $\NMIhalo$ tăng, mạnh nhất trên SPIR2 (từ $0{,}719$ lên $0{,}923$). Như vậy, với quy tắc theo cặp, halo của PAk kém hơn V1 do giá trị $\log\rho$ chứ không do $\varepsilon$; chênh lệch so với bài chủ yếu do quy tắc điểm biên (\cref{sec:discrepancy}); riêng trên SPIR3, hai yếu tố tác động lẫn nhau nên chưa tách được. Trên Digits (\cref{sec:digits}), DPA dùng được trực tiếp trên dữ liệu $64$ chiều và tìm đúng mười cụm, nhưng cần $Z$ nhỏ hơn dữ liệu hai chiều, vì với ít điểm trên một đa tạp khoảng $9$ chiều, PAk chỉ dùng được ít láng giềng và sai số mật độ lớn gần gấp ba.
 
 \subsection{Khó khăn}
-\TODO{Chỗ bài chưa rõ, chi phí tính toán, ...}
+\begin{itemize}
+\item \emph{Mô tả không nhất quán và tham số không được nêu.} Văn bản, pseudocode và mã của tác giả khác nhau ở điều kiện halo và định nghĩa điểm biên; bài không nêu $d$, $k_{\max}$, ma trận tương đồng của Spectral Clustering và số thành phần của Bayesian GMM. Nhóm thử từng cách hiểu và ghi lại mọi lựa chọn (\cref{sec:discrepancy}, \texttt{report/notation.md}).
+\item \emph{Lỗi khó phát hiện.} Lỗi ở tiêu chí~2 của Heuristic~2 chỉ làm $\NMIdpa$ của SPIR2 lệch $6\%$ và không làm sai số cụm, nên so NMI cuối cùng không đủ để thấy; nhóm chỉ tìm ra khi đối chiếu từng dòng code với Algorithm~2.
+\item \emph{Chi phí và dữ liệu.} Trên SPIR2, đồ thị $1\,000$ láng giềng chiếm khoảng $0{,}6$~GB và RAM đỉnh khi tìm láng giềng khoảng $1{,}9$~GB; trên máy chạy EXP03, mỗi lần khớp DPA với PAk mất $18{,}6$--$40{,}3$ giây, so với $2{,}4$--$5{,}1$ giây với kNN. MNIST đòi hỏi khoảng cách tangent, không có trong các thư viện được phép, và dữ liệu PUA không được công bố, nên nhóm thay bằng Digits (\cref{sec:setup}).
+\end{itemize}
 
 \subsection{Hướng mở}
-\TODO{Việc chưa làm được, hướng tiếp theo.}
+\begin{itemize}
+\item Chạy lại toàn bộ thực nghiệm với quy tắc điểm biên một ứng viên và $d=2$, để có một bản cài đặt khớp với kết quả của bài, đồng thời đo xem quy tắc này thay đổi kết quả ablation và Digits ra sao.
+\item Tái hiện thí nghiệm MNIST trên một tập con, với khoảng cách Euclid và với một cài đặt khoảng cách tangent, để tách ảnh hưởng của độ đo khoảng cách khỏi ảnh hưởng của DPA.
+\item Tìm nguyên nhân sai lệch của các baseline ở Hình~6 của bài: trên hai bộ xoắn ốc, Spectral Clustering với kernel RBF trên tập con $4\,000$ điểm vẫn thấp hơn bài nhiều, và DPC rất nhạy với $d_c$.
+\end{itemize}
