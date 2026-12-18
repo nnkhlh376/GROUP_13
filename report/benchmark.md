@@ -53,7 +53,7 @@ Mục 5 là bản kiểm tra nhanh chỉ gồm bước chọn k̂ (công thức 
 ## Kết luận
 
 1. **`k_max` mặc định = 1000, không phải 100.** Với 100, 45–84% số điểm có k̂ bị cắt (trung vị k̂ từ 94 đến 163, tính với d̂ của pipeline), làm sai mật độ, sai số ε và kéo theo kết quả phân cụm. Với 1000, số điểm bị cắt ≤ 0,8% (AGGR), các bộ khác ≤ 0,1%. Bài báo và SI không cho giá trị `k_max` cụ thể.
-2. **Chi phí của `k_max = 1000` chấp nhận được:** khoảng 11 s và 1,2 GB RAM đỉnh trên SPIR2 (kết quả lưu 585 MB), vừa với Colab miễn phí khoảng 12 GB. `compute_neighbors` không cần tính theo khối.
+2. **Chi phí của `k_max = 1000` chấp nhận được:** khoảng 11 s trên SPIR2; đồ thị láng giềng chiếm khoảng 0,6 GB (585 MB) và RAM đỉnh khi tìm láng giềng khoảng 1,9 GB (đo lại ngày 18/12/2026 với `compute_neighbors` hiện tại; bảng ở mục 1 đo cách gọi cũ `kneighbors(X)` với `k_max + 1`), vừa với Colab miễn phí khoảng 12 GB. `compute_neighbors` không cần tính theo khối.
 3. **Không bao giờ tạo ma trận khoảng cách N×N** (11 GB, vượt RAM Colab). Áp dụng cho mọi module và baseline.
 4. **DPC baseline (#14):** tính δ theo khối 1000 dòng: khoảng 16–26 s, RAM đỉnh khoảng 0,9 GB. Nếu Colab thiếu RAM thì giảm khối xuống 500.
 5. **Spectral (#15):** dùng `affinity="nearest_neighbors"` hoặc `"precomputed_nearest_neighbors"` (ma trận sparse), không dùng `"rbf"` (dense N×N).
