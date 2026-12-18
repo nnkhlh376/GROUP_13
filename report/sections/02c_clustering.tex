@@ -18,7 +18,7 @@ g_i=\log\rho_i-\varepsilon_i ,\label{eq:g}
 \end{equation}
 và với sai số đều thì cực đại của $g$ trùng với cực đại của $\rho$. Gọi $\delta_i=\min_{j:\,g_j>g_i} r_{ij}$ là khoảng cách tới điểm gần nhất có $g$ lớn hơn.
 
-\emph{Heuristic 1.} Điểm $i$ là tâm cụm nếu (1)~$\delta_i>r_{i,\khat_i}$, tức không điểm nào trong $NN_i$ có $g$ lớn hơn $g_i$; và (2)~$i\notin NN_j$ với mọi $j$ có $g_j>g_i$.
+\emph{Heuristic 1.} Điểm $i$ là tâm cụm nếu (1)~$\delta_i>r_{i,\khat_i}$, tức không điểm nào trong $NN_i$ có $g$ lớn hơn $g_i$; và (2)~$i\notin NN_j$ với mọi $j$ có $g_j>g_i$. Điều kiện (2) giúp việc chọn tâm ổn định hơn trước dao động của $\khat$.
 
 Nhóm kiểm tra cả hai điều kiện trong một lần duyệt $NN_i$; hai điểm bằng $g$ được phân thứ tự theo chỉ số, để chúng không cùng trở thành tâm.
 
