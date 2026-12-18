@@ -9,7 +9,7 @@
 % Thời gian đo trên CLUS8, code sau khi sửa Heuristic 2 (#49).
 \subsection{Tìm đỉnh, yên ngựa và gộp cụm}\label{sec:clustering}
 
-Sau bước PAk (\cref{sec:pak}), mỗi điểm $i$ có $\log\rho_i$, sai số $\varepsilon_i$ và số láng giềng tối ưu $\khat_i$. Ký hiệu $NN_i$ là $\khat_i$ láng giềng gần nhất của $i$ và $r_{i,\khat_i}$ là khoảng cách tới láng giềng thứ $\khat_i$. Phần phân cụm của DPA gồm ba heuristic (mục 2.1.2--2.1.4 của bài) và chỉ dùng các đại lượng trên cùng đồ thị láng giềng, không đọc lại dữ liệu gốc, trừ một trường hợp hiếm ở bước gán nhãn.
+Sau bước PAk (\cref{sec:pak}), mỗi điểm $i$ có $\log\rho_i$, sai số $\varepsilon_i$ và số láng giềng tối ưu $\khat_i$. Ký hiệu $NN_i$ là $\khat_i$ láng giềng gần nhất của $i$ và $r_{i,\khat_i}$ là khoảng cách tới láng giềng thứ $\khat_i$. Phần phân cụm của DPA gồm ba heuristic (mục 2.1.2--2.1.4 của bài) và chỉ dùng các đại lượng trên cùng đồ thị láng giềng.
 
 \subsubsection{Tìm tâm cụm và gán nhãn}
 Mật độ ước lượng ở các điểm có sai số khác nhau, nên một điểm có $\log\rho_i$ lớn nhưng $\varepsilon_i$ cũng lớn chưa chắc là đỉnh thật. Vì vậy DPA tìm đỉnh theo
@@ -18,25 +18,25 @@ g_i=\log\rho_i-\varepsilon_i ,\label{eq:g}
 \end{equation}
 và với sai số đều thì cực đại của $g$ trùng với cực đại của $\rho$. Gọi $\delta_i=\min_{j:\,g_j>g_i} r_{ij}$ là khoảng cách tới điểm gần nhất có $g$ lớn hơn.
 
-\emph{Heuristic 1.} Điểm $i$ là tâm cụm nếu (1)~$\delta_i>r_{i,\khat_i}$, tức không điểm nào trong $NN_i$ có $g$ lớn hơn $g_i$; và (2)~$i\notin NN_j$ với mọi $j$ có $g_j>g_i$. Điều kiện thứ hai loại những điểm nằm trong vùng lân cận tối ưu của một điểm cao hơn, giúp việc chọn tâm ổn định hơn trước dao động của $\khat$. Khác với DPC, không cần chọn tâm bằng mắt trên đồ thị quyết định.
+\emph{Heuristic 1.} Điểm $i$ là tâm cụm nếu (1)~$\delta_i>r_{i,\khat_i}$, tức không điểm nào trong $NN_i$ có $g$ lớn hơn $g_i$; và (2)~$i\notin NN_j$ với mọi $j$ có $g_j>g_i$.
 
 Nhóm kiểm tra cả hai điều kiện trong một lần duyệt $NN_i$; hai điểm bằng $g$ được phân thứ tự theo chỉ số, để chúng không cùng trở thành tâm.
 
 \emph{Gán nhãn.} Các điểm còn lại được xét theo $g$ giảm dần, mỗi điểm nhận nhãn của điểm gần nhất có $g$ lớn hơn. Điểm này được tìm trong $k_{\max}$ láng giềng đã sắp theo khoảng cách; chỉ khi không có, chương trình mới tính khoảng cách tới các điểm cao hơn, mỗi lần một hàng. Kết quả là một phân hoạch sơ bộ, thường thừa cụm vì Heuristic~1 giữ cả các đỉnh do dao động thống kê: CLUS8 có $26$ cụm sơ bộ so với $8$ cụm thật.
 
 \subsubsection{Điểm biên và yên ngựa}
-\emph{Heuristic 2.} Điểm $i$ thuộc cụm $c$ là điểm biên giữa $c$ và $c'$ nếu (1)~điểm gần $i$ nhất trong $c'$, gọi là $j$, nằm trong $NN_i$; và (2)~$i$ là điểm gần $j$ nhất trong số các điểm thuộc $c$. Theo Algorithm~2 của bài (dòng~7), điều kiện (2) chỉ xét $NN_j$: duyệt các láng giềng của $j$ theo khoảng cách tăng dần, gặp $i$ trước mọi điểm khác của $c$ thì $i$ là điểm biên; nếu hết $\khat_j$ láng giềng mà chưa gặp điểm nào của $c$ thì $i$ không phải điểm biên. Điểm biên được xét theo từng cặp cụm, nên một điểm có thể là điểm biên với nhiều cụm. Ảnh hưởng của cách đọc này tới halo được phân tích ở \cref{sec:discrepancy}.
+\emph{Heuristic 2.} Điểm $i$ thuộc cụm $c$ là điểm biên giữa $c$ và $c'$ nếu (1)~điểm gần $i$ nhất trong $c'$, gọi là $j$, nằm trong $NN_i$; và (2)~$i$ là điểm gần $j$ nhất trong số các điểm thuộc $c$. Theo Algorithm~2 của bài (dòng~7), điều kiện (2) chỉ xét $NN_j$; nếu $NN_j$ không chứa điểm nào của $c$ thì $i$ không phải điểm biên. Điểm biên được xét theo từng cặp cụm, nên một điểm có thể là điểm biên với nhiều cụm. Ảnh hưởng của cách đọc này tới halo được phân tích ở \cref{sec:discrepancy}.
 
 Yên ngựa giữa $c$ và $c'$ là điểm có $g$ lớn nhất trong $\mathrm{Border}_{cc'}$, gồm các điểm biên của $c$ với $c'$ và của $c'$ với $c$. Mật độ và sai số của điểm này được ký hiệu là $\log\rho_{cc'}$ và $\varepsilon_{cc'}$. Hai cụm không có điểm biên chung thì không tiếp xúc nhau và không có yên ngựa.
 
 \subsubsection{Gộp cụm theo $Z$ và halo}
-\emph{Heuristic 3.} Một cụm được coi là dao động thống kê nếu đỉnh của nó không cao hơn yên ngựa một cách có ý nghĩa. Cụm $c$ bị gộp với cụm $c'$ khi
+\emph{Heuristic 3.} Cụm $c$ bị coi là dao động thống kê và bị gộp với cụm $c'$ khi
 \begin{equation}
 \log\rho_c-\log\rho_{cc'}<Z\,(\varepsilon_c+\varepsilon_{cc'}),\label{eq:merge}
 \end{equation}
-trong đó $\rho_c$ là mật độ tại tâm của $c$. $Z$ là tham số duy nhất của DPA và có nghĩa thống kê rõ ràng: số lần độ lệch chuẩn mà đỉnh phải vượt yên ngựa thì mới được giữ lại. Các cặp được xét theo $\log\rho_{cc'}$ giảm dần. Nhóm dùng một hàng đợi ưu tiên chứa các cặp tiếp xúc thỏa \cref{eq:merge} với \emph{một trong hai} đỉnh. Mỗi lần lấy ra cặp có yên ngựa cao nhất, cụm có đỉnh thấp hơn được gộp vào cụm có đỉnh cao hơn. Yên ngựa của cụm mới với một cụm $k$ là yên ngựa cao hơn trong hai yên ngựa cũ, cùng với sai số của chính điểm đó. Các cặp bị thay đổi được kiểm tra lại, và vòng lặp dừng khi không còn cặp nào gộp được. Vì phân hoạch sơ bộ và các yên ngựa không phụ thuộc $Z$, mô hình chỉ cần tính chúng một lần. Quét $Z$ từ $0{,}5$ tới $4{,}0$ chỉ lặp lại bước gộp.
+trong đó $\rho_c$ là mật độ tại tâm của $c$. $Z$ cho biết đỉnh phải vượt yên ngựa bao nhiêu lần tổng hai sai số thì mới được giữ lại. Nhóm dùng một hàng đợi ưu tiên chứa các cặp tiếp xúc thỏa \cref{eq:merge} với \emph{một trong hai} đỉnh. Mỗi lần lấy ra cặp có yên ngựa cao nhất, cụm có đỉnh thấp hơn được gộp vào cụm có đỉnh cao hơn. Yên ngựa của cụm mới với một cụm $k$ là yên ngựa cao hơn trong hai yên ngựa cũ, cùng với sai số của chính điểm đó. Các cặp bị thay đổi được kiểm tra lại, và vòng lặp dừng khi không còn cặp nào gộp được. Phân hoạch sơ bộ và các yên ngựa không phụ thuộc $Z$, nên quét $Z$ chỉ lặp lại bước gộp.
 
-\emph{Halo.} Một điểm thuộc halo nếu $\log\rho_i$ thấp hơn yên ngựa \emph{cao nhất} giữa cụm chứa nó và các cụm khác. Đây là điểm được gán vào cụm nhưng độ tin cậy thấp, và đóng vai trò nhãn nhiễu khi tính $\NMIhalo$. Nhóm theo lời văn của bài (Algorithm~3 viết yên ngựa thấp nhất, xem \cref{sec:discrepancy}). Cụm không tiếp xúc cụm nào thì không có halo.
+\emph{Halo.} Một điểm thuộc halo nếu $\log\rho_i$ thấp hơn yên ngựa \emph{cao nhất} giữa cụm chứa nó và các cụm khác. Các điểm này đóng vai trò nhãn nhiễu khi tính $\NMIhalo$. Nhóm theo lời văn của bài (Algorithm~3 viết yên ngựa thấp nhất, xem \cref{sec:discrepancy}). Cụm không tiếp xúc cụm nào thì không có halo.
 
 \emph{Topography và dendrogram.} Kết quả cuối được tóm tắt trong ma trận topography kích thước $N_{\text{clus}}\times N_{\text{clus}}$. Đường chéo chứa $\log\rho_c$ của các đỉnh, ô ngoài đường chéo chứa $\log\rho_{cc'}$ của các yên ngựa, và ô của cặp không tiếp xúc để trống. Từ ma trận này, nhóm định nghĩa khoảng cách giữa hai cụm như bài,
 \begin{equation}
@@ -49,7 +49,7 @@ nên yên ngựa càng cao thì hai cụm càng gần. Dendrogram được dựn
 
 \begin{table}[!t]
 \centering
-\caption{Độ phức tạp của DPA theo cài đặt của nhóm, so với DPC và HDBSCAN. Cột cuối: thời gian trên CLUS8 ($N=20\,000$, $k_{\max}=1000$), lấy giá trị nhỏ nhất qua các lần chạy trên máy cá nhân của một thành viên (Intel, 16 luồng). Thời gian tuyệt đối phụ thuộc máy và tải: trên máy này PAk dao động từ $39$ tới $130$\,s; trên máy chạy EXP03 (32 luồng), cả bước \texttt{fit} với PAk mất khoảng $19$\,s.}\label{tab:complexity}
+\caption{Độ phức tạp của DPA theo cài đặt của nhóm, so với DPC và HDBSCAN. Cột cuối: thời gian trên CLUS8 ($N=20\,000$, $k_{\max}=1000$), lấy giá trị nhỏ nhất qua các lần chạy trên máy cá nhân của một thành viên (Intel, 16 luồng). Trên máy này, PAk dao động từ $39$ tới $130$\,s; trên máy chạy EXP03, cả bước \texttt{fit} mất khoảng $19$\,s.}\label{tab:complexity}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
 \resizebox{\columnwidth}{!}{%
@@ -73,6 +73,6 @@ HDBSCAN & $O(N\log N)$ -- $O(N^2)$ & $O(N)$ -- $O(N^2)$ & $6{,}1$\,s \\
 {\scriptsize $t$: số vòng lặp Newton của PAk cho mỗi điểm. $^\ast$Cài đặt của nhóm tính khoảng cách theo khối, nên chỉ cần $O(bN)$ với khối $b$ hàng.}
 \end{table}
 
-Chi phí của DPA tập trung ở hai bước đầu, vốn cũng là phần nặng nhất về bộ nhớ: danh sách $k_{\max}$ láng giềng cần $O(Nk_{\max})$, tức $320$\,MB cho CLUS8. Khi số chiều thấp, tìm láng giềng bằng kd-tree tốn khoảng $O(N\log N)$. Mỗi điểm chỉ dùng $\khat_i$ láng giềng, nên ba heuristic gần như tuyến tính theo $N$. Bài đo được thời gian chạy tăng theo $N\log N$ với $N$ tới $250\,000$ (mục 3.5 của bài); nhóm không lặp lại thí nghiệm này. Trên CLUS8, PAk chiếm khoảng $85\%$ thời gian, vì nhóm cài phép tối ưu cho từng điểm bằng vòng lặp Python. Ba heuristic chỉ mất vài giây. Quét $36$ giá trị $Z$ mất $0{,}1$\,s, nên chi phí chọn $Z$ là không đáng kể.
+Chi phí của DPA tập trung ở hai bước đầu, vốn cũng là phần nặng nhất về bộ nhớ: danh sách $k_{\max}$ láng giềng cần $O(Nk_{\max})$, tức $320$\,MB cho CLUS8. Mỗi điểm chỉ dùng $\khat_i$ láng giềng, nên ba heuristic gần như tuyến tính theo $N$. Trên CLUS8, PAk chiếm khoảng $85\%$ thời gian, vì nhóm cài phép tối ưu cho từng điểm bằng vòng lặp Python. Quét $36$ giá trị $Z$ mất $0{,}1$\,s, nên chi phí chọn $Z$ là không đáng kể.
 
-DPC~\cite{rodriguez2014dpc} cần khoảng cách giữa mọi cặp điểm, tức $O(N^2D)$ thời gian, và phải tính lại $\rho$, $\delta$ mỗi lần đổi $d_c$. HDBSCAN~\cite{campello2013hdbscan} dựng cây khung nhỏ nhất trên khoảng cách mutual reachability, khoảng $O(N\log N)$ với cây kd ở số chiều thấp và tới $O(N^2)$ khi số chiều cao. DPA có cùng bậc với HDBSCAN ở số chiều thấp nhưng hằng số lớn hơn do $k_{\max}$ và PAk; đổi lại, mỗi điểm có sai số mật độ, và đổi $Z$ gần như không tốn chi phí.
+DPC~\cite{rodriguez2014dpc} cần khoảng cách giữa mọi cặp điểm, tức $O(N^2D)$ thời gian, và phải tính lại $\rho$, $\delta$ mỗi lần đổi $d_c$. HDBSCAN~\cite{campello2013hdbscan} dựng cây khung nhỏ nhất trên khoảng cách mutual reachability. Ở số chiều thấp, DPA có cùng bậc với HDBSCAN nhưng hằng số lớn hơn do $k_{\max}$ và PAk.
