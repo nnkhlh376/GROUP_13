@@ -63,7 +63,7 @@ Bảng so sánh quy tắc điểm biên ở mục 04c của báo cáo được t
 
 ## Dữ liệu
 
-5 bộ dữ liệu tổng hợp lấy từ DADApy, thư mục `examples/datasets`, cố định ở commit `947c05da90dfcffa8e642bf9ce4a238286ef2edc`. Notebook tự tải dữ liệu khi chạy. Nhãn `-1` là điểm nhiễu.
+5 bộ dữ liệu tổng hợp lấy từ DADApy, thư mục `examples/datasets`, cố định ở commit `947c05da90dfcffa8e642bf9ce4a238286ef2edc`. Notebook tự tải dữ liệu khi chạy; bản sao lưu nằm sẵn trong `data/raw/` (khớp SHA-256 bên dưới). Nhãn `-1` là điểm nhiễu.
 
 | Bộ dữ liệu | File toạ độ | File nhãn | Số điểm | Số cụm | Nhiễu | SHA-256 toạ độ | SHA-256 nhãn |
 | --- | --- | --- | --- | --- | --- | --- | --- |

@@ -5,7 +5,6 @@ __pycache__/
 venv/
 .pytest_cache/
 wandb/
-data/raw/
 results/*.npz
 results/cache/
 .DS_Store
