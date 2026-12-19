@@ -120,7 +120,20 @@ class DPC:
     # ---------- API ----------
 
     def fit(self, X: np.ndarray) -> "DPC":
-        X = np.asarray(X, dtype=np.float64)
+        """Tính d_c, ρ, δ, γ rồi gán nhãn với ``n_clusters`` cụm.
+
+        Args:
+            X: mảng (N, D) toạ độ các điểm, N ≥ 2.
+
+        Returns:
+            Chính đối tượng này, đã có ``dc_``, ``rho_``, ``delta_``, ``nearest_higher_``,
+            ``gamma_``, ``centers_`` và ``labels_``.
+
+        Raises:
+            ValueError: nếu X không có dạng (N, D) với N ≥ 2, hoặc d_c = 0 do quá nhiều điểm
+                trùng toạ độ.
+        """
+        X =np.asarray(X, dtype=np.float64)
         if X.ndim != 2 or X.shape[0] < 2:
             raise ValueError(f"X phải có dạng (N, D) với N ≥ 2, nhận {X.shape}.")
         self.dc_ = self._estimate_dc(X)
@@ -134,6 +147,14 @@ class DPC:
         return self
 
     def fit_predict(self, X: np.ndarray) -> np.ndarray:
+        """Gọi ``fit(X)`` và trả về nhãn.
+
+        Args:
+            X: mảng (N, D) toạ độ các điểm, N ≥ 2.
+
+        Returns:
+            Mảng (N,) nhãn 0..n_clusters−1, giống ``labels_``.
+        """
         return self.fit(X).labels_
 
     def labels_for(self, n_clusters: int) -> np.ndarray:
