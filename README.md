@@ -34,7 +34,7 @@ Mã nguồn của tác giả ([DADApy](https://github.com/sissa-data-science/DAD
 ├── scripts/                   # chạy và dựng bảng, hình cho EXP03
 ├── docs/                      # hướng dẫn chạy EXP03
 ├── tests/
-├── data/                      # dữ liệu tải về (không commit)
+├── data/raw/                  # bản sao lưu 5 bộ dữ liệu (SHA-256 ở mục Dữ liệu)
 ├── results/
 └── report/
 ```
