@@ -5,11 +5,12 @@ Phụ trách: C.
 Cách dùng::
 
     from src.data import load_dataset
-    ds = load_dataset("SPIR2")      # tự tải về data/raw/ nếu chưa có
+    ds = load_dataset("SPIR2")      # đọc từ data/raw/, tự tải lại nếu thiếu
     ds.X.shape, ds.y.shape          # (38358, 2), (38358,)
 
 Quy ước nhãn: cụm thật đánh số 0..K−1, điểm nhiễu mang nhãn −1.
-File tải về được lưu ở ``data/raw/`` (đã gitignore) và được kiểm tra SHA-256 mỗi lần đọc,
+Bản sao lưu dữ liệu có sẵn trong ``data/raw/`` (đã commit); file thiếu hoặc hỏng sẽ được tải lại.
+Mọi file được kiểm tra SHA-256 mỗi lần đọc,
 nên notebook luôn chạy trên đúng dữ liệu đã ghi trong README.
 """
 
